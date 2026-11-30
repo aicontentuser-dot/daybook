@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daybook</title>
+<meta name="description" content="Daybook: lists, reminders and notes in one simple place.">
+<meta name="theme-color" content="#f6f4ef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f6b4f'/%3E%3Cpath d='M20 33l8 8 16-18' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f4ef; --panel:#fffdf9; --sidebar:#eeebe3; --ink:#1d1c1a; --muted:#6f6b63; --faint:#a29d92;
+  --line:#e3dfd5; --hover:rgba(0,0,0,.04); --accent:#2f6b4f; --accent-ink:#fff; --accent-soft:#e2ede6;
+  --danger:#c0492f; --danger-soft:#f8e5df; --warn:#b7791f; --shadow:0 1px 2px rgba(30,25,15,.06),0 8px 24px rgba(30,25,15,.06);
+  --radius:14px; --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#141412; --panel:#1c1c19; --sidebar:#181815; --ink:#ecebe6; --muted:#9a968c; --faint:#6a675f;
+  --line:#2c2b27; --hover:rgba(255,255,255,.05); --accent:#6fbf94; --accent-ink:#0f1a14; --accent-soft:#1e3128;
+  --danger:#e2765c; --danger-soft:#3a201a; --warn:#e0a64a; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--hover);padding:1px 5px;border-radius:5px;word-break:break-all}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* layout */
+.app{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
+.sidebar{background:var(--sidebar);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 4px;font:600 20px var(--serif);letter-spacing:-.01em}
+.brand-mark{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink)}
+.search{position:relative}
+.search input{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px 8px 32px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:10px 10px 4px}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:7px 10px;border-radius:9px;color:var(--ink)}
+.nav-btn:hover{background:var(--hover)}
+.nav-btn.active{background:var(--panel);box-shadow:var(--shadow);font-weight:500}
+.nav-btn .count{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nav-btn .count.alert{color:var(--danger);font-weight:600}
+.nav-btn svg{color:var(--muted);flex:none}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c,#888);flex:none;margin:0 3px}
+.side-foot{margin-top:auto;display:flex;align-items:center;gap:8px;padding:8px 6px 0;border-top:1px solid var(--line)}
+.sync-pill{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);border:0;background:none;padding:6px 8px;border-radius:8px;flex:1;text-align:left}
+.sync-pill:hover{background:var(--hover)}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.sync-dot.ok{background:var(--accent)} .sync-dot.busy{background:var(--warn);animation:pulse 1s infinite} .sync-dot.err{background:var(--danger)}
+@keyframes pulse{50%{opacity:.35}}
+
+.main{min-width:0;padding:28px clamp(16px,4vw,56px) 120px;max-width:920px;width:100%}
+.topbar{display:flex;align-items:flex-end;gap:12px;margin-bottom:18px}
+.topbar h1{font:600 clamp(28px,4vw,38px)/1.1 var(--serif);letter-spacing:-.02em;margin:0}
+.topbar .sub{color:var(--muted);margin-top:4px}
+.topbar .actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.icon-btn.menu-btn{display:none}
+.qa-hint{font-size:12.5px;color:var(--faint);padding:8px 6px 0}
+
+/* quick add */
+.quickadd{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent);padding:6px 0 14px;margin-bottom:6px}
+.qa-box{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:6px 6px 6px 14px;box-shadow:var(--shadow);transition:border-color .15s}
+.qa-box:focus-within{border-color:var(--accent)}
+.qa-box svg{color:var(--accent);flex:none}
+.qa-box input{flex:1;border:0;outline:none;background:none;padding:8px 0;min-width:0;font-size:15.5px}
+.qa-preview{display:flex;flex-wrap:wrap;gap:6px;padding:8px 4px 0;min-height:0}
+.qa-preview:empty{display:none}
+
+/* buttons & chips */
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 13px;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.danger{color:var(--danger)} .btn.danger.armed{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.small{padding:5px 10px;font-size:13px}
+.icon-btn{border:0;background:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--muted);flex:none}
+.icon-btn:hover{background:var(--hover);color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted);background:var(--hover);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.accent{background:var(--accent-soft);color:var(--accent)}
+.chip.overdue{background:var(--danger-soft);color:var(--danger);font-weight:500}
+.chip.today{color:var(--accent);background:var(--accent-soft)}
+.chip.prio{color:var(--warn)}
+.chip .dot{width:7px;height:7px;margin:0}
+
+/* sections & items */
+.section{margin:22px 0 6px}
+.section-head{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted);padding:0 4px 6px;letter-spacing:.01em}
+.section-head.danger{color:var(--danger)}
+.section-head .n{font-weight:500;color:var(--faint)}
+.section-head button{margin-left:auto}
+.card-list{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.item{display:flex;align-items:flex-start;gap:12px;padding:11px 14px;border-top:1px solid var(--line);transition:background .12s}
+.item:first-child{border-top:0}
+.item:hover{background:var(--hover)}
+.check{width:22px;height:22px;border-radius:50%;border:2px solid var(--c,var(--faint));background:none;flex:none;margin-top:1px;display:grid;place-items:center;color:transparent;transition:all .15s;padding:0}
+.check:hover{background:color-mix(in srgb,var(--c,#888) 15%,transparent);color:var(--c)}
+.item.done .check{background:var(--c,var(--faint));color:#fff}
+.item.done .item-text{color:var(--faint);text-decoration:line-through}
+.item-body{flex:1;min-width:0;cursor:pointer;border-radius:6px;outline-offset:3px}
+.item-text{word-wrap:break-word}
+.item-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.item-meta:empty{display:none}
+.prio-3 .check{border-width:2.5px}
+.empty{text-align:center;color:var(--muted);padding:44px 20px;background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius)}
+.empty .big{font:500 20px var(--serif);color:var(--ink);margin-bottom:6px}
+.toggle-done{border:0;background:none;color:var(--muted);font-size:13px;padding:10px 4px;display:flex;gap:6px;align-items:center}
+.toggle-done:hover{color:var(--ink)}
+
+/* today hero */
+.hero{display:flex;align-items:center;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.ring{--p:0;width:54px;height:54px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none}
+.ring span{width:42px;height:42px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.hero-title{font:500 18px var(--serif)}
+.hero-sub{color:var(--muted);font-size:14px}
+
+/* notes */
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.note-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:120px;transition:transform .12s,box-shadow .12s;border-top:3px solid var(--c,var(--line))}
+.note-card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.note-title{font-weight:600;display:flex;gap:6px;align-items:flex-start}
+.note-title svg{color:var(--accent);flex:none;margin-top:3px}
+.note-body{color:var(--muted);font-size:14px;white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
+.note-date{margin-top:auto;font-size:12px;color:var(--faint)}
+
+/* settings */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
+.card h3{margin:0 0 6px;font:600 17px var(--serif)}
+.card p{margin:6px 0}
+.muted{color:var(--muted)}
+.steps{margin:8px 0 12px;padding-left:20px;color:var(--muted)}
+.steps li{margin:3px 0}
+.cheat{width:100%;border-collapse:collapse;font-size:14px}
+.cheat td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
+.cheat td:first-child{white-space:nowrap;padding-right:14px}
+
+/* forms */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;border:0;padding:0;min-width:0}
+.field>span,.field legend{font-size:12.5px;font-weight:500;color:var(--muted);padding:0}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 11px;outline:none;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg label{flex:1;text-align:center;padding:6px 4px;border-radius:7px;font-size:13.5px;cursor:pointer;color:var(--muted)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--panel);color:var(--ink);box-shadow:var(--shadow);font-weight:500}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches label{width:28px;height:28px;border-radius:50%;background:var(--c);cursor:pointer;display:grid;place-items:center;outline:2px solid transparent;outline-offset:2px}
+.swatches label:has(input:checked){outline-color:var(--c)}
+.swatches input{position:absolute;opacity:0}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(20,18,14,.38);display:grid;place-items:center;padding:16px;z-index:50;animation:fade .15s}
+.modal[hidden]{display:none}
+.modal-card{background:var(--panel);border-radius:18px;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:rise .18s ease-out}
+.modal-card.wide{width:min(720px,100%)}
+.modal-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.modal-head h2{font:600 20px var(--serif);margin:0;flex:1}
+.modal-foot{display:flex;gap:8px;align-items:center;margin-top:6px}
+.grow{flex:1}
+.note-editor .title-input{border:0;background:none;outline:none;font:600 24px var(--serif);width:100%;padding:4px 0}
+.note-editor textarea{border:0;background:none;outline:none;width:100%;min-height:46vh;resize:vertical;font-size:15.5px;line-height:1.65;padding:6px 0}
+@keyframes fade{from{opacity:0}} @keyframes rise{from{transform:translateY(10px);opacity:0}}
+
+/* toasts */
+#toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:60;width:min(440px,calc(100% - 24px))}
+.toast{background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:rise .18s;font-size:14px}
+.toast span{flex:1}
+.toast button{border:0;background:rgba(255,255,255,.14);color:inherit;border-radius:8px;padding:5px 10px;font-weight:600;font-size:13px}
+[data-theme="dark"] .toast button{background:rgba(0,0,0,.12)}
+
+.bottomnav{display:none}
+.backdrop{display:none}
+
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:40;transform:translateX(-105%);transition:transform .2s ease;box-shadow:var(--shadow)}
+  .sidebar.open{transform:none}
+  .backdrop.show{display:block;position:fixed;inset:0;background:rgba(20,18,14,.35);z-index:39}
+  .icon-btn.menu-btn{display:grid}
+  .main{padding:16px 14px 110px}
+  .topbar{align-items:center}
+  .topbar .actions .btn span.lbl{display:none}
+  .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:30}
+  .bottomnav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:4px 0;border-radius:8px}
+  .bottomnav button.active{color:var(--accent);font-weight:600}
+  #toasts{bottom:80px}
+  .row2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigation"></aside>
+  <div class="backdrop" id="backdrop" data-action="close-sidebar"></div>
+  <main class="main" id="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" data-action="open-sidebar" aria-label="Open menu"><svg width="20" height="20"><use href="#i-menu"/></svg></button>
+      <div><h1 id="title">Today</h1><div class="sub" id="subtitle"></div></div>
+      <div class="actions" id="actions"></div>
+    </header>
+    <div class="quickadd">
+      <form class="qa-box" id="f-quick" autocomplete="off">
+        <svg width="20" height="20"><use href="#i-plus"/></svg>
+        <label for="quick-input" class="sr-only">Quick add a task, reminder or note</label>
+        <input id="quick-input" name="text" aria-label="Quick add a task, reminder or note" placeholder="Add a task, reminder or note…">
+        <button class="btn primary" type="submit" id="quick-add-button">Add</button>
+      </form>
+      <div class="qa-preview" id="qa-preview" aria-live="polite"></div>
+    </div>
+    <section id="view" aria-live="polite"></section>
+  </main>
+  <nav class="bottomnav" id="bottomnav" aria-label="Main"></nav>
+</div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true"></div>
+<div id="toasts" aria-live="assertive"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11V10a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24" fill="currentColor"><path d="M5 21V4h11l-1.5 4L16 12H7v9z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="currentColor"><path d="M15 3l6 6-3 1-4 4 1 5-2 2-4-5-5 5-1-1 5-5-5-4 2-2 5 1 4-4z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h13"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  </defs>
+</svg>
+
+<script>
+"use strict";
+/* ============================================================
+   Daybook — lists, reminders & notes. One file, no build step.
+   Data: localStorage, optionally synced to a JSON file in a
+   (private) GitHub repo so every device + assistants share it.
+   ============================================================ */
+
+const STORE_KEY = 'daybook.data.v1', SYNC_KEY = 'daybook.sync.v1', PREF_KEY = 'daybook.prefs.v1', NOTIFIED_KEY = 'daybook.notified.v1';
+const COLORS = ['#3d7a5a','#c2613a','#3f6fb5','#8a5cb8','#c79a2b','#c24f6e','#3f9393','#6b6f76'];
+const ABOUT = 'Daybook data file. lists[]: {id,name,area,color,order,updatedAt}. items[] (tasks; an item with date+time is a reminder): {id,listId,text,note,done,date:"YYYY-MM-DD"|null,time:"HH:MM"|null,repeat:null|"daily"|"weekdays"|"weekly"|"monthly"|"yearly",priority:0-3,createdAt,updatedAt,completedAt}. notes[]: {id,title,body,pinned,listId|null,createdAt,updatedAt}. deleted{}: id -> deletion time (ms). All times are ms since epoch; always set updatedAt to now when changing something. listId "inbox" always exists.';
+
+/* ---------- tiny helpers ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon = (id, size = 16) => `<svg width="${size}" height="${size}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const now = () => Date.now();
+const loadJSON = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const slug = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+
+/*PARSER-START*/
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayStr = () => ymd(new Date());
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const addMonths = (s, n) => { const d = parseYmd(s), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(day, last)); return ymd(d); };
+const diffDays = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
+const WEEKDAYS = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+const WD_SHORT = {sun:0,mon:1,tue:2,tues:2,wed:3,thu:4,thur:4,thurs:4,fri:5,sat:6};
+const MON = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const MONTH_RE = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const WD_RE = '(sunday|monday|tuesday|wednesday|thursday|friday|saturday)';
+const WDS_RE = '(sun|mon|tues?|wed|thu(?:rs?)?|fri|sat)';
+const NUMWORD = {a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+const toNum = s => /^\d+$/.test(s) ? +s : (NUMWORD[s.toLowerCase()] || 1);
+const dowOf = w => { w = w.toLowerCase(); const i = WEEKDAYS.indexOf(w); return i >= 0 ? i : WD_SHORT[w]; };
+const nextDow = (dow, allowToday) => { const t = new Date(); let d = (dow - t.getDay() + 7) % 7; if (d === 0 && !allowToday) d = 7; return addDays(todayStr(), d); };
+function mkDate(y, m, d, explicitYear) {
+  const t = new Date(); if (!y) y = t.getFullYear();
+  if (m < 1 || m > 12 || d < 1 || d > new Date(y, m, 0).getDate()) return null;
+  let s = `${y}-${pad(m)}-${pad(d)}`;
+  if (!explicitYear && s < todayStr()) s = `${y + 1}-${pad(m)}-${pad(d)}`;
+  return s;
+}
+
+/* Natural-language quick add.  "Call mom tomorrow 6pm #family !!" */
+function parseQuick(input) {
+  const out = { type: 'task', text: '', listName: null, date: null, time: null, repeat: null, priority: 0 };
+  let raw = String(input || '').trim();
+  if (/^(note|n)\s*:/i.test(raw)) { out.type = 'note'; raw = raw.replace(/^(note|n)\s*:\s*/i, ''); }
+  raw = raw.replace(/^remind\s+me\s+(to\s+|about\s+)?/i, '');
+  let s = ' ' + raw + ' ';
+  const take = (re, fn) => { const m = s.match(re); if (m) { s = s.replace(re, ' '); fn(m); return true; } return false; };
+  const T = '(?=[\\s,.!?]|$)';
+  take(/\s#([\p{L}\p{N}_-]+)/u, m => out.listName = m[1]);
+  take(new RegExp('\\s(!{1,3})' + T), m => out.priority = m[1].length);
+  if (out.type === 'note') { out.text = s.replace(/\s+/g, ' ').trim(); return out; }
+  let defaultTime = null;
+  const t = todayStr();
+  // repeat
+  take(new RegExp('\\s(?:every\\s?day|daily)' + T, 'i'), () => out.repeat = 'daily') ||
+  take(new RegExp('\\s(?:every\\s+weekday|on\\s+weekdays|weekdays)' + T, 'i'), () => out.repeat = 'weekdays') ||
+  take(new RegExp('\\severy\\s+(?:' + WD_RE + '|' + WDS_RE + ')' + T, 'i'), m => { out.repeat = 'weekly'; out.date = nextDow(dowOf(m[1] || m[2]), true); }) ||
+  take(new RegExp('\\s(?:every\\s?week|weekly)' + T, 'i'), () => out.repeat = 'weekly') ||
+  take(new RegExp('\\s(?:every\\s?month|monthly)' + T, 'i'), () => out.repeat = 'monthly') ||
+  take(new RegExp('\\s(?:every\\s?year|yearly|annually)' + T, 'i'), () => out.repeat = 'yearly');
+  // relative minutes / hours
+  take(new RegExp('\\sin\\s+(\\d+|an?|one|two|three|four|five|ten)\\s*(m|mins?|minutes?|h|hrs?|hours?)' + T, 'i'), m => {
+    const n = toNum(m[1]), ms = /^m/i.test(m[2]) ? 6e4 : 36e5; const d = new Date(now() + n * ms);
+    out.date = ymd(d); out.time = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  });
+  if (!out.date) {
+    take(new RegExp('\\sin\\s+(\\d+|an?|one|two|three|four|five|six|seven|ten)\\s+(days?|weeks?|months?)' + T, 'i'), m => {
+      const n = toNum(m[1]); out.date = /^d/i.test(m[2]) ? addDays(t, n) : /^w/i.test(m[2]) ? addDays(t, 7 * n) : addMonths(t, n);
+    }) ||
+    take(new RegExp('\\s(?:the\\s+)?day\\s+after\\s+tomorrow' + T, 'i'), () => out.date = addDays(t, 2)) ||
+    take(new RegExp('\\s(?:tomorrow|tmrw?|tmr)' + T, 'i'), () => out.date = addDays(t, 1)) ||
+    take(new RegExp('\\stonight' + T, 'i'), () => { out.date = t; defaultTime = '20:00'; }) ||
+    take(new RegExp('\\stoday' + T, 'i'), () => out.date = t) ||
+    take(new RegExp('\\syesterday' + T, 'i'), () => out.date = addDays(t, -1)) ||
+    take(new RegExp('\\snext\\s+week' + T, 'i'), () => out.date = nextDow(1, false)) ||
+    take(new RegExp('\\snext\\s+month' + T, 'i'), () => { const d = parseYmd(t); out.date = ymd(new Date(d.getFullYear(), d.getMonth() + 1, 1)); }) ||
+    take(new RegExp('\\s(?:on\\s+|next\\s+|this\\s+|by\\s+)?' + WD_RE + T, 'i'), m => out.date = nextDow(dowOf(m[1]), /this/i.test(m[0]))) ||
+    take(new RegExp('\\s(?:on|next|this|by)\\s+' + WDS_RE + T, 'i'), m => out.date = nextDow(dowOf(m[1]), /this/i.test(m[0]))) ||
+    take(new RegExp('\\s(?:on\\s+)?(\\d{4})-(\\d{1,2})-(\\d{1,2})' + T), m => out.date = mkDate(+m[1], +m[2], +m[3], true)) ||
+    take(new RegExp('\\s(?:on\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?' + MONTH_RE + '\\.?(?:,?\\s+(\\d{4}))?' + T, 'i'), m => out.date = mkDate(m[3] ? +m[3] : 0, MON.indexOf(m[2].slice(0, 3).toLowerCase()) + 1, +m[1], !!m[3])) ||
+    take(new RegExp('\\s(?:on\\s+)?' + MONTH_RE + '\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?' + T, 'i'), m => out.date = mkDate(m[3] ? +m[3] : 0, MON.indexOf(m[1].slice(0, 3).toLowerCase()) + 1, +m[2], !!m[3])) ||
+    take(new RegExp('\\s(?:on\\s+)?(\\d{1,2})/(\\d{1,2})(?:/(\\d{2,4}))?' + T), m => { let y = m[3] ? +m[3] : 0; if (y && y < 100) y += 2000; out.date = mkDate(y, +m[2], +m[1], !!m[3]); });
+  }
+  // time
+  if (!out.time) {
+    take(new RegExp('\\s(?:at\\s+|@\\s*|by\\s+)?(\\d{1,2})(?:[:.](\\d{2}))?\\s*(am|pm|a\\.m\\.|p\\.m\\.)' + T, 'i'), m => {
+      let h = +m[1] % 12; if (/^p/i.test(m[3])) h += 12; const mi = m[2] ? +m[2] : 0;
+      if (+m[1] <= 12 && mi < 60) out.time = pad(h) + ':' + pad(mi);
+    }) ||
+    take(new RegExp('\\s(?:at\\s+|@\\s*|by\\s+)?([01]?\\d|2[0-3]):([0-5]\\d)' + T), m => out.time = pad(+m[1]) + ':' + m[2]) ||
+    take(new RegExp('\\s(?:at|@)\\s*(\\d{1,2})' + T, 'i'), m => { let h = +m[1]; if (h > 23) return; if (h >= 1 && h <= 6) h += 12; out.time = pad(h) + ':00'; }) ||
+    take(new RegExp('\\s(?:in\\s+the\\s+|this\\s+)?(morning|noon|afternoon|evening)' + T, 'i'), m => out.time = ({morning:'09:00',noon:'12:00',afternoon:'15:00',evening:'18:00'})[m[1].toLowerCase()]);
+  }
+  if (!out.time && defaultTime) out.time = defaultTime;
+  else if (out.time && defaultTime && +out.time.slice(0, 2) < 12) out.time = pad(+out.time.slice(0, 2) + 12) + out.time.slice(2);
+  if (out.time && !out.date) {
+    out.date = t; const [h, mi] = out.time.split(':').map(Number); const d = new Date(); d.setHours(h, mi, 0, 0);
+    if (d.getTime() < now() - 60000) out.date = addDays(t, 1);
+  }
+  if (out.repeat && !out.date) out.date = t;
+  let text = s.replace(/\s+/g, ' ').trim().replace(/[\s,]+(on|at|by|in|every|,)$/i, '').trim();
+  out.text = text ? text[0].toUpperCase() + text.slice(1) : '';
+  return out;
+}
+/*PARSER-END*/
+
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function fmtDay(s) {
+  const n = diffDays(todayStr(), s), d = parseYmd(s);
+  if (n === 0) return 'Today'; if (n === 1) return 'Tomorrow'; if (n === -1) return 'Yesterday';
+  if (n > 1 && n < 7) return DAY_NAMES[d.getDay()];
+  return `${d.getDate()} ${MONTH_NAMES[d.getMonth()]}` + (d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : '');
+}
+function fmtTime(t) { if (!t) return ''; let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return m ? `${h}:${pad(m)} ${ap}` : `${h} ${ap}`; }
+const REPEAT_LABEL = { daily: 'Every day', weekdays: 'Weekdays', weekly: 'Every week', monthly: 'Every month', yearly: 'Every year' };
+const PRIO_LABEL = ['None', 'Low', 'Medium', 'High'];
+
+function dueAt(it) { if (!it.date) return null; const d = parseYmd(it.date); if (it.time) { const [h, m] = it.time.split(':').map(Number); d.setHours(h, m); } else d.setHours(23, 59, 59); return d.getTime(); }
+function isOverdue(it) { if (it.done || !it.date) return false; return it.time ? dueAt(it) < now() : it.date < todayStr(); }
+function nextOccurrence(it) {
+  let d = it.date || todayStr(); const t = todayStr();
+  const step = s => {
+    switch (it.repeat) {
+      case 'daily': return addDays(s, 1);
+      case 'weekdays': { let n = addDays(s, 1); while ([0, 6].includes(parseYmd(n).getDay())) n = addDays(n, 1); return n; }
+      case 'weekly': return addDays(s, 7);
+      case 'monthly': return addMonths(s, 1);
+      case 'yearly': return addMonths(s, 12);
+    } return s;
+  };
+  d = step(d); let guard = 0; while (d < t && guard++ < 1000) d = step(d);
+  return d;
+}
+
+/* ---------- data ---------- */
+function seed() {
+  // Fixed ids + an old timestamp, so a fresh device merges cleanly with synced data (no duplicates)
+  const t = 1, today = todayStr();
+  const L = (id, name, area, color, order) => ({ id, name, area, color, order, updatedAt: t });
+  const I = (id, text, listId, extra = {}) => ({ id, listId, text, note: '', done: false, date: null, time: null, repeat: null, priority: 0, createdAt: t, updatedAt: t, completedAt: null, ...extra });
+  return {
+    version: 1, _about: ABOUT,
+    lists: [L('inbox', 'Inbox', '', '#6b6f76', 0), L('l-personal', 'Personal', 'Personal', COLORS[0], 1), L('l-groceries', 'Groceries', 'Personal', COLORS[1], 2), L('l-work', 'Work', 'Work', COLORS[2], 3)],
+    items: [
+      I('welcome-1', 'Welcome to Daybook. Tap the circle to complete me', 'inbox', { date: today }),
+      I('welcome-2', 'Try typing: “Call mom tomorrow 6pm #personal”', 'inbox', { date: today, priority: 1 }),
+      I('welcome-3', 'Tap any item to edit its date, list or repeat', 'inbox'),
+    ],
+    notes: [{ id: 'welcome-note', title: 'How Daybook is organised', body: 'Today: what needs you now.\nUpcoming: everything with a date.\nLists: grouped into areas (Personal, Work…).\nNotes: anything you want to keep.\n\nTip: start a quick add with “note:” to make a note.', pinned: true, listId: null, createdAt: now(), updatedAt: t }],
+    deleted: {}
+  };
+}
+let data = loadJSON(STORE_KEY, null) || seed();
+normalize(data);
+function normalize(d) {
+  d.version = 1; d._about = ABOUT; d.lists ||= []; d.items ||= []; d.notes ||= []; d.deleted ||= {};
+  if (!d.lists.find(l => l.id === 'inbox')) d.lists.unshift({ id: 'inbox', name: 'Inbox', area: '', color: '#6b6f76', order: 0, updatedAt: 1 });
+  const ids = new Set(d.lists.map(l => l.id));
+  d.items.forEach(i => { if (!ids.has(i.listId)) i.listId = 'inbox'; });
+  return d;
+}
+const listById = id => data.lists.find(l => l.id === id) || data.lists.find(l => l.id === 'inbox');
+const sortedLists = () => [...data.lists].sort((a, b) => (a.id === 'inbox' ? -1 : b.id === 'inbox' ? 1 : (a.order ?? 0) - (b.order ?? 0)));
+const touch = o => { o.updatedAt = now(); return o; };
+
+function commit({ render: r = true } = {}) {
+  saveJSON(STORE_KEY, data);
+  if (r) render();
+  schedulePush();
+}
+function removeEntities(coll, pred) {
+  const removed = data[coll].filter(pred); const t = now();
+  removed.forEach(o => data.deleted[o.id] = t);
+  data[coll] = data[coll].filter(o => !pred(o));
+  return removed;
+}
+function restoreEntities(coll, objs) { objs.forEach(o => { delete data.deleted[o.id]; touch(o); data[coll].push(o); }); }
+
+/* ---------- ui state ---------- */
+const prefs = loadJSON(PREF_KEY, { theme: 'auto', showDone: {} });
+const ui = { view: 'today', listId: null, query: '', showDone: prefs.showDone || {} };
+function applyTheme() {
+  const dark = prefs.theme === 'dark' || (prefs.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#141412' : '#f6f4ef';
+}
+applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
+
+/* ---------- rendering ---------- */
+function render() { renderSidebar(); renderView(); renderBottomNav(); }
+
+function counts() {
+  const t = todayStr(), open = data.items.filter(i => !i.done);
+  return {
+    today: open.filter(i => i.date && i.date <= t).length,
+    overdue: open.filter(isOverdue).length,
+    upcoming: open.filter(i => i.date && i.date > t).length,
+    notes: data.notes.length,
+    list: id => open.filter(i => i.listId === id).length,
+  };
+}
+
+function renderSidebar() {
+  const c = counts(), act = (v, id) => ui.view === v && (!id || ui.listId === id) ? ' active' : '';
+  const groups = new Map();
+  sortedLists().filter(l => l.id !== 'inbox').forEach(l => { const a = l.area || 'Lists'; if (!groups.has(a)) groups.set(a, []); groups.get(a).push(l); });
+  const listBtn = l => `<button class="nav-btn${act('list', l.id)}" data-action="nav" data-view="list" data-list="${l.id}" aria-label="Open list ${esc(l.name)}">
+      ${l.id === 'inbox' ? icon('inbox', 18) : `<span class="dot" style="--c:${esc(l.color)}"></span>`}<span>${esc(l.name)}</span><span class="count">${c.list(l.id) || ''}</span></button>`;
+  $('#sidebar').innerHTML = `
+    <div class="brand"><span class="brand-mark">${icon('check', 16)}</span>Daybook</div>
+    <div class="search">${icon('search', 15)}<input id="search-input" type="search" placeholder="Search everything" aria-label="Search tasks and notes" value="${esc(ui.query)}"></div>
+    <nav class="nav">
+      <button class="nav-btn${act('today')}" data-action="nav" data-view="today" aria-label="Today">${icon('sun', 18)}<span>Today</span><span class="count ${c.overdue ? 'alert' : ''}">${c.today || ''}</span></button>
+      <button class="nav-btn${act('upcoming')}" data-action="nav" data-view="upcoming" aria-label="Upcoming reminders">${icon('cal', 18)}<span>Upcoming</span><span class="count">${c.upcoming || ''}</span></button>
+      <button class="nav-btn${act('notes')}" data-action="nav" data-view="notes" aria-label="Notes">${icon('note', 18)}<span>Notes</span><span class="count">${c.notes || ''}</span></button>
+      ${listBtn(listById('inbox'))}
+    </nav>
+    ${[...groups].map(([area, ls]) => `<nav class="nav" aria-label="${esc(area)}"><div class="nav-label">${esc(area)}</div>${ls.map(listBtn).join('')}</nav>`).join('')}
+    <nav class="nav"><button class="nav-btn" data-action="new-list" aria-label="New list">${icon('plus', 18)}<span>New list</span></button></nav>
+    <div class="side-foot">
+      <button class="sync-pill" data-action="nav" data-view="settings" aria-label="Sync status">${syncBadge()}</button>
+      <button class="icon-btn" data-action="nav" data-view="settings" aria-label="Settings">${icon('gear', 18)}</button>
+    </div>`;
+}
+function syncBadge() {
+  if (!syncOn()) return `<span class="sync-dot"></span>Saved on this device`;
+  if (syncStatus === 'busy') return `<span class="sync-dot busy"></span>Syncing…`;
+  if (syncStatus === 'err') return `<span class="sync-dot err"></span>Sync problem, tap to fix`;
+  return `<span class="sync-dot ok"></span>Synced${sync.lastSync ? ' ' + ago(sync.lastSync) : ''}`;
+}
+function ago(t) { const s = (now() - t) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; return Math.floor(s / 86400) + 'd ago'; }
+
+function renderBottomNav() {
+  const b = (v, ic, label, action = 'nav') => `<button class="${ui.view === v ? 'active' : ''}" data-action="${action}" data-view="${v}" aria-label="${label}">${icon(ic, 21)}${label}</button>`;
+  $('#bottomnav').innerHTML = b('today', 'sun', 'Today') + b('upcoming', 'cal', 'Upcoming') + b('lists', 'list', 'Lists', 'open-sidebar') + b('notes', 'note', 'Notes') + b('settings', 'gear', 'Settings');
+}
+
+function itemRow(it, { showList = true } = {}) {
+  const l = listById(it.listId), chips = [];
+  if (showList) chips.push(`<span class="chip"><span class="dot" style="--c:${esc(l.color)}"></span>${esc(l.name)}</span>`);
+  if (it.date) {
+    const od = isOverdue(it), cls = od ? 'overdue' : it.date === todayStr() ? 'today' : '';
+    chips.push(`<span class="chip ${cls}">${icon('cal', 12)}${fmtDay(it.date)}${it.time ? ', ' + fmtTime(it.time) : ''}</span>`);
+  }
+  if (it.repeat) chips.push(`<span class="chip">${icon('repeat', 12)}${REPEAT_LABEL[it.repeat]}</span>`);
+  if (it.priority) chips.push(`<span class="chip prio">${icon('flag', 11)}${PRIO_LABEL[it.priority]}</span>`);
+  if (it.note) chips.push(`<span class="chip">${icon('text', 12)}Note</span>`);
+  return `<div class="item ${it.done ? 'done' : ''} prio-${it.priority || 0}" data-item="${it.id}">
+    <button class="check" style="--c:${esc(l.color)}" data-action="toggle" data-id="${it.id}" aria-label="${it.done ? 'Mark not done' : 'Complete'}: ${esc(it.text)}" aria-pressed="${!!it.done}">${icon('check', 13)}</button>
+    <div class="item-body" data-action="edit-item" data-id="${it.id}" role="button" tabindex="0" aria-label="Edit: ${esc(it.text)}">
+      <div class="item-text">${esc(it.text)}</div><div class="item-meta">${chips.join('')}</div>
+    </div></div>`;
+}
+const byDue = (a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '99').localeCompare(b.time || '99') || (b.priority || 0) - (a.priority || 0) || a.createdAt - b.createdAt;
+const byPrio = (a, b) => (b.priority || 0) - (a.priority || 0) || byDue(a, b);
+function section(title, items, opts = {}) {
+  if (!items.length) return '';
+  return `<div class="section"><div class="section-head ${opts.cls || ''}">${title}<span class="n">${items.length}</span>${opts.action || ''}</div>
+    <div class="card-list">${items.map(i => itemRow(i, opts)).join('')}</div></div>`;
+}
+function noteCard(n) {
+  const l = n.listId ? listById(n.listId) : null;
+  return `<button class="note-card" style="${l ? `--c:${esc(l.color)}` : ''}" data-action="edit-note" data-id="${n.id}" aria-label="Open note ${esc(n.title || 'Untitled')}">
+    <div class="note-title">${n.pinned ? icon('pin', 13) : ''}<span>${esc(n.title || 'Untitled')}</span></div>
+    <div class="note-body">${esc(n.body)}</div>
+    <div class="note-date">${l ? esc(l.name) + ' · ' : ''}${ago(n.updatedAt)}</div></button>`;
+}
+function setHeader(title, sub = '', actions = '') { $('#title').textContent = title; $('#subtitle').textContent = sub; $('#actions').innerHTML = actions; document.title = title + ' · Daybook'; }
+
+function renderView() {
+  const v = ui.view, t = todayStr(); let html = '';
+  const open = data.items.filter(i => !i.done);
+  if (v === 'today') {
+    const d = new Date();
+    setHeader('Today', `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]}`);
+    const overdue = open.filter(isOverdue).sort(byDue);
+    const todays = open.filter(i => i.date === t && !isOverdue(i)).sort(byDue);
+    const doneToday = data.items.filter(i => i.done && i.completedAt && ymd(new Date(i.completedAt)) === t);
+    const total = overdue.length + todays.length + doneToday.length, pct = total ? Math.round(doneToday.length / total * 100) : 0;
+    const left = overdue.length + todays.length;
+    const greet = d.getHours() < 12 ? 'Good morning' : d.getHours() < 17 ? 'Good afternoon' : 'Good evening';
+    html += `<div class="hero"><div class="ring" style="--p:${pct}"><span>${doneToday.length}/${total}</span></div>
+      <div><div class="hero-title">${greet}.</div><div class="hero-sub">${left ? `${left} thing${left > 1 ? 's' : ''} left for today${overdue.length ? `, ${overdue.length} overdue` : ''}.` : total ? 'All done for today. Nicely done.' : 'Nothing scheduled today. Add something above.'}</div></div></div>`;
+    html += section('Overdue', overdue, { cls: 'danger' }) + section('Today', todays);
+    if (doneToday.length) html += doneToggle('today', doneToday);
+    const pinned = data.notes.filter(n => n.pinned).sort((a, b) => b.updatedAt - a.updatedAt);
+    if (pinned.length) html += `<div class="section"><div class="section-head">Pinned notes<span class="n">${pinned.length}</span></div><div class="notes-grid">${pinned.map(noteCard).join('')}</div></div>`;
+    const inbox = open.filter(i => i.listId === 'inbox' && !i.date).sort(byPrio);
+    html += section('Inbox, no date yet', inbox);
+  }
+  else if (v === 'upcoming') {
+    setHeader('Upcoming', 'Everything with a date: your reminders, deadlines and repeats');
+    const dated = open.filter(i => i.date).sort(byDue);
+    const od = dated.filter(isOverdue);
+    html += section('Overdue', od, { cls: 'danger' });
+    const groups = new Map();
+    dated.filter(i => !isOverdue(i)).forEach(i => {
+      const n = diffDays(t, i.date), key = n < 14 ? i.date : 'later';
+      if (!groups.has(key)) groups.set(key, []); groups.get(key).push(i);
+    });
+    for (const [k, items] of groups) {
+      const label = k === 'later' ? 'Later' : `${fmtDay(k)}${diffDays(t, k) > 1 ? ` <span class="n" style="font-weight:500">${parseYmd(k).getDate()} ${MONTH_NAMES[parseYmd(k).getMonth()]}</span>` : ''}`;
+      html += section(label, items);
+    }
+    if (!dated.length) html += emptyState('Nothing coming up', 'Give a task a date or time, e.g. “Dentist 12 dec 4pm” or “Water plants every monday”.');
+  }
+  else if (v === 'list') {
+    const l = listById(ui.listId); ui.listId = l.id;
+    const items = data.items.filter(i => i.listId === l.id), o = items.filter(i => !i.done).sort(byPrio), dn = items.filter(i => i.done).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+    setHeader(l.name, `${l.area ? l.area + ' · ' : ''}${o.length} open${dn.length ? `, ${dn.length} done` : ''}`,
+      l.id === 'inbox' ? '' : `<button class="btn small" data-action="edit-list" data-id="${l.id}" aria-label="Edit list ${esc(l.name)}">${icon('edit', 14)}<span class="lbl">Edit list</span></button>`);
+    html += o.length ? `<div class="card-list" style="margin-top:4px">${o.map(i => itemRow(i, { showList: false })).join('')}</div>`
+      : emptyState(dn.length ? 'All clear' : 'Empty list', `Use the box above to add to ${esc(l.name)}. Anything you add while this list is open goes here.`);
+    if (dn.length) html += doneToggle(l.id, dn, true);
+  }
+  else if (v === 'notes') {
+    setHeader('Notes', `${data.notes.length} note${data.notes.length === 1 ? '' : 's'}`, `<button class="btn small primary" data-action="new-note" aria-label="New note">${icon('plus', 14)}<span class="lbl">New note</span></button>`);
+    const ns = [...data.notes].sort((a, b) => (b.pinned - a.pinned) || b.updatedAt - a.updatedAt);
+    html += ns.length ? `<div class="notes-grid" style="margin-top:4px">${ns.map(noteCard).join('')}</div>` : emptyState('No notes yet', 'Click “New note”, or type “note: Wi-Fi password is on the router” in the box above.');
+  }
+  else if (v === 'search') {
+    const q = ui.query.toLowerCase().trim();
+    const its = data.items.filter(i => (i.text + ' ' + (i.note || '')).toLowerCase().includes(q)).sort((a, b) => a.done - b.done || byDue(a, b));
+    const ns = data.notes.filter(n => (n.title + ' ' + n.body).toLowerCase().includes(q));
+    setHeader('Search', `${its.length + ns.length} result${its.length + ns.length === 1 ? '' : 's'} for “${ui.query}”`);
+    html += section('Tasks & reminders', its);
+    if (ns.length) html += `<div class="section"><div class="section-head">Notes<span class="n">${ns.length}</span></div><div class="notes-grid">${ns.map(noteCard).join('')}</div></div>`;
+    if (!its.length && !ns.length) html += emptyState('No matches', 'Try another word.');
+  }
+  else if (v === 'settings') { setHeader('Settings', 'Sync, reminders, data and help'); html += settingsHTML(); }
+  $('#view').innerHTML = html;
+}
+function doneToggle(key, items, withClear) {
+  const shown = !!ui.showDone[key];
+  return `<div style="display:flex;align-items:center;gap:8px"><button class="toggle-done" data-action="toggle-done-section" data-key="${key}" aria-expanded="${shown}">${shown ? 'Hide' : 'Show'} completed (${items.length})</button>
+    ${withClear && shown ? `<button class="btn small" style="margin-left:auto" data-action="clear-done" data-id="${key}">Clear completed</button>` : ''}</div>
+    ${shown ? `<div class="card-list">${items.map(i => itemRow(i, { showList: key === 'today' })).join('')}</div>` : ''}`;
+}
+const emptyState = (big, small) => `<div class="empty"><div class="big">${big}</div>${small}</div>`;
+
+function settingsHTML() {
+  const base = location.origin + location.pathname;
+  const link = `${base}#add=${encodeURIComponent('Buy milk tomorrow 9am #groceries')}`;
+  return `
+  <div class="card">
+    <h3>Sync across devices (GitHub)</h3>
+    <p class="muted">Right now your data is saved <b>in this browser only</b>. To share it between your phone, your laptop and Instinct, connect a <b>private</b> GitHub repo. Daybook keeps everything in a single JSON file there.</p>
+    <ol class="steps">
+      <li>On GitHub, create a new <b>private</b> repo, e.g. <code>daybook-data</code> (keep it separate from the public repo that hosts this page).</li>
+      <li>Go to Settings → Developer settings → Fine-grained tokens → Generate new token. For “Repository access”, choose <i>Only select repositories</i> and pick <code>daybook-data</code>. For permissions, set <i>Contents: Read and write</i>.</li>
+      <li>Enter the details below on each device (and in Instinct's browser). The token stays in that browser only.</li>
+    </ol>
+    <form id="f-sync" autocomplete="off">
+      <div class="row2">
+        <label class="field"><span>GitHub username</span><input name="owner" value="${esc(sync.owner)}" placeholder="your-username" required></label>
+        <label class="field"><span>Data repo name</span><input name="repo" value="${esc(sync.repo)}" placeholder="daybook-data" required></label>
+      </div>
+      <div class="row2">
+        <label class="field"><span>Branch</span><input name="branch" value="${esc(sync.branch || 'main')}"></label>
+        <label class="field"><span>File path</span><input name="path" value="${esc(sync.path || 'daybook.json')}"></label>
+      </div>
+      <label class="field"><span>Access token</span><input name="token" type="password" value="${esc(sync.token)}" placeholder="github_pat_…" required></label>
+      <div class="modal-foot">
+        <button class="btn primary" type="submit">Save &amp; sync</button>
+        ${syncOn() ? `<button class="btn" type="button" data-action="sync-now">Sync now</button><span class="grow"></span><button class="btn danger" type="button" data-action="sync-off">Disconnect</button>` : ''}
+      </div>
+      <p class="muted" style="font-size:13.5px" id="sync-msg">${syncOn() ? (syncStatus === 'err' ? `<span style="color:var(--danger)">${esc(syncError)}</span>` : `Connected to ${esc(sync.owner)}/${esc(sync.repo)} · last synced ${sync.lastSync ? ago(sync.lastSync) : 'never'}`) : 'Not connected.'}</p>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Using Daybook with Instinct</h3>
+    <p class="muted">Turn on sync in Instinct's browser too (same repo and token), then Instinct can add things in any of three ways:</p>
+    <ol class="steps">
+      <li><b>Add-link:</b> opening a link adds an item instantly. For example:<br><code>${esc(link)}</code><br>Everything after <code>#add=</code> uses the same wording as the quick-add box.</li>
+      <li><b>Quick-add box:</b> the box at the top of every page, labelled “Quick add”. Type a phrase and press Add.</li>
+      <li><b>Edit the data file directly:</b> if Instinct can access your GitHub, it can edit <code>${esc(sync.path || 'daybook.json')}</code>. The file's <code>_about</code> field explains the format.</li>
+    </ol>
+    <p class="muted">For reminders, ask Instinct to text you when items in Upcoming are due. A web page can only alert you while it's open.</p>
+  </div>
+
+  <div class="card">
+    <h3>Quick-add cheat sheet</h3>
+    <table class="cheat">
+      <tr><td><code>#groceries</code></td><td class="muted">put it in a list (the list is created if it doesn't exist)</td></tr>
+      <tr><td><code>tomorrow 6pm</code>, <code>fri</code>, <code>12 dec</code>, <code>in 2 hours</code>, <code>tonight</code></td><td class="muted">set a date and time, which makes it a reminder</td></tr>
+      <tr><td><code>every day</code>, <code>every monday</code>, <code>monthly</code>, <code>weekdays</code></td><td class="muted">repeat it. Completing it moves it to the next date</td></tr>
+      <tr><td><code>!</code> <code>!!</code> <code>!!!</code></td><td class="muted">priority: low, medium, high</td></tr>
+      <tr><td><code>note: …</code></td><td class="muted">make a note instead of a task</td></tr>
+      <tr><td><code>remind me to …</code></td><td class="muted">optional, it's simply ignored</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Reminders on this device</h3>
+    <p class="muted">While Daybook is open, it shows an alert when something is due. You can also allow system notifications.</p>
+    <button class="btn" data-action="notify-perm">${'Notification' in window ? (Notification.permission === 'granted' ? 'Notifications are on ✓' : 'Allow notifications') : 'Notifications not supported here'}</button>
+  </div>
+
+  <div class="card">
+    <h3>Appearance</h3>
+    <div class="seg" role="radiogroup" aria-label="Theme" style="max-width:320px">
+      ${['auto', 'light', 'dark'].map(t => `<label><input type="radio" name="theme" value="${t}" ${prefs.theme === t ? 'checked' : ''} data-action="theme">${t[0].toUpperCase() + t.slice(1)}</label>`).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Your data</h3>
+    <p class="muted">Back up or move your data as a JSON file. Importing merges with what's already here.</p>
+    <div class="modal-foot"><button class="btn" data-action="export">Export backup</button>
+    <label class="btn" style="cursor:pointer">Import backup<input type="file" accept="application/json,.json" id="import-file" hidden></label></div>
+  </div>`;
+}
+
+/* ---------- modals ---------- */
+let modalCleanup = null;
+function openModal(html, onMount) {
+  const m = $('#modal'); m.innerHTML = html; m.hidden = false;
+  modalCleanup = onMount?.(m) || null;
+  setTimeout(() => m.querySelector('[autofocus]')?.focus(), 30);
+}
+function closeModal() { const m = $('#modal'); if (m.hidden) return; modalCleanup?.(); modalCleanup = null; m.hidden = true; m.innerHTML = ''; }
+const listOptions = (sel, allowNone) => (allowNone ? `<option value="">No list</option>` : '') + sortedLists().map(l => `<option value="${l.id}" ${l.id === sel ? 'selected' : ''}>${esc(l.area ? l.area + ' › ' : '')}${esc(l.name)}</option>`).join('');
+
+function editItem(id) {
+  const it = data.items.find(i => i.id === id); if (!it) return;
+  openModal(`<form class="modal-card" id="f-item" data-id="${id}" aria-label="Edit task">
+    <div class="modal-head"><h2>${it.date && it.time ? 'Reminder' : 'Task'}</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="Close">${icon('x', 18)}</button></div>
+    <label class="field"><span>What</span><input name="text" value="${esc(it.text)}" required autofocus></label>
+    <div class="row2">
+      <label class="field"><span>Date</span><input type="date" name="date" value="${esc(it.date || '')}"></label>
+      <label class="field"><span>Time (makes it a reminder)</span><input type="time" name="time" value="${esc(it.time || '')}"></label>
+    </div>
+    <div class="row2">
+      <label class="field"><span>List</span><select name="listId">${listOptions(it.listId)}</select></label>
+      <label class="field"><span>Repeat</span><select name="repeat"><option value="">Never</option>${Object.entries(REPEAT_LABEL).map(([k, v]) => `<option value="${k}" ${it.repeat === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    </div>
+    <fieldset class="field"><legend>Priority</legend><div class="seg">${PRIO_LABEL.map((p, i) => `<label><input type="radio" name="priority" value="${i}" ${(it.priority || 0) === i ? 'checked' : ''}>${p}</label>`).join('')}</div></fieldset>
+    <label class="field"><span>Notes</span><textarea name="note" rows="3" placeholder="Details, links, addresses…">${esc(it.note || '')}</textarea></label>
+    <div class="modal-foot"><button type="button" class="btn danger" data-action="delete-item" data-id="${id}">Delete</button><span class="grow"></span>
+      <button type="button" class="btn" data-action="close-modal">Cancel</button><button type="submit" class="btn primary">Save</button></div>
+  </form>`);
+}
+
+function editList(id) {
+  const l = id ? data.lists.find(x => x.id === id) : null;
+  const areas = [...new Set(data.lists.map(x => x.area).filter(Boolean))];
+  const color = l?.color || COLORS[data.lists.length % COLORS.length];
+  openModal(`<form class="modal-card" id="f-list" data-id="${id || ''}" aria-label="${l ? 'Edit list' : 'New list'}">
+    <div class="modal-head"><h2>${l ? 'Edit list' : 'New list'}</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="Close">${icon('x', 18)}</button></div>
+    <label class="field"><span>Name</span><input name="name" value="${esc(l?.name || '')}" placeholder="e.g. Groceries, Travel, Gym" required autofocus></label>
+    <label class="field"><span>Area (groups lists in the sidebar)</span><input name="area" list="areas" value="${esc(l?.area || '')}" placeholder="e.g. Personal, Work, Home"><datalist id="areas">${areas.map(a => `<option value="${esc(a)}">`).join('')}</datalist></label>
+    <fieldset class="field"><legend>Colour</legend><div class="swatches">${COLORS.map(c => `<label style="--c:${c}" aria-label="Colour ${c}"><input type="radio" name="color" value="${c}" ${c === color ? 'checked' : ''}></label>`).join('')}</div></fieldset>
+    <div class="modal-foot">${l ? `<button type="button" class="btn danger" data-action="delete-list" data-id="${l.id}">Delete list</button>` : ''}<span class="grow"></span>
+      <button type="button" class="btn" data-action="close-modal">Cancel</button><button type="submit" class="btn primary">${l ? 'Save' : 'Create list'}</button></div>
+  </form>`);
+}
+
+function editNote(id, focusBody) {
+  const n = data.notes.find(x => x.id === id); if (!n) return;
+  openModal(`<div class="modal-card wide note-editor" aria-label="Edit note">
+    <div class="modal-head">
+      <select class="btn small" id="note-list" aria-label="Note list" style="max-width:200px">${listOptions(n.listId, true)}</select>
+      <span class="grow"></span>
+      <button type="button" class="btn small" data-action="pin-note" data-id="${id}" aria-pressed="${!!n.pinned}">${icon('pin', 13)}${n.pinned ? 'Pinned' : 'Pin'}</button>
+      <button type="button" class="btn small danger" data-action="delete-note" data-id="${id}">Delete</button>
+      <button type="button" class="icon-btn" data-action="close-modal" aria-label="Close note">${icon('x', 18)}</button>
+    </div>
+    <input class="title-input" id="note-title" aria-label="Note title" placeholder="Title" value="${esc(n.title)}" ${focusBody ? '' : 'autofocus'}>
+    <textarea id="note-body" aria-label="Note text" placeholder="Start writing…" ${focusBody ? 'autofocus' : ''}>${esc(n.body)}</textarea>
+    <div class="modal-foot"><span class="muted" style="font-size:12.5px" id="note-saved">Saves automatically</span><span class="grow"></span><button class="btn primary" data-action="close-modal">Done</button></div>
+  </div>`, m => {
+    let timer;
+    const saveNote = () => { const x = data.notes.find(y => y.id === id); if (!x) return; x.title = m.querySelector('#note-title').value; x.body = m.querySelector('#note-body').value; x.listId = m.querySelector('#note-list').value || null; touch(x); commit({ render: false }); const s = m.querySelector('#note-saved'); if (s) s.textContent = 'Saved'; };
+    const onInput = () => { clearTimeout(timer); timer = setTimeout(saveNote, 400); };
+    m.addEventListener('input', onInput); m.querySelector('#note-list').addEventListener('change', saveNote);
+    return () => {
+      clearTimeout(timer); m.removeEventListener('input', onInput);
+      const x = data.notes.find(y => y.id === id);
+      if (x) { const ti = m.querySelector('#note-title')?.value, bo = m.querySelector('#note-body')?.value;
+        if (ti !== undefined && (ti !== x.title || bo !== x.body)) { x.title = ti; x.body = bo; touch(x); }
+        if (!x.title.trim() && !x.body.trim()) removeEntities('notes', y => y.id === id); }
+      commit();
+    };
+  });
+}
+function newNote(title = '', listId = null) {
+  const n = { id: uid(), title, body: '', pinned: false, listId, createdAt: now(), updatedAt: now() };
+  data.notes.push(n); commit(); editNote(n.id, !!title); return n;
+}
+
+/* ---------- toasts ---------- */
+function toast(msg, actions = [], ms = 5000) {
+  const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status');
+  el.innerHTML = `<span>${msg}</span>` + actions.map((a, i) => `<button data-i="${i}">${esc(a.label)}</button>`).join('');
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; actions[+b.dataset.i].fn(); el.remove(); });
+  $('#toasts').appendChild(el); while ($('#toasts').children.length > 2) $('#toasts').firstChild.remove();
+  if (ms) setTimeout(() => el.remove(), ms);
+}
+
+/* ---------- actions ---------- */
+function resolveList(name) {
+  if (!name) return null; const s = slug(name);
+  let l = data.lists.find(x => slug(x.name) === s);
+  if (!l) { const c = data.lists.filter(x => slug(x.name).startsWith(s)); if (c.length === 1) l = c[0]; }
+  return l || null;
+}
+function quickAdd(text, { source } = {}) {
+  const p = parseQuick(text); if (!p.text) return null;
+  let list = resolveList(p.listName), created = false;
+  if (p.listName && !list) {
+    const name = p.listName.replace(/[-_]/g, ' '); list = { id: uid(), name: name[0].toUpperCase() + name.slice(1), area: '', color: COLORS[data.lists.length % COLORS.length], order: data.lists.length, updatedAt: now() };
+    data.lists.push(list); created = true;
+  }
+  if (p.type === 'note') { const n = newNote(p.text, list?.id || null); toast(`Note created${source ? ' via link' : ''}`); return n; }
+  const listId = list?.id || (ui.view === 'list' ? ui.listId : 'inbox');
+  const it = { id: uid(), listId, text: p.text, note: '', done: false, date: p.date, time: p.time, repeat: p.repeat, priority: p.priority, createdAt: now(), updatedAt: now(), completedAt: null };
+  data.items.push(it); commit();
+  const where = listById(listId).name + (it.date ? ` · ${fmtDay(it.date)}${it.time ? ' ' + fmtTime(it.time) : ''}` : '');
+  toast(`Added${source ? ' via link' : ''} to ${esc(where)}${created ? ' (new list)' : ''}`, [{ label: 'Undo', fn: () => { removeEntities('items', x => x.id === it.id); commit(); } }]);
+  return it;
+}
+function toggleItem(id) {
+  const it = data.items.find(i => i.id === id); if (!it) return;
+  if (!it.done && it.repeat) {
+    const prev = it.date; it.date = nextOccurrence(it); touch(it); commit();
+    toast(`Done. Next one is ${fmtDay(it.date)}${it.time ? ' ' + fmtTime(it.time) : ''}`, [{ label: 'Undo', fn: () => { it.date = prev; touch(it); commit(); } }]);
+    return;
+  }
+  it.done = !it.done; it.completedAt = it.done ? now() : null; touch(it);
+  const row = document.querySelector(`[data-item="${id}"]`);
+  if (row && it.done) { row.classList.add('done'); setTimeout(() => commit(), 260); } else commit();
+  if (it.done) toast(`Completed “${esc(it.text.slice(0, 40))}”`, [{ label: 'Undo', fn: () => { it.done = false; it.completedAt = null; touch(it); commit(); } }]);
+}
+function armed(el, label) {
+  if (el.dataset.armed) return true;
+  el.dataset.armed = '1'; const old = el.textContent; el.classList.add('armed'); el.textContent = label;
+  setTimeout(() => { if (el.isConnected) { delete el.dataset.armed; el.classList.remove('armed'); el.textContent = old; } }, 3500);
+  return false;
+}
+function nav(view, listId) {
+  ui.view = view; ui.listId = listId || null; if (view !== 'search') ui.query = '';
+  closeSidebar(); render(); window.scrollTo({ top: 0 });
+}
+const openSidebar = () => { $('#sidebar').classList.add('open'); $('#backdrop').classList.add('show'); };
+const closeSidebar = () => { $('#sidebar').classList.remove('open'); $('#backdrop').classList.remove('show'); };
+
+const actions = {
+  nav: el => nav(el.dataset.view, el.dataset.list),
+  'open-sidebar': openSidebar, 'close-sidebar': closeSidebar,
+  toggle: el => toggleItem(el.dataset.id),
+  'edit-item': el => editItem(el.dataset.id),
+  'close-modal': closeModal,
+  'delete-item': el => {
+    const removed = removeEntities('items', x => x.id === el.dataset.id); closeModal(); commit();
+    toast('Deleted', [{ label: 'Undo', fn: () => { restoreEntities('items', removed); commit(); } }]);
+  },
+  'new-list': () => editList(null),
+  'edit-list': el => editList(el.dataset.id),
+  'delete-list': el => {
+    const id = el.dataset.id, n = data.items.filter(i => i.listId === id).length;
+    if (!armed(el, n ? `Delete list and ${n} item${n > 1 ? 's' : ''}?` : 'Click again to delete')) return;
+    const ls = removeEntities('lists', l => l.id === id), its = removeEntities('items', i => i.listId === id);
+    data.notes.forEach(x => { if (x.listId === id) { x.listId = null; touch(x); } });
+    closeModal(); nav('today');
+    toast(`Deleted list “${esc(ls[0]?.name)}”`, [{ label: 'Undo', fn: () => { restoreEntities('lists', ls); restoreEntities('items', its); commit(); } }], 8000);
+  },
+  'toggle-done-section': el => { ui.showDone[el.dataset.key] = !ui.showDone[el.dataset.key]; prefs.showDone = ui.showDone; saveJSON(PREF_KEY, prefs); renderView(); },
+  'clear-done': el => {
+    if (!armed(el, 'Click again to clear')) return;
+    const removed = removeEntities('items', i => i.listId === el.dataset.id && i.done); commit();
+    toast(`Cleared ${removed.length} completed`, [{ label: 'Undo', fn: () => { restoreEntities('items', removed); commit(); } }]);
+  },
+  'new-note': () => newNote('', ui.view === 'list' ? ui.listId : null),
+  'edit-note': el => editNote(el.dataset.id),
+  'pin-note': el => { const n = data.notes.find(x => x.id === el.dataset.id); if (!n) return; n.pinned = !n.pinned; touch(n); commit({ render: false }); el.innerHTML = icon('pin', 13) + (n.pinned ? 'Pinned' : 'Pin'); el.setAttribute('aria-pressed', n.pinned); },
+  'delete-note': el => {
+    const id = el.dataset.id; const removed = removeEntities('notes', x => x.id === id); modalCleanup = null; closeModal(); commit();
+    toast('Note deleted', [{ label: 'Undo', fn: () => { restoreEntities('notes', removed); commit(); } }]);
+  },
+  'sync-now': () => syncNow(true),
+  'sync-off': el => { if (!armed(el, 'Click again to disconnect')) return; sync = { ...sync, token: '', sha: null }; saveJSON(SYNC_KEY, sync); syncStatus = 'idle'; render(); toast('Disconnected. Your data stays on this device.'); },
+  'notify-perm': async () => { if (!('Notification' in window)) return; await Notification.requestPermission(); renderView(); },
+  theme: el => { prefs.theme = el.value; saveJSON(PREF_KEY, prefs); applyTheme(); },
+  export: () => {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `daybook-backup-${todayStr()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  },
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]'); if (!el) return;
+  if (el.dataset.action === 'theme') return; // handled on change
+  if (el.id === 'modal') return;
+  const fn = actions[el.dataset.action]; if (fn) { if (el.tagName === 'BUTTON' && el.type !== 'submit') e.preventDefault(); fn(el, e); }
+});
+$('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('change', e => {
+  if (e.target.dataset.action === 'theme') actions.theme(e.target);
+  if (e.target.id === 'import-file') importFile(e.target.files[0]);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeSidebar(); }
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  if (!typing && $('#modal').hidden) {
+    if (e.key === 'n' || e.key === 'q') { e.preventDefault(); $('#quick-input').focus(); }
+    if (e.key === '/') { e.preventDefault(); openSidebar(); $('#search-input').focus(); }
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && document.activeElement?.classList.contains('item-body')) { e.preventDefault(); editItem(document.activeElement.dataset.id); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'search-input') {
+    ui.query = e.target.value;
+    if (ui.query.trim()) { ui.view = 'search'; renderView(); } else if (ui.view === 'search') { ui.view = 'today'; render(); }
+  }
+  if (e.target.id === 'quick-input') renderPreview(e.target.value);
+});
+document.addEventListener('focusin', e => { if (e.target.id === 'quick-input') renderPreview(e.target.value); });
+document.addEventListener('focusout', e => { if (e.target.id === 'quick-input' && !e.target.value) setTimeout(() => renderPreview(''), 150); });
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target, fd = new FormData(f);
+  if (f.id === 'f-quick') { const v = fd.get('text'); if (quickAdd(v)) { f.reset(); renderPreview(''); } }
+  if (f.id === 'f-item') {
+    const it = data.items.find(i => i.id === f.dataset.id); if (!it) return;
+    Object.assign(it, { text: fd.get('text').trim() || it.text, date: fd.get('date') || null, time: fd.get('time') || null, listId: fd.get('listId'), repeat: fd.get('repeat') || null, priority: +fd.get('priority') || 0, note: fd.get('note') });
+    if (it.time && !it.date) it.date = todayStr(); if (it.repeat && !it.date) it.date = todayStr();
+    touch(it); closeModal(); commit();
+  }
+  if (f.id === 'f-list') {
+    const id = f.dataset.id; let l = id && data.lists.find(x => x.id === id);
+    const vals = { name: fd.get('name').trim(), area: fd.get('area').trim(), color: fd.get('color') || COLORS[0] };
+    if (!vals.name) return;
+    if (l) Object.assign(l, vals); else { l = { id: uid(), ...vals, order: data.lists.length }; data.lists.push(l); }
+    touch(l); closeModal(); commit(); nav('list', l.id);
+  }
+  if (f.id === 'f-sync') {
+    sync = { ...sync, owner: fd.get('owner').trim(), repo: fd.get('repo').trim(), branch: fd.get('branch').trim() || 'main', path: fd.get('path').trim().replace(/^\/+/, '') || 'daybook.json', token: fd.get('token').trim(), sha: null };
+    saveJSON(SYNC_KEY, sync); syncNow(true);
+  }
+});
+
+function renderPreview(v) {
+  const el = $('#qa-preview');
+  if (!v.trim()) { el.innerHTML = document.activeElement?.id === 'quick-input' ? `<div class="qa-hint">Try “Call mom tomorrow 6pm #personal”, “Pay rent every month 1 dec !!” or “note: …”</div>` : ''; return; }
+  const p = parseQuick(v), c = [];
+  if (p.type === 'note') c.push(`<span class="chip accent">${icon('note', 12)}Note</span>`);
+  if (p.listName) { const l = resolveList(p.listName); c.push(`<span class="chip"><span class="dot" style="--c:${l ? esc(l.color) : 'var(--faint)'}"></span>${esc(l ? l.name : p.listName)}${l ? '' : ' (new list)'}</span>`); }
+  else if (p.type === 'task') { const l = listById(ui.view === 'list' ? ui.listId : 'inbox'); c.push(`<span class="chip"><span class="dot" style="--c:${esc(l.color)}"></span>${esc(l.name)}</span>`); }
+  if (p.date) c.push(`<span class="chip today">${icon('cal', 12)}${fmtDay(p.date)}${p.time ? ', ' + fmtTime(p.time) : ''}</span>`);
+  if (p.repeat) c.push(`<span class="chip">${icon('repeat', 12)}${REPEAT_LABEL[p.repeat]}</span>`);
+  if (p.priority) c.push(`<span class="chip prio">${icon('flag', 11)}${PRIO_LABEL[p.priority]}</span>`);
+  el.innerHTML = c.join('');
+}
+
+async function importFile(file) {
+  if (!file) return;
+  try { const incoming = normalize(JSON.parse(await file.text())); data = normalize(mergeData(data, incoming)); commit(); toast('Backup imported and merged'); }
+  catch { toast('That file could not be read as a Daybook backup'); }
+}
+
+/* ---------- reminders (while the page is open) ---------- */
+function checkReminders() {
+  const notified = loadJSON(NOTIFIED_KEY, {}), t = now();
+  data.items.forEach(it => {
+    if (it.done || !it.date || !it.time) return;
+    const at = dueAt(it), key = it.date + ' ' + it.time;
+    if (at > t || notified[it.id] === key) return;
+    notified[it.id] = key;
+    if (t - at > 2 * 36e5) return; // too old, don't nag
+    const snooze = () => { const d = new Date(now() + 10 * 6e4); it.date = ymd(d); it.time = pad(d.getHours()) + ':' + pad(d.getMinutes()); touch(it); commit(); };
+    toast(`⏰ ${esc(it.text)}`, [{ label: 'Done', fn: () => toggleItem(it.id) }, { label: 'Snooze 10m', fn: snooze }], 0);
+    if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+      try { new Notification('Daybook reminder', { body: it.text, tag: it.id }); } catch {}
+    }
+  });
+  saveJSON(NOTIFIED_KEY, notified);
+}
+
+/* ---------- GitHub sync ---------- */
+let sync = loadJSON(SYNC_KEY, { owner: '', repo: '', branch: 'main', path: 'daybook.json', token: '', sha: null, lastSync: 0 });
+let syncStatus = 'idle', syncError = '', syncing = false, syncAgain = false, pushTimer = null;
+const syncOn = () => !!(sync.owner && sync.repo && sync.token);
+function setSync(s, err = '') { syncStatus = s; syncError = err; renderSidebar(); const m = $('#sync-msg'); if (m && ui.view === 'settings') renderView(); }
+function schedulePush() { if (!syncOn()) return; clearTimeout(pushTimer); pushTimer = setTimeout(() => syncNow(), 1200); }
+function b64enc(str) { const bytes = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); }
+function b64dec(b64) { const bin = atob(b64.replace(/\s/g, '')); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
+function gh(method, body) {
+  const path = sync.path.split('/').map(encodeURIComponent).join('/');
+  const url = `https://api.github.com/repos/${encodeURIComponent(sync.owner)}/${encodeURIComponent(sync.repo)}/contents/${path}` + (method === 'GET' ? `?ref=${encodeURIComponent(sync.branch)}` : '');
+  return fetch(url, { method, cache: 'no-store', headers: { Authorization: `Bearer ${sync.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+}
+async function httpErr(r) {
+  let msg = ''; try { msg = (await r.json()).message; } catch {}
+  if (r.status === 401) return new Error('GitHub rejected the token. Check it, or make a new one.');
+  if (r.status === 403) return new Error('The token lacks permission. It needs Contents: Read and write on this repo.');
+  if (r.status === 404) return new Error('Repo or branch not found. Check the username, repo name and branch.');
+  return new Error(`GitHub error ${r.status}${msg ? ': ' + msg : ''}`);
+}
+const sig = d => JSON.stringify(['lists', 'items', 'notes'].map(k => [...(d[k] || [])].sort((a, b) => a.id < b.id ? -1 : 1)).concat([Object.keys(d.deleted || {}).sort().map(k => [k, d.deleted[k]])]));
+function mergeData(a, b) {
+  const deleted = { ...(a.deleted || {}) }, cutoff = now() - 60 * 864e5;
+  for (const [k, v] of Object.entries(b.deleted || {})) deleted[k] = Math.max(deleted[k] || 0, v);
+  for (const k of Object.keys(deleted)) if (deleted[k] < cutoff) delete deleted[k];
+  const out = { version: 1, _about: ABOUT, deleted };
+  for (const key of ['lists', 'items', 'notes']) {
+    const m = new Map();
+    for (const x of [...(a[key] || []), ...(b[key] || [])]) { if (!x || !x.id) continue; const cur = m.get(x.id); if (!cur || (x.updatedAt || 0) > (cur.updatedAt || 0)) m.set(x.id, x); }
+    out[key] = [...m.values()].filter(x => !(deleted[x.id] && deleted[x.id] >= (x.updatedAt || 0))).sort((p, q) => p.id < q.id ? -1 : 1);
+  }
+  return normalize(out);
+}
+async function syncNow(manual) {
+  if (!syncOn()) return;
+  if (syncing) { syncAgain = true; return; }
+  syncing = true; setSync('busy');
+  try {
+    let ok = false;
+    for (let attempt = 0; attempt < 4 && !ok; attempt++) {
+      const r = await gh('GET'); let remote = null, sha = null;
+      if (r.status === 404) {
+        // file missing is fine (first sync); repo missing is not
+        const rr = await fetch(`https://api.github.com/repos/${encodeURIComponent(sync.owner)}/${encodeURIComponent(sync.repo)}`, { cache: 'no-store', headers: { Authorization: `Bearer ${sync.token}`, Accept: 'application/vnd.github+json' } });
+        if (!rr.ok) throw await httpErr(rr);
+      } else if (!r.ok) throw await httpErr(r);
+      else { const j = await r.json(); sha = j.sha; remote = j.content ? normalize(JSON.parse(b64dec(j.content))) : null; }
+      if (remote) {
+        const merged = mergeData(data, remote);
+        if (sig(merged) !== sig(data)) { data = merged; saveJSON(STORE_KEY, data); render(); }
+        if (sig(merged) === sig(remote)) { ok = true; break; }
+      }
+      const p = await gh('PUT', { message: `Daybook update · ${new Date().toISOString()}`, content: b64enc(JSON.stringify(data, null, 2)), branch: sync.branch, ...(sha ? { sha } : {}) });
+      if (p.ok) { ok = true; break; }
+      if (p.status === 409 || p.status === 422) continue; // someone else wrote first: pull, merge, retry
+      throw await httpErr(p);
+    }
+    if (!ok) throw new Error('Could not save after several tries. Will retry shortly.');
+    sync.lastSync = now(); saveJSON(SYNC_KEY, sync); setSync('ok');
+    if (manual) toast('Synced with GitHub');
+  } catch (e) {
+    setSync('err', e.message || String(e)); if (manual) toast(esc(e.message || 'Sync failed'));
+  } finally {
+    syncing = false; if (syncAgain) { syncAgain = false; setTimeout(syncNow, 300); }
+  }
+}
+
+/* ---------- add-links: page.html#add=Buy%20milk%20%23groceries ---------- */
+function handleHash() {
+  const h = location.hash;
+  if (h.startsWith('#add=')) {
+    const text = decodeURIComponent(h.slice(5).replace(/\+/g, ' '));
+    history.replaceState(null, '', location.pathname + location.search);
+    if (text.trim()) quickAdd(text, { source: 'link' });
+  }
+}
+window.addEventListener('hashchange', handleHash);
+
+/* Small programmatic API for assistants running JS on the page */
+window.daybook = { add: text => quickAdd(text, { source: 'api' }), data: () => JSON.parse(JSON.stringify(data)), sync: () => syncNow(true) };
+
+/* ---------- boot ---------- */
+render();
+handleHash();
+checkReminders();
+setInterval(checkReminders, 30000);
+setInterval(() => { renderSidebar(); }, 60000);
+if (syncOn()) syncNow();
+setInterval(() => { if (syncOn() && !document.hidden) syncNow(); }, 90000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (syncOn()) syncNow(); renderView(); checkReminders(); } });
+let lastDay = todayStr(); setInterval(() => { if (todayStr() !== lastDay) { lastDay = todayStr(); render(); } }, 60000);
+</script>
+</body>
+</html>
