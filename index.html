@@ -242,6 +242,23 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 .toast button{border:0;background:rgba(255,255,255,.14);color:inherit;border-radius:7px;padding:4px 10px;font-weight:600;font-size:12.5px}
 [data-theme="dark"] .toast button{background:rgba(0,0,0,.12)}
 .bottomnav{display:none}
+html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
+.lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:20px}
+.lock[hidden]{display:none}
+.lock-card{width:min(320px,100%);text-align:center;display:flex;flex-direction:column;align-items:center}
+.lock-mark{width:52px;height:52px;border-radius:15px;margin:0 0 14px}
+.lock-card h2{font:600 22px var(--serif);margin:0 0 4px}
+#lock-msg{min-height:2.6em;margin:0 0 6px;font-size:13.5px}
+#lock-msg.bad{color:var(--danger)}
+.pin-dots{display:flex;gap:14px;justify-content:center;margin:4px 0 22px;min-height:14px}
+.pin-dots span{width:13px;height:13px;border-radius:50%;border:2px solid var(--faint)}
+.pin-dots span.on{background:var(--ink);border-color:var(--ink)}
+.pin-dots.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.keypad{display:grid;grid-template-columns:repeat(3,72px);gap:14px;justify-content:center}
+.keypad button{width:72px;height:72px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:26px;font-weight:500;box-shadow:var(--shadow)}
+.keypad button:active{background:var(--accent-soft)}
+.lock-forgot{margin-top:22px;font-size:13.5px}
 
 /* ---- phone ---- */
 @media (max-width:820px){
@@ -323,6 +340,21 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
   <nav class="bottomnav" id="bottomnav" aria-label="Main"></nav>
 </div>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true"></div>
+<div class="lock" id="lock" hidden role="dialog" aria-modal="true" aria-label="Daybook is locked">
+  <div class="lock-card">
+    <div class="brand-mark lock-mark"><svg width="22" height="22"><use href="#i-lock"/></svg></div>
+    <h2>Daybook is locked</h2>
+    <p class="muted" id="lock-msg">Enter your PIN</p>
+    <div class="pin-dots" id="pin-dots" aria-hidden="true"></div>
+    <div class="keypad">
+      <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+      <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+      <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+      <span></span><button type="button" data-key="0">0</button><button type="button" data-key="back" aria-label="Delete last digit">⌫</button>
+    </div>
+    <button type="button" class="linkish lock-forgot" id="lock-forgot" data-lock="forgot">Forgot PIN?</button>
+  </div>
+</div>
 <div id="toasts" aria-live="assertive"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -346,6 +378,7 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
     <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
   </defs>
 </svg>
@@ -824,7 +857,7 @@ const emptyState = (big, small) => `<div class="empty"><div class="big">${big}</
 function settingsHTML() {
   const base = location.origin + location.pathname;
   const link = `${base}#add=${encodeURIComponent('Buy milk tomorrow 9am #groceries')}`;
-  return `${installCardHTML()}
+  return `${lockCardHTML()}${installCardHTML()}
   <div class="card">
     <h3>Sync across devices (GitHub)</h3>
     <p class="muted">Right now your data is saved <b>in this browser only</b>. To share it between your phone, your laptop and Instinct, connect a <b>private</b> GitHub repo. Daybook keeps everything in a single JSON file there.</p>
@@ -1240,6 +1273,7 @@ const actions = {
   'note-filter': el => { ui.noteFilter = el.dataset.id; prefs.noteFilter = ui.noteFilter; saveJSON(PREF_KEY, prefs); render(); window.scrollTo({ top: 0 }); },
   'edit-note': el => editNote(el.dataset.id),
   'view-note': el => viewNote(el.dataset.id),
+  'pin-set': () => pinModal('set'), 'pin-change': () => pinModal('change'), 'pin-off': () => pinModal('off'), 'lock-now': () => lockNow(),
   'note-done': el => { const id = el.dataset.id; closeModal(); if (data.notes.some(x => x.id === id)) viewNote(id); },
   'pin-note': el => { const n = data.notes.find(x => x.id === el.dataset.id); if (!n) return; n.pinned = !n.pinned; touch(n); commit({ render: false }); el.innerHTML = icon('pin', 13) + `<span class="lbl">${n.pinned ? 'Pinned' : 'Pin'}</span>`; el.setAttribute('aria-label', n.pinned ? 'Unpin' : 'Pin'); el.setAttribute('aria-pressed', n.pinned); },
   'delete-note': el => {
@@ -1267,8 +1301,10 @@ document.addEventListener('change', e => {
   if (e.target.dataset.action === 'theme') actions.theme(e.target);
   if (e.target.dataset.action === 'density') actions.density(e.target);
   if (e.target.id === 'import-file') importFile(e.target.files[0]);
+  if (e.target.dataset.action === 'lock-after' && lockCfg) { lockCfg.after = +e.target.value; saveJSON(LOCK_KEY, lockCfg); toast('Saved'); }
 });
 document.addEventListener('keydown', e => {
+  if (locked) { if (/^\d$/.test(e.key)) { e.preventDefault(); pinKey(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); pinKey('back'); } return; }
   if (e.key === 'Escape') { if (!$('#modal').hidden) closeModal(); else if (document.body.classList.contains('searching') || ui.view === 'search') closeSearch(); }
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
   if (!typing && $('#modal').hidden) {
@@ -1288,6 +1324,7 @@ document.addEventListener('focusin', e => { if (e.target.id === 'quick-input') r
 document.addEventListener('focusout', e => { if (e.target.id === 'quick-input' && !e.target.value) setTimeout(() => renderPreview(''), 150); });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target, fd = new FormData(f);
+  if (f.id === 'f-pin') { submitPin(f); return; }
   if (f.id === 'f-quick') { const v = fd.get('text'); if (quickAdd(v)) { f.reset(); renderPreview(''); } }
   if (f.id === 'f-item') {
     const it = data.items.find(i => i.id === f.dataset.id); if (!it) return;
@@ -1414,6 +1451,7 @@ async function syncNow(manual) {
 
 /* ---------- add-links: page.html#add=Buy%20milk%20%23groceries ---------- */
 function handleHash() {
+  if (locked) { pendingHash = !!location.hash; return; }
   const h = location.hash;
   if (h === '#quick') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => $('#quick-input').focus(), 50); return; }
   if (h.startsWith('#view=')) { const v = h.slice(6); history.replaceState(null, '', location.pathname + location.search); if (['today', 'upcoming', 'lists', 'notes', 'settings'].includes(v)) nav(v); return; }
@@ -1426,7 +1464,7 @@ function handleHash() {
 window.addEventListener('hashchange', handleHash);
 
 /* Small programmatic API for assistants running JS on the page */
-window.daybook = { add: text => quickAdd(text, { source: 'api' }), data: () => JSON.parse(JSON.stringify(data)), sync: () => syncNow(true) };
+window.daybook = { add: text => locked ? null : quickAdd(text, { source: 'api' }), data: () => locked ? null : JSON.parse(JSON.stringify(data)), sync: () => syncNow(true), get locked() { return locked; } };
 
 /* ---------- install as an app (PWA) ---------- */
 let installPrompt = null;
@@ -1450,7 +1488,112 @@ function installCardHTML() {
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
+/* ---------- app lock (PIN, per device) ----------
+   The PIN is never stored: only a salted PBKDF2 hash. "Forgot PIN" wipes this
+   device's copy of the data (it stays safe in GitHub and comes back after you reconnect sync). */
+const LOCK_KEY = 'daybook.lock.v1';
+let lockCfg = loadJSON(LOCK_KEY, null);          // {salt, hash, iter, len, after, fails, until}
+let locked = false, hiddenAt = 0, pendingHash = false, pinBuf = '';
+const lockOn = () => !!(lockCfg && lockCfg.hash);
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+async function hashPin(pin, saltHex, iter) {
+  const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256));
+}
+async function setPin(pin) {
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16))), iter = 210000;
+  lockCfg = { salt, iter, hash: await hashPin(pin, salt, iter), len: pin.length, after: lockCfg?.after ?? 60000, fails: 0, until: 0 };
+  saveJSON(LOCK_KEY, lockCfg);
+}
+const checkPin = async pin => lockOn() && (await hashPin(pin, lockCfg.salt, lockCfg.iter)) === lockCfg.hash;
+function renderPinDots() {
+  const n = Math.max(lockCfg?.len || 4, pinBuf.length);
+  $('#pin-dots').innerHTML = Array.from({ length: n }, (_, i) => `<span class="${i < pinBuf.length ? 'on' : ''}"></span>`).join('');
+}
+function lockMsg(t, bad) { const m = $('#lock-msg'); m.textContent = t; m.classList.toggle('bad', !!bad); }
+function lockNow() {
+  if (!lockOn()) return;
+  locked = true; pinBuf = ''; closeModal(); document.documentElement.classList.add('locked');
+  $('#lock').hidden = false; renderPinDots(); lockMsg('Enter your PIN');
+  delete $('#lock-forgot').dataset.armed; $('#lock-forgot').textContent = 'Forgot PIN?';
+}
+function unlock() {
+  locked = false; pinBuf = ''; document.documentElement.classList.remove('locked'); $('#lock').hidden = true;
+  lockCfg.fails = 0; lockCfg.until = 0; saveJSON(LOCK_KEY, lockCfg);
+  render(); if (pendingHash) { pendingHash = false; handleHash(); }
+}
+async function tryPin() {
+  const wait = (lockCfg.until || 0) - now();
+  if (wait > 0) { lockMsg(`Too many tries. Wait ${Math.ceil(wait / 1000)}s`, true); pinBuf = ''; renderPinDots(); return; }
+  const pin = pinBuf;
+  if (await checkPin(pin)) return unlock();
+  lockCfg.fails = (lockCfg.fails || 0) + 1;
+  if (lockCfg.fails >= 5) lockCfg.until = now() + Math.min(30000 * 2 ** (lockCfg.fails - 5), 15 * 60000);
+  saveJSON(LOCK_KEY, lockCfg);
+  pinBuf = ''; renderPinDots(); $('#pin-dots').classList.remove('shake'); void $('#pin-dots').offsetWidth; $('#pin-dots').classList.add('shake');
+  lockMsg(lockCfg.until > now() ? `Too many tries. Wait ${Math.ceil((lockCfg.until - now()) / 1000)}s` : 'Wrong PIN, try again', true);
+}
+function pinKey(k) {
+  if (!locked) return;
+  if (k === 'back') pinBuf = pinBuf.slice(0, -1);
+  else if (/^\d$/.test(k) && pinBuf.length < 8) pinBuf += k;
+  renderPinDots();
+  if (pinBuf.length === (lockCfg.len || 4)) setTimeout(tryPin, 80);
+}
+$('#lock').addEventListener('click', e => {
+  const b = e.target.closest('[data-key],[data-lock]'); if (!b) return;
+  if (b.dataset.key) return pinKey(b.dataset.key);
+  if (b.dataset.lock === 'forgot') {
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tap again to erase Daybook on this device'; lockMsg('Resetting removes your data from this device only. It stays in GitHub: reconnect sync afterwards to get it back.', true); return; }
+    [STORE_KEY, SYNC_KEY, NOTIFIED_KEY, LOCK_KEY].forEach(k => localStorage.removeItem(k)); location.replace(location.pathname);
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (!lockOn() || locked) return;
+  if (document.hidden) { hiddenAt = now(); if ((lockCfg.after ?? 60000) === 0) lockNow(); }
+  else if (hiddenAt && now() - hiddenAt >= (lockCfg.after ?? 60000)) lockNow();
+});
+function pinModal(mode) { // 'set' | 'change' | 'off'
+  const need = mode !== 'set';
+  openModal(`<form class="modal-card" id="f-pin" data-mode="${mode}" autocomplete="off" aria-label="App lock PIN">
+    <div class="modal-head"><h2>${mode === 'off' ? 'Turn off app lock' : mode === 'change' ? 'Change PIN' : 'Set a PIN'}</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="Close">${icon('x', 18)}</button></div>
+    ${need ? `<label class="field"><span>Current PIN</span><input name="cur" type="password" inputmode="numeric" pattern="\\d*" maxlength="8" required autofocus></label>` : ''}
+    ${mode !== 'off' ? `<label class="field"><span>New PIN (4–8 digits)</span><input name="p1" type="password" inputmode="numeric" pattern="\\d*" maxlength="8" required ${need ? '' : 'autofocus'}></label>
+    <label class="field"><span>Repeat new PIN</span><input name="p2" type="password" inputmode="numeric" pattern="\\d*" maxlength="8" required></label>` : ''}
+    <p class="muted" id="pin-err" style="color:var(--danger);min-height:1.2em;margin:0 0 6px"></p>
+    <div class="modal-foot"><span class="grow"></span><button type="button" class="btn" data-action="close-modal">Cancel</button><button type="submit" class="btn primary">${mode === 'off' ? 'Turn off' : 'Save PIN'}</button></div>
+  </form>`);
+}
+async function submitPin(f) {
+  const fd = new FormData(f), mode = f.dataset.mode, err = t => { f.querySelector('#pin-err').textContent = t; };
+  if (!window.crypto?.subtle) return err('This browser can’t set a PIN here. Open Daybook from its https:// link.');
+  if (mode !== 'set' && !(await checkPin(String(fd.get('cur') || '')))) return err('Current PIN is wrong.');
+  if (mode === 'off') { lockCfg = null; localStorage.removeItem(LOCK_KEY); closeModal(); renderView(); renderRail(); return toast('App lock turned off on this device'); }
+  const p1 = String(fd.get('p1') || ''), p2 = String(fd.get('p2') || '');
+  if (!/^\d{4,8}$/.test(p1)) return err('Use 4 to 8 digits.');
+  if (p1 !== p2) return err('The two PINs don’t match.');
+  await setPin(p1); closeModal(); renderView(); renderRail(); toast(mode === 'set' ? 'App lock is on for this device' : 'PIN changed');
+}
+function lockCardHTML() {
+  const after = lockCfg?.after ?? 60000;
+  const opt = (v, l) => `<option value="${v}" ${after === v ? 'selected' : ''}>${l}</option>`;
+  return `<div class="card">
+    <h3>App lock</h3>
+    <p class="muted">Ask for a PIN when Daybook opens on <b>this device</b>. Set it separately on each phone or computer. Don't set one in Instinct's browser, or Instinct won't be able to add things.</p>
+    ${lockOn() ? `
+      <div class="row2" style="align-items:end">
+        <label class="field"><span>Lock again after leaving the app</span><select data-action="lock-after">${opt(0, 'Immediately')}${opt(60000, 'After 1 minute')}${opt(300000, 'After 5 minutes')}${opt(900000, 'After 15 minutes')}${opt(3600000, 'After 1 hour')}</select></label>
+        <div class="field"><button class="btn" data-action="lock-now">${icon('lock', 14)}Lock now</button></div>
+      </div>
+      <div class="modal-foot"><button class="btn" data-action="pin-change">Change PIN</button><button class="btn danger" data-action="pin-off">Turn off</button></div>`
+    : `<button class="btn primary" data-action="pin-set">${icon('lock', 14)}Set a PIN</button>`}
+    <p class="muted" style="font-size:12.5px;margin-top:10px">Forgot your PIN? The lock screen lets you reset it. That erases Daybook from this device only. Your data stays in GitHub and comes back once you reconnect sync.</p>
+  </div>`;
+}
+
 /* ---------- boot ---------- */
+if (lockOn()) lockNow();
 render();
 handleHash();
 checkReminders();
