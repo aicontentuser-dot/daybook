@@ -45,5 +45,6 @@ Other ways Instinct can add things:
 | `every day`, `every monday`, `weekdays`, `monthly`, `yearly` | repeats it |
 | `!` `!!` `!!!` | sets priority: low / medium / high |
 | `note: …` | makes a note instead of a task |
+| `table: …` | makes a table (e.g. `table: Contractors #house-repairs`) |
 
 Keyboard: `n` jumps to quick add, `/` searches, `Esc` closes.
