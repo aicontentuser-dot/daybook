@@ -59,6 +59,8 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 .main.split .listpane{display:block;position:sticky;top:0;height:100vh;overflow:auto;background:var(--pane);border-right:1px solid var(--line);padding:14px 10px}
 .content{min-width:0;width:100%;max-width:860px;margin:0 auto;padding:12px clamp(14px,3vw,36px) 60px}
 .main.split .content{margin:0;max-width:920px}
+@media (min-width:1400px){ .content{max-width:980px} .main.split .content{max-width:1080px} }
+body.wide-view .content{max-width:1280px}
 
 .lp-head{display:flex;align-items:center;gap:6px;padding:4px 6px 8px}
 .lp-head h2{font:600 20px var(--serif);margin:0;flex:1}
@@ -94,6 +96,51 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 .item.sw-done .check{background:var(--c,var(--accent));color:#fff}
 .item.sw-del{background:var(--danger-soft)}
 .item.sw-del .item-text{color:var(--danger)}
+.drag-h{flex:none;display:grid;place-items:center;width:30px;height:30px;margin:-4px -6px -4px 0;color:var(--faint);cursor:grab;touch-action:none;border-radius:6px}
+.drag-h:hover{color:var(--ink);background:var(--hover)}
+.item.dragging,.lp-btn.dragging{position:relative;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.18);background:var(--panel);opacity:.96}
+body.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.lp-btn .lp-drag{width:22px;height:22px;margin:0 -4px 0 0;opacity:0}
+.lp-btn:hover .lp-drag{opacity:1}
+.sh-act{margin-left:auto;font-size:12px;text-transform:none;letter-spacing:0;font-weight:500}
+.snooze-row{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+.chip-btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap;color:var(--muted)}
+.chip-btn.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.qm-card{width:min(360px,100%)}
+.qm-title{font-weight:600;margin:2px 2px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qm-btn{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--ink)}
+.qm-btn svg{color:var(--accent)} .qm-btn.danger svg,.qm-btn.danger{color:var(--danger)}
+.qm-btn:active{background:var(--accent-soft)}
+.seg-sm{display:inline-flex;padding:2px}
+.seg-sm button{border:0;background:none;padding:4px 12px;border-radius:7px;font-size:13px;color:var(--muted)}
+.seg-sm button.on{background:var(--panel);color:var(--ink);box-shadow:var(--shadow);font-weight:500}
+.wk-nav{display:flex;align-items:center;gap:6px;margin:12px 0 8px}
+.wk-next svg{transform:scaleX(-1)}
+.wk-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wk-col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 6px;min-height:240px;display:flex;flex-direction:column;gap:4px}
+.wk-col.today{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.wk-col.past{opacity:.65}
+.wk-head{display:flex;align-items:baseline;gap:6px;padding:0 4px 6px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.wk-head span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.wk-head b{font:600 18px var(--serif)}
+.wk-col.today .wk-head b{color:var(--accent)}
+.wk-item{display:flex;gap:6px;align-items:flex-start;padding:4px;border-radius:7px;font-size:12.5px;line-height:1.3;border-left:3px solid var(--c)}
+.wk-item:hover{background:var(--hover)}
+.wk-item.ghost{opacity:.55;border-left-style:dashed}
+.wk-item.od .wk-text{color:var(--danger)}
+.check.sm{width:15px;height:15px;border-width:1.5px;margin-top:1px}
+.wk-text{border:0;background:none;padding:0;text-align:left;flex:1;min-width:0;overflow-wrap:break-word;color:var(--ink)}
+.wk-time{display:block;font-size:11px;color:var(--muted)}
+.wk-rep{color:var(--faint);margin-top:1px}
+.wk-empty{color:var(--faint);text-align:center;padding:6px}
+.wk-strip,.wk-daylist{display:none}
+.ghost-row{opacity:.6}
+.hist-card{width:min(520px,100%)}
+.hist-list{display:flex;flex-direction:column;max-height:60vh;overflow:auto;margin:0 -4px;padding:0 4px}
+.hist-day{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 0 4px}
+.hist-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.hist-sum{font-size:12px}
 .cal-btn{margin:0 0 12px;color:var(--accent)}
 body.split-view .pane-btn{display:grid !important;margin-left:-6px}
 .tb-title h1.has-dot::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin:0 9px 3px 0;vertical-align:middle}
@@ -148,6 +195,11 @@ body.split-view .pane-btn{display:grid !important;margin-left:-6px}
 .chip.overdue{background:var(--danger-soft);color:var(--danger);font-weight:500}
 .chip.today{color:var(--accent);background:var(--accent-soft)}
 .chip.prio{color:var(--warn)}
+.chip.prio.p1{color:#3f6fb5;background:color-mix(in srgb,#3f6fb5 12%,transparent)}
+.chip.prio.p2{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.chip.prio.p3{color:var(--danger);background:var(--danger-soft);font-weight:600}
+[data-theme=dark] .chip.prio.p1{color:#8fb3ec}
+.lp-settings{display:none}
 .chip .dot{width:6px;height:6px;margin:0}
 
 /* ---- items ---- */
@@ -209,7 +261,22 @@ body.split-view .pane-btn{display:grid !important;margin-left:-6px}
 .nv-filter:focus{border-color:var(--accent)}
 .nv-scroll{overflow:auto;border-top:1px solid var(--line);padding-top:12px}
 .viewer .nv-scroll:has(.vtbl){max-height:calc(100vh - 230px)}
-.nv-body{white-space:pre-wrap;font-size:15.5px;line-height:1.7;max-width:78ch;overflow-wrap:anywhere}
+.nv-body .ln{white-space:pre-wrap;min-height:1.7em}
+.steps-ed{display:flex;flex-direction:column;gap:4px}
+.step-row{display:flex;align-items:center;gap:8px}
+.step-row input[type=checkbox],.istep input{width:18px;height:18px;accent-color:var(--accent);flex:none;margin:0}
+.step-row .step-text{flex:1;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:6px 2px}
+.step-row .step-text.done{color:var(--faint);text-decoration:line-through}
+.step-add{display:flex;gap:8px;margin-top:4px}
+.step-add input{flex:1}
+.item-steps{flex-basis:100%;display:flex;flex-direction:column;gap:2px;margin:4px 0 2px}
+.istep{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);cursor:pointer;padding:2px 0}
+.istep.done span{text-decoration:line-through;color:var(--faint)}
+.ck{display:flex;align-items:flex-start;gap:10px;padding:3px 0;cursor:pointer}
+.ck input{width:19px;height:19px;margin:4px 0 0;accent-color:var(--accent);flex:none;cursor:pointer}
+.ck.done span{color:var(--faint);text-decoration:line-through}
+.ed-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:2px 0 4px}
+.nv-body{white-space:normal;font-size:15.5px;line-height:1.7;max-width:78ch;overflow-wrap:anywhere}
 .nv-body a,.vc a{color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent);text-underline-offset:2px}
 .vtbl{border-collapse:collapse;font-size:14px;min-width:100%}
 .vtbl.fixed{table-layout:fixed;min-width:0}
@@ -239,6 +306,21 @@ body.split-view .pane-btn{display:grid !important;margin-left:-6px}
 .muted{color:var(--muted)}
 .steps{margin:8px 0 10px;padding-left:20px;color:var(--muted)}
 .steps li{margin:3px 0}
+.setup-steps{display:flex;flex-direction:column;gap:14px;margin:10px 0 6px}
+.setup-step{display:flex;gap:12px;align-items:flex-start}
+.setup-step p{margin:3px 0 8px;font-size:13.5px}
+.setup-step>div{flex:1;min-width:0}
+.sn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:600;font-size:13px;margin-top:1px}
+a.btn{text-decoration:none;color:var(--ink)}
+.adv{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.adv summary{cursor:pointer;margin-bottom:8px}
+.sync-test{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 10px;font-size:13.5px;display:flex;flex-direction:column;gap:3px}
+.sync-test .ok{color:var(--accent)} .sync-test .bad{color:var(--danger)}
+.sync-status{border-radius:10px;padding:10px 12px;margin:6px 0 4px;font-size:14px;border:1px solid var(--line)}
+.sync-status.good{background:var(--accent-soft);border-color:transparent}
+.sync-status.bad{background:var(--danger-soft);border-color:transparent}
+.sync-status.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);border-color:transparent}
+.sync-status .muted{font-size:12.5px;margin-top:2px}
 .cheat{width:100%;border-collapse:collapse;font-size:13.5px}
 .cheat td{padding:5px 4px;border-top:1px solid var(--line);vertical-align:top}
 .cheat td:first-child{padding-right:14px}
@@ -316,6 +398,7 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
   .main.split .lp-btn{padding:9px 6px;font-size:13px;gap:6px;align-items:flex-start;line-height:1.25;min-height:40px}
   .main.split .lp-btn>span:nth-child(2){overflow-wrap:break-word;min-width:0}
   .main.split .lp-btn .count{display:none}
+  .lp-btn .lp-drag{display:none}
   .main.split .lp-btn svg{width:15px;height:15px}
   .main.split .lp-btn .count{font-size:11px}
   .main.split .lp-btn .dot{margin-top:4px}
@@ -331,6 +414,7 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
   body.pane-hidden.note-open .back-btn{display:grid !important;margin-left:-6px}
   body.pane-hidden.note-open .pane-btn{display:none !important}
   .settings-btn{display:grid !important}
+  .lp-settings{display:flex;margin-top:14px;border-top:1px solid var(--line);border-radius:0;padding-top:12px}
   body.split-view .settings-btn{display:none !important}
   .fab{display:grid !important;position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:18px;border:0;background:var(--accent);color:var(--accent-ink);place-items:center;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 40%,transparent);z-index:25}
   .nv-head [data-action=edit-note]{display:none}
@@ -380,6 +464,16 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
   .modal{place-items:end stretch;padding:0}
   .modal-card,.modal-card.wide{width:100%;border-radius:18px 18px 0 0;max-height:92vh;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
   .notes-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .wk-grid{display:none}
+  .wk-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 10px}
+  .wk-daylist{display:block}
+  .wk-day{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:0;color:var(--ink);min-height:58px}
+  .wk-day span{font-size:10.5px;color:var(--muted);text-transform:uppercase}
+  .wk-day b{font:600 17px var(--serif)}
+  .wk-day i{font-style:normal;color:var(--accent);font-size:10px;line-height:1;height:10px;letter-spacing:1px}
+  .wk-day.today b{color:var(--accent)}
+  .wk-day.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .wk-day.on span,.wk-day.on b,.wk-day.on i{color:var(--accent-ink)}
   .modal-head .btn .lbl{display:none}
   .modal-head .btn{padding:6px 9px}
   .modal-head select{flex:1;min-width:0;max-width:none !important}
@@ -464,6 +558,9 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
     <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="i-sidebar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M5.5 8h1.5M5.5 11h1.5"/></symbol>
+    <symbol id="i-checkbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11M4 12h8M4 17h5M17 9V20M14 17l3 3 3-3"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
   </defs>
 </svg>
@@ -478,7 +575,7 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
 
 const STORE_KEY = 'daybook.data.v1', SYNC_KEY = 'daybook.sync.v1', PREF_KEY = 'daybook.prefs.v1', NOTIFIED_KEY = 'daybook.notified.v1';
 const COLORS = ['#3d7a5a','#c2613a','#3f6fb5','#8a5cb8','#c79a2b','#c24f6e','#3f9393','#6b6f76'];
-const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body,pinned,listId|null,createdAt,updatedAt}; a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). lists[]: {id,name,area,color,order,updatedAt}. Never remove the version or deleted fields.';
+const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. steps: optional [{id,text,done}] sub-steps of a task. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body (lines like "- [ ] item" / "- [x] item" are checklist items),pinned,listId|null,createdAt,updatedAt}; a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). lists[]: {id,name,area,color,order,updatedAt}. settings: {tidyDays (remove completed tasks after N days, 0 = never), updatedAt}. Never remove the version or deleted fields.';
 
 /* ---------- tiny helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -521,6 +618,7 @@ function parseQuick(input) {
   const out = { type: 'task', text: '', listName: null, date: null, time: null, repeat: null, priority: 0 };
   let raw = String(input || '').trim();
   if (/^table\s*:/i.test(raw)) { out.type = 'table'; raw = raw.replace(/^table\s*:\s*/i, ''); }
+  else if (/^checklist\s*:/i.test(raw)) { out.type = 'checklist'; raw = raw.replace(/^checklist\s*:\s*/i, ''); }
   else if (/^(note|n)\s*:/i.test(raw)) { out.type = 'note'; raw = raw.replace(/^(note|n)\s*:\s*/i, ''); }
   raw = raw.replace(/^remind\s+me\s+(to\s+|about\s+)?/i, '');
   let s = ' ' + raw + ' ';
@@ -600,6 +698,7 @@ function parseRepeat(r) {
   if (r === 'weekdays') return { n: 1, unit: 'weekday' };
   const m = String(r).match(/^every (\d+) (day|week|month|year)s$/); return m ? { n: +m[1], unit: m[2] } : null;
 }
+const repeatShort = r => ({ daily: 'Daily', weekdays: 'Weekdays', weekly: 'Weekly', monthly: 'Monthly', quarterly: 'Quarterly', yearly: 'Yearly' })[r] || repeatLabel(r);
 const repeatLabel = r => REPEAT_LABEL[r] || (parseRepeat(r) ? `Every ${parseRepeat(r).n} ${parseRepeat(r).unit}s` : '');
 /*PARSER-END*/
 
@@ -651,7 +750,7 @@ function seed() {
    a separate reminders[]/tasks[] array…) and turn it into Daybook's own format. */
 function hashId(prefix, o) { const str = JSON.stringify(o); let h = 5381; for (let k = 0; k < str.length; k++) h = ((h << 5) + h + str.charCodeAt(k)) | 0; return prefix + (h >>> 0).toString(36); }
 const toBool = v => v === true || v === 1 || /^(true|yes|done|completed?|1)$/i.test(String(v ?? ''));
-function toMs(v, fallback) { if (typeof v === 'number' && isFinite(v)) return v < 1e11 ? v * 1000 : v; const t = Date.parse(v); return isFinite(t) ? t : fallback; }
+function toMs(v, fallback) { if (typeof v === 'number' && isFinite(v)) return v >= 1e9 && v < 1e11 ? v * 1000 : v; /* unix seconds → ms; anything else kept as-is */ const t = Date.parse(v); return isFinite(t) ? t : fallback; }
 function normTime(v) {
   if (v == null || v === '') return null;
   const m = String(v).trim().match(/^(\d{1,2})(?:[:.](\d{2}))?(?::\d{2})?\s*([ap])?\.?m?\.?$/i);
@@ -674,7 +773,7 @@ function normDateTime(v) { // -> {date, time}
   return { date: null, time: null };
 }
 const omit = (o, keys) => { const r = { ...o }; keys.forEach(k => delete r[k]); return r; };
-const ITEM_ALIASES = ['title', 'name', 'task', 'content', 'description', 'due', 'dueDate', 'due_date', 'remindAt', 'remind_at', 'reminder', 'datetime', 'dateTime', 'when', 'at', 'dueTime', 'remindTime', 'list', 'listName', 'category', 'notes', 'details', 'completed', 'status', 'recurrence', 'created', 'updated'];
+const ITEM_ALIASES = ['subtasks', 'checklist', 'title', 'name', 'task', 'content', 'description', 'due', 'dueDate', 'due_date', 'remindAt', 'remind_at', 'reminder', 'datetime', 'dateTime', 'when', 'at', 'dueTime', 'remindTime', 'list', 'listName', 'category', 'notes', 'details', 'completed', 'status', 'recurrence', 'created', 'updated'];
 const NOTE_ALIASES = ['name', 'text', 'content', 'note', 'list', 'category', 'created', 'updated'];
 function normRepeat(v) {
   if (v == null || v === '') return null;
@@ -698,6 +797,7 @@ function normalize(d) {
   if (!d || typeof d !== 'object') d = {};
   d.version = 1; d._about = ABOUT;
   d.lists = Array.isArray(d.lists) ? d.lists : []; d.items = Array.isArray(d.items) ? d.items : [];
+  d.settings = d.settings && typeof d.settings === 'object' ? { tidyDays: 30, updatedAt: 1, ...d.settings } : { tidyDays: 30, updatedAt: 1 };
   d.notes = Array.isArray(d.notes) ? d.notes : []; d.deleted = d.deleted && typeof d.deleted === 'object' ? d.deleted : {};
   for (const k of ['reminders', 'tasks', 'todos', 'todo']) if (Array.isArray(d[k])) { d.items.push(...d[k]); delete d[k]; }
   // lists
@@ -724,6 +824,7 @@ function normalize(d) {
       listId: findList(i.listId ?? i.list ?? i.listName ?? i.category),
       note: String(i.note ?? i.notes ?? i.details ?? ''), done: toBool(i.done ?? i.completed ?? i.status),
       repeat: normRepeat(i.repeat ?? i.recurrence),
+      steps: Array.isArray(i.steps ?? i.subtasks ?? i.checklist) ? (i.steps ?? i.subtasks ?? i.checklist).filter(x => x != null).map((x, k) => typeof x === 'object' ? { id: String(x.id ?? hashId('s-', [text, k, x.text ?? x.title])), text: String(x.text ?? x.title ?? x.name ?? ''), done: toBool(x.done ?? x.completed) } : { id: hashId('s-', [text, k, x]), text: String(x), done: false }).filter(x => x.text.trim()) : [],
       priority: prio, createdAt: created, updatedAt: toMs(i.updatedAt ?? i.updated, created), completedAt: i.completedAt ? toMs(i.completedAt, null) : null,
     };
   });
@@ -757,7 +858,7 @@ function restoreEntities(coll, objs) { objs.forEach(o => { delete data.deleted[o
 
 /* ---------- ui state ---------- */
 const prefs = loadJSON(PREF_KEY, { theme: 'auto', density: 'compact', showDone: {}, lastList: 'inbox' });
-const ui = { view: 'today', listId: null, query: '', showDone: prefs.showDone || {}, noteFilter: prefs.noteFilter || 'all', noteId: null, noteEdit: false };
+const ui = { upMode: prefs.upMode || 'list', weekOffset: 0, weekDay: null, view: 'today', listId: null, query: '', showDone: prefs.showDone || {}, noteFilter: prefs.noteFilter || 'all', noteId: null, noteEdit: false };
 const phoneMQ = matchMedia('(max-width: 820px)');
 const isPhone = () => phoneMQ.matches;
 function applyTheme() {
@@ -782,6 +883,7 @@ function render() {
   main.classList.toggle('collapsed', split && paneHidden());
   document.body.classList.toggle('pane-hidden', split && paneHidden());
   document.body.classList.toggle('split-view', split);
+  document.body.classList.toggle('wide-view', ui.view === 'upcoming' && ui.upMode === 'week');
   document.body.classList.toggle('note-open', ui.view === 'notes' && !!ui.noteId);
   document.body.classList.toggle('notes-index', ui.view === 'notes' && !ui.noteId);
   $('#quick-input').placeholder = ui.view === 'notes' ? 'Add a note…' : ui.view === 'lists' ? `Add to ${listById(ui.listId).name}…` : 'Add a task, reminder or note…';
@@ -837,12 +939,13 @@ function renderListPane() {
   const c = counts(), groups = new Map();
   sortedLists().filter(l => l.id !== 'inbox').forEach(l => { const a = l.area || 'Other lists'; if (!groups.has(a)) groups.set(a, []); groups.get(a).push(l); });
   const row = l => `<button class="lp-btn${ui.listId === l.id ? ' active' : ''}" style="--c:${esc(l.color)}" data-action="open-list" data-id="${l.id}" aria-label="Open list ${esc(l.name)}" aria-current="${ui.listId === l.id}">
-      ${l.id === 'inbox' ? icon('inbox', 17) : `<span class="dot" style="--c:${esc(l.color)}"></span>`}<span>${esc(l.name)}</span><span class="count">${c.list(l.id) || ''}</span></button>`;
+      ${l.id === 'inbox' ? icon('inbox', 17) : `<span class="dot" style="--c:${esc(l.color)}"></span>`}<span>${esc(l.name)}</span><span class="count">${c.list(l.id) || ''}</span>${l.id === 'inbox' ? '' : `<span class="drag-h lp-drag" title="Drag to reorder">${icon('grip', 14)}</span>`}</button>`;
   $('#listpane').innerHTML = `
     <div class="lp-head"><h2>Lists</h2><button class="icon-btn" data-action="new-list" aria-label="New list" title="New list">${icon('plus', 19)}</button></div>
     ${row(listById('inbox'))}
-    ${[...groups].map(([area, ls]) => `<div class="lp-label">${esc(area)}</div>${ls.map(row).join('')}`).join('')}
-    <button class="lp-btn lp-new" data-action="new-list" aria-label="New list">${icon('plus', 16)}<span>New list</span></button>`;
+    ${[...groups].map(([area, ls]) => `<div class="lp-label">${esc(area)}</div><div class="lp-group">${ls.map(row).join('')}</div>`).join('')}
+    <button class="lp-btn lp-new" data-action="new-list" aria-label="New list">${icon('plus', 16)}<span>New list</span></button>
+    <button class="lp-btn lp-new lp-settings" data-action="nav" data-view="settings" aria-label="Settings">${icon('gear', 16)}<span>Settings</span></button>`;
 }
 function noteFilterTargets() {
   // Lists that have notes, plus the current filter, grouped by area
@@ -853,7 +956,8 @@ function ago(t) { const s = (now() - t) / 1000; if (s < 60) return 'just now'; i
 const notesSorted = f => [...notesIn(f)].sort((a, b) => (b.pinned - a.pinned) || b.updatedAt - a.updatedAt);
 function noteSnippet(n) {
   if (n.type === 'table') { const r = (n.rows || []).filter(x => x.some(v => String(v).trim())).length; return `Table · ${r} row${r === 1 ? '' : 's'} · ${(n.columns || []).slice(0, 3).join(', ')}`; }
-  return (n.body || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 2).join(' · ') || 'No text yet';
+  const p = ckProgress(n.body); const text = (n.body || '').split('\n').map(x => x.replace(CK_RE, '$3').trim()).filter(Boolean).slice(0, 2).join(' · ');
+  return (p ? `☑ ${p} · ` : '') + (text || 'No text yet');
 }
 function notesListHTML() {
   const f = ui.noteFilter, ns = notesSorted(f), showList = ['all', 'pinned', 'none'].includes(f) && f !== 'none';
@@ -874,29 +978,33 @@ function renderNotePane() {
     <div class="lp-head"><h2>Notes</h2>
       <button class="icon-btn" data-action="new-table" aria-label="New table" title="New table">${icon('table', 18)}</button>
       <button class="icon-btn" data-action="new-note" aria-label="New note" title="New note">${icon('plus', 19)}</button></div>
-    ${notesListHTML()}`;
+    ${notesListHTML()}
+    <button class="lp-btn lp-new lp-settings" data-action="nav" data-view="settings" aria-label="Settings">${icon('gear', 16)}<span>Settings</span></button>`;
 }
-function itemRow(it, { showList = true, hideToday = false } = {}) {
+function itemRow(it, { showList = true, hideToday = false, showSteps = false, drag = false } = {}) {
   const l = listById(it.listId), chips = [];
   if (showList && l.id !== 'inbox') chips.push(`<span class="chip"><span class="dot" style="--c:${esc(l.color)}"></span>${esc(l.name)}</span>`);
   if (it.date && !(hideToday && it.date === todayStr() && !it.time)) {
     const od = isOverdue(it), cls = od ? 'overdue' : it.date === todayStr() ? 'today' : '';
     chips.push(`<span class="chip ${cls}">${it.date === todayStr() && it.time && !od ? '' : fmtDay(it.date)}${it.time ? (it.date === todayStr() && !od ? '' : ', ') + fmtTime(it.time) : ''}</span>`);
   }
-  if (it.repeat) chips.push(`<span class="chip" title="${repeatLabel(it.repeat)}">${icon('repeat', 11)}${repeatLabel(it.repeat).replace('Every ', '')}</span>`);
-  if (it.priority) chips.push(`<span class="chip prio" title="${PRIO_LABEL[it.priority]} priority">${icon('flag', 10)}${'!'.repeat(it.priority)}</span>`);
+  if (it.repeat) chips.push(`<span class="chip" title="Repeats: ${repeatLabel(it.repeat)}">${icon('repeat', 11)}${repeatShort(it.repeat)}</span>`);
+  if (it.priority) chips.push(`<span class="chip prio p${it.priority}" title="${PRIO_LABEL[it.priority]} priority">${icon('flag', 10)}${['', 'Low', 'Med', 'High'][it.priority]}</span>`);
+  if (it.steps?.length) chips.push(`<span class="chip${it.steps.every(x => x.done) ? ' accent' : ''}" title="Steps done">${icon('checkbox', 11)}${it.steps.filter(x => x.done).length}/${it.steps.length}</span>`);
   if (it.note) chips.push(`<span class="chip" title="Has notes">${icon('text', 11)}</span>`);
   return `<div class="item ${it.done ? 'done' : ''}" data-item="${it.id}">
     <button class="check" style="--c:${esc(l.color)}" data-action="toggle" data-id="${it.id}" aria-label="${it.done ? 'Mark not done' : 'Complete'}: ${esc(it.text)}" aria-pressed="${!!it.done}">${icon('check', 12)}</button>
     <div class="item-body" data-action="edit-item" data-id="${it.id}" role="button" tabindex="0" aria-label="Edit: ${esc(it.text)}">
       <div class="item-text">${esc(it.text)}</div><div class="item-meta">${chips.join('')}</div>
-    </div></div>`;
+      ${showSteps && it.steps?.length && !it.done ? `<div class="item-steps">${it.steps.map(st => `<label class="istep${st.done ? ' done' : ''}"><input type="checkbox" data-step="${st.id}" data-item-id="${it.id}" ${st.done ? 'checked' : ''}><span>${esc(st.text)}</span></label>`).join('')}</div>` : ''}
+    </div>${drag ? `<span class="drag-h" title="Drag to reorder" aria-label="Drag to reorder">${icon('grip', 16)}</span>` : ''}</div>`;
 }
 const byDue = (a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '99').localeCompare(b.time || '99') || (b.priority || 0) - (a.priority || 0) || a.createdAt - b.createdAt;
+const byOrder = (a, b) => (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0);
 const byPrio = (a, b) => (b.priority || 0) - (a.priority || 0) || byDue(a, b);
 function section(title, items, opts = {}) {
   if (!items.length) return '';
-  return `<div class="section"><div class="section-head ${opts.cls || ''}">${title}<span class="n">${items.length}</span></div>
+  return `<div class="section"><div class="section-head ${opts.cls || ''}">${title}<span class="n">${items.length}</span>${opts.action || ''}</div>
     <div class="card-list">${items.map(i => itemRow(i, opts)).join('')}</div></div>`;
 }
 function tablePreview(n) {
@@ -923,17 +1031,18 @@ function renderView() {
     const doneToday = data.items.filter(i => i.done && i.completedAt && ymd(new Date(i.completedAt)) === t);
     const total = overdue.length + todays.length + doneToday.length, pct = total ? Math.round(doneToday.length / total * 100) : 0;
     setHeader('Today', `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTHS_LONG[d.getMonth()]}${total ? ` · ${doneToday.length} of ${total} done <span class="mini-bar" role="progressbar" aria-label="Today's progress" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>` : ''}`);
-    html += section('Overdue', overdue, { cls: 'danger' }) + section('Today', todays, { hideToday: true });
+    html += section('Overdue', overdue, { cls: 'danger', action: '<button class="linkish sh-act" data-action="overdue-today">Move all to today</button>' }) + section('Today', todays, { hideToday: true });
     if (!overdue.length && !todays.length) html += `<div class="section">${emptyState(total ? 'All done for today' : 'Nothing due today', total ? 'Nicely done.' : 'Add something above, or give a task a date.')}</div>`;
     if (doneToday.length) html += doneToggle('today', doneToday);
     const pinned = data.notes.filter(n => n.pinned).sort((a, b) => b.updatedAt - a.updatedAt);
     if (pinned.length) html += `<div class="section"><div class="section-head">Pinned notes<span class="n">${pinned.length}</span></div><div class="notes-grid">${pinned.map(noteCard).join('')}</div></div>`;
     html += section('Inbox · no date', open.filter(i => i.listId === 'inbox' && !i.date).sort(byPrio));
   }
+  else if (v === 'upcoming' && ui.upMode === 'week') { html += weekHTML(open); }
   else if (v === 'upcoming') {
     const dated = open.filter(i => i.date).sort(byDue);
-    setHeader('Upcoming', `${dated.length} with a date`);
-    html += section('Overdue', dated.filter(isOverdue), { cls: 'danger' });
+    setHeader('Upcoming', `${dated.length} with a date`, upToggle());
+    html += section('Overdue', dated.filter(isOverdue), { cls: 'danger', action: '<button class="linkish sh-act" data-action="overdue-today">Move all to today</button>' });
     const groups = new Map();
     dated.filter(i => !isOverdue(i)).forEach(i => { const key = diffDays(t, i.date) < 14 ? i.date : 'later'; if (!groups.has(key)) groups.set(key, []); groups.get(key).push(i); });
     for (const [k, items] of groups) {
@@ -945,13 +1054,18 @@ function renderView() {
   else if (v === 'lists') {
     {
       const l = listById(ui.listId); ui.listId = l.id;
-      const items = data.items.filter(i => i.listId === l.id), o = items.filter(i => !i.done).sort(byPrio), dn = items.filter(i => i.done).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+      const manual = l.sort === 'manual';
+      const items = data.items.filter(i => i.listId === l.id), o = items.filter(i => !i.done).sort(manual ? byOrder : byPrio), dn = items.filter(i => i.done).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
       setHeader(l.name, `${l.area ? esc(l.area) + ' · ' : ''}${o.length} open${dn.length ? ` · ${dn.length} done` : ''}`,
+        `<button class="btn small" data-action="list-sort" data-id="${l.id}" aria-label="${manual ? 'Using your own order. Switch to smart order' : 'Using smart order. Switch to your own order'}" title="${manual ? 'My order (drag to arrange)' : 'Smart order (dates & priority)'}">${icon(manual ? 'grip' : 'sort', 13)}<span class="lbl">${manual ? 'My order' : 'Smart'}</span></button>` +
         `<button class="btn small" data-action="new-note" aria-label="New note in ${esc(l.name)}">${icon('note', 13)}<span class="lbl">Note</span></button>` +
         `<button class="btn small" data-action="new-table" aria-label="New table in ${esc(l.name)}">${icon('table', 13)}<span class="lbl">Table</span></button>` +
         (l.id === 'inbox' ? '' : `<button class="btn small" data-action="edit-list" data-id="${l.id}" aria-label="Edit list ${esc(l.name)}">${icon('edit', 13)}<span class="lbl">Edit</span></button>`), l.id === 'inbox' ? '' : l.color);
-      html += o.length ? `<div class="card-list">${o.map(i => itemRow(i, { showList: false })).join('')}</div>`
-        : emptyState(dn.length ? 'All clear' : 'Empty list', `Anything you add while ${esc(l.name)} is open goes here.`);
+      const sched = o.filter(i => i.date), someday = o.filter(i => !i.date);
+      html += !o.length ? '' : manual ? `<div class="card-list sortable" data-sort-list="${l.id}">${o.map(i => itemRow(i, { showList: false, showSteps: true, drag: true })).join('')}</div>`
+        : (sched.length && someday.length) ? section('Scheduled', sched, { showList: false, showSteps: true }) + section('No date', someday, { showList: false, showSteps: true })
+        : `<div class="card-list">${o.map(i => itemRow(i, { showList: false, showSteps: true })).join('')}</div>`;
+      if (!o.length) html += emptyState(dn.length ? 'All clear' : 'Empty list', `Anything you add while ${esc(l.name)} is open goes here.`);
       if (dn.length) html += doneToggle(l.id, dn, true);
       const ln = notesIn(l.id).sort((a, b) => (b.pinned - a.pinned) || b.updatedAt - a.updatedAt);
       if (ln.length) html += `<div class="section"><div class="section-head">Notes<span class="n">${ln.length}</span></div><div class="notes-grid">${ln.map(n => noteCard(n, { hideList: true })).join('')}</div></div>`;
@@ -1000,31 +1114,7 @@ function settingsHTML() {
   const base = location.origin + location.pathname;
   const link = `${base}#add=${encodeURIComponent('Buy milk tomorrow 9am #groceries')}`;
   return `${lockCardHTML()}${installCardHTML()}
-  <div class="card">
-    <h3>Sync across devices (GitHub)</h3>
-    <p class="muted">Right now your data is saved <b>in this browser only</b>. To share it between your phone, your laptop and Instinct, connect a <b>private</b> GitHub repo. Daybook keeps everything in a single JSON file there.</p>
-    <ol class="steps">
-      <li>On GitHub, create a new <b>private</b> repo, e.g. <code>daybook-data</code> (keep it separate from the public repo that hosts this page).</li>
-      <li>Go to Settings → Developer settings → Fine-grained tokens → Generate new token. For “Repository access”, choose <i>Only select repositories</i> and pick <code>daybook-data</code>. For permissions, set <i>Contents: Read and write</i>.</li>
-      <li>Enter the details below on each device (and in Instinct's browser). The token stays in that browser only.</li>
-    </ol>
-    <form id="f-sync" autocomplete="off">
-      <div class="row2">
-        <label class="field"><span>GitHub username</span><input name="owner" value="${esc(sync.owner)}" placeholder="your-username" required></label>
-        <label class="field"><span>Data repo name</span><input name="repo" value="${esc(sync.repo)}" placeholder="daybook-data" required></label>
-      </div>
-      <div class="row2">
-        <label class="field"><span>Branch</span><input name="branch" value="${esc(sync.branch || 'main')}"></label>
-        <label class="field"><span>File path</span><input name="path" value="${esc(sync.path || 'daybook.json')}"></label>
-      </div>
-      <label class="field"><span>Access token</span><input name="token" type="password" value="${esc(sync.token)}" placeholder="github_pat_…" required></label>
-      <div class="modal-foot">
-        <button class="btn primary" type="submit">Save &amp; sync</button>
-        ${syncOn() ? `<button class="btn" type="button" data-action="sync-now">Sync now</button><span class="grow"></span><button class="btn danger" type="button" data-action="sync-off">Disconnect</button>` : ''}
-      </div>
-      <p class="muted" style="font-size:13.5px" id="sync-msg">${syncOn() ? (syncStatus === 'err' ? `<span style="color:var(--danger)">${esc(syncError)}</span>` : `Connected to ${esc(sync.owner)}/${esc(sync.repo)} · last synced ${sync.lastSync ? ago(sync.lastSync) : 'never'}`) : 'Not connected.'}</p>
-    </form>
-  </div>
+  ${syncCardHTML()}
 
   <div class="card">
     <h3>Using Daybook with Instinct</h3>
@@ -1047,6 +1137,8 @@ function settingsHTML() {
       <tr><td>Swipe a task → / ←</td><td class="muted">on a phone: swipe right to complete, left to delete (with Undo)</td></tr>
       <tr><td><code>!</code> <code>!!</code> <code>!!!</code></td><td class="muted">priority: low, medium, high</td></tr>
       <tr><td><code>note: …</code></td><td class="muted">make a note instead of a task</td></tr>
+      <tr><td><code>checklist: …</code></td><td class="muted">make a note with tick boxes (e.g. “checklist: Packing for Goa”)</td></tr>
+      <tr><td>Press and hold a task (or right-click)</td><td class="muted">quick actions: complete, today, tomorrow, next week, edit, delete</td></tr>
       <tr><td><code>table: …</code></td><td class="muted">make a table (e.g. “table: Contractors #house-repairs”)</td></tr>
       <tr><td><code>remind me to …</code></td><td class="muted">optional, it's simply ignored</td></tr>
     </table>
@@ -1071,6 +1163,10 @@ function settingsHTML() {
 
   <div class="card">
     <h3>Your data</h3>
+    <label class="field" style="max-width:360px"><span>Automatically remove completed tasks after</span>
+      <select data-action="tidy-days">${[[0, 'Never'], [7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '1 year']].map(([v, l]) => `<option value="${v}" ${(data.settings?.tidyDays ?? 30) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <p class="muted" style="font-size:12.5px;margin-top:-4px">Keeps the app fast and the data file small. Repeating tasks are never removed. Applies on all your devices.${syncOn() ? ' Anything removed can still be brought back from <b>History</b>.' : ''}</p>
+    ${syncOn() ? `<div class="modal-foot" style="margin:2px 0 12px"><button class="btn" data-action="history">${icon('repeat', 14)}History: restore an earlier version</button></div>` : ''}
     <p class="muted">Back up or move your data as a JSON file. Importing merges with what's already here.</p>
     <div class="modal-foot"><button class="btn" data-action="export">Export backup</button>
     <label class="btn" style="cursor:pointer">Import backup<input type="file" accept="application/json,.json" id="import-file" hidden></label></div>
@@ -1118,6 +1214,7 @@ function editItem(id) {
       <label class="field"><span>Date</span><input type="date" name="date" value="${esc(it.date || '')}"></label>
       <label class="field"><span>Time (makes it a reminder)</span><input type="time" name="time" value="${esc(it.time || '')}"></label>
     </div>
+    <div class="snooze-row" role="group" aria-label="Quick dates">${[['Today', 0], ['Tomorrow', 1], ['Next week', 7], ['No date', null]].map(([l2, d]) => `<button type="button" class="chip-btn" data-snz="${d === null ? '' : d}">${l2}</button>`).join('')}</div>
     <div class="row2">
       <label class="field"><span>List</span><select name="listId">${listOptions(it.listId)}</select></label>
       <label class="field"><span>Repeat</span><select name="repeat" id="repeat-sel"><option value="">Never</option>${Object.entries(REPEAT_LABEL).map(([k, v]) => `<option value="${k}" ${it.repeat === k ? 'selected' : ''}>${v}</option>`).join('')}<option value="custom" ${it.repeat && !REPEAT_LABEL[it.repeat] ? 'selected' : ''}>Custom…</option></select></label>
@@ -1126,11 +1223,30 @@ function editItem(id) {
       <div class="rc-row"><input type="number" name="rn" min="1" max="999" inputmode="numeric" value="${parseRepeat(it.repeat)?.n || 2}" aria-label="Repeat every how many">
       <select name="ru" aria-label="Repeat unit">${REPEAT_UNITS.map(u => `<option value="${u}" ${(parseRepeat(it.repeat)?.unit || 'day') === u ? 'selected' : ''}>${u}s</option>`).join('')}</select></div></div>
     <fieldset class="field"><legend>Priority</legend><div class="seg">${PRIO_LABEL.map((p, i) => `<label><input type="radio" name="priority" value="${i}" ${(it.priority || 0) === i ? 'checked' : ''}>${p}</label>`).join('')}</div></fieldset>
+    <div class="field"><span>Steps</span><div class="steps-ed" id="steps-ed"></div>
+      <div class="step-add"><input id="step-new" placeholder="Add a step…" aria-label="Add a step" enterkeyhint="enter"><button type="button" class="btn small" data-sact="add">Add</button></div></div>
     <label class="field"><span>Notes</span><textarea name="note" rows="3" placeholder="Details, links, addresses…">${esc(it.note || '')}</textarea></label>
     ${it.date ? `<button type="button" class="btn small cal-btn" data-action="add-calendar" data-id="${id}">${icon('cal', 13)}Add to phone calendar (real alarm)</button>` : ''}
     <div class="modal-foot"><button type="button" class="btn danger" data-action="delete-item" data-id="${id}">Delete</button><span class="grow"></span>
       <button type="button" class="btn" data-action="close-modal">Cancel</button><button type="submit" class="btn primary">Save</button></div>
-  </form>`);
+  </form>`, m => {
+    const f = m.querySelector('#f-item'); f._steps = (it.steps || []).map(x => ({ ...x }));
+    const box = m.querySelector('#steps-ed'), add = m.querySelector('#step-new');
+    const draw = focusIdx => {
+      box.innerHTML = f._steps.map((st, k) => `<div class="step-row"><input type="checkbox" data-sact="toggle" data-i="${k}" ${st.done ? 'checked' : ''} aria-label="Step done"><input class="step-text${st.done ? ' done' : ''}" data-i="${k}" value="${esc(st.text)}" aria-label="Step ${k + 1}"><button type="button" class="tbtn" data-sact="del" data-i="${k}" aria-label="Remove step">×</button></div>`).join('');
+      if (focusIdx != null) box.querySelector(`.step-text[data-i="${focusIdx}"]`)?.focus();
+    };
+    const addStep = () => { const t = add.value.trim(); if (!t) return; f._steps.push({ id: uid(), text: t, done: false }); add.value = ''; draw(); add.focus(); };
+    m.addEventListener('click', e => { const b = e.target.closest('[data-sact]'); if (!b) return; const k = +b.dataset.i;
+      if (b.dataset.sact === 'add') addStep();
+      if (b.dataset.sact === 'del') { f._steps.splice(k, 1); draw(); }
+      if (b.dataset.sact === 'toggle') { f._steps[k].done = b.checked; draw(); } });
+    m.addEventListener('input', e => { if (e.target.classList.contains('step-text')) f._steps[+e.target.dataset.i].text = e.target.value; });
+    m.addEventListener('keydown', e => { if (e.key !== 'Enter') return;
+      if (e.target === add) { e.preventDefault(); addStep(); }
+      else if (e.target.classList?.contains('step-text')) { e.preventDefault(); add.focus(); } });
+    draw();
+  });
 }
 
 function editList(id) {
@@ -1142,6 +1258,7 @@ function editList(id) {
     <label class="field"><span>Name</span><input name="name" value="${esc(l?.name || '')}" placeholder="e.g. Groceries, Travel, Gym" required autofocus></label>
     <label class="field"><span>Area (groups your lists)</span><input name="area" list="areas" value="${esc(l?.area || '')}" placeholder="e.g. Personal, Work, Home"><datalist id="areas">${areas.map(a => `<option value="${esc(a)}">`).join('')}</datalist></label>
     <fieldset class="field"><legend>Colour</legend><div class="swatches">${COLORS.map(c => `<label style="--c:${c}" aria-label="Colour ${c}"><input type="radio" name="color" value="${c}" ${c === color ? 'checked' : ''}></label>`).join('')}</div></fieldset>
+    ${l ? `<div class="field"><span>Position in the sidebar</span><div style="display:flex;gap:8px"><button type="button" class="btn small" data-action="list-move" data-id="${l.id}" data-dir="-1">↑ Move up</button><button type="button" class="btn small" data-action="list-move" data-id="${l.id}" data-dir="1">↓ Move down</button></div></div>` : ''}
     <div class="modal-foot">${l ? `<button type="button" class="btn danger" data-action="delete-list" data-id="${l.id}">Delete list</button>` : ''}<span class="grow"></span>
       <button type="button" class="btn" data-action="close-modal">Cancel</button><button type="submit" class="btn primary">${l ? 'Save' : 'Create list'}</button></div>
   </form>`);
@@ -1169,7 +1286,8 @@ function mountNoteEditor(id, focusBody) {
       </div>
       <div class="tbl-wrap"><table class="tbl" id="tbl"></table></div>
       <p class="muted" style="font-size:12px;margin:8px 0 0">Tip: paste cells copied from Excel or Google Sheets to fill many at once. Enter moves down; at the last row it adds a new row.</p>`
-    : `<textarea id="note-body" aria-label="Note text" placeholder="Start writing…" ${focusBody ? 'autofocus' : ''}>${esc(n.body)}</textarea>`}
+    : `<div class="ed-tools" id="ed-tools"><button type="button" class="btn small" data-ck="toggle" aria-label="Checklist item">${icon('checkbox', 14)}Checklist</button><span class="muted" style="font-size:12px">Tip: lines starting with “- [ ]” become tickable boxes.</span></div>
+       <textarea id="note-body" aria-label="Note text" placeholder="Start writing…" ${focusBody ? 'autofocus' : ''}>${esc(n.body)}</textarea>`}
     <div class="modal-foot"><span class="muted" style="font-size:12.5px" id="note-saved">Saves automatically</span><span class="grow"></span><button class="btn primary" data-action="note-done" data-id="${id}">Done</button></div>
   </div>`, m => {
     let timer;
@@ -1244,6 +1362,7 @@ function mountNoteEditor(id, focusBody) {
       drawTable(); later();
     };
     const onDown = e => startColResize(e, tbl, { get: () => t.colWidths, extra: 60, done: w => { t.colWidths = w; later(); } });
+    if (!isTable) wireChecklistEditor(m.querySelector('#note-body'), m.querySelector('#ed-tools'));
     if (isTable) { drawTable(); m.addEventListener('click', onClick); m.addEventListener('keydown', onKey); m.addEventListener('paste', onPaste); m.addEventListener('pointerdown', onDown); }
     m.addEventListener('input', onInput); m.querySelector('#note-list').addEventListener('change', saveNote);
     return () => {
@@ -1266,6 +1385,7 @@ function mountNoteEditor(id, focusBody) {
 function newNote(title = '', listId = null, type = 'text') {
   const n = { id: uid(), title, body: '', pinned: false, listId, createdAt: now(), updatedAt: now() };
   if (type === 'table') Object.assign(n, { type: 'table', columns: ['Name', 'Details'], rows: [['', ''], ['', ''], ['', '']] });
+  if (type === 'checklist') n.body = '- [ ] ';
   data.notes.push(n); commit({ render: false }); ui.noteFocusBody = !!title; openNote(n.id, true); return n;
 }
 /* Inline host for the note reader/editor (lives in #view, survives background re-renders while editing) */
@@ -1274,6 +1394,51 @@ function runViewCleanup() { if (viewCleanup) { const c = viewCleanup; viewCleanu
 function mountView(html, onMount) {
   const host = $('#view'); host.innerHTML = html; viewCleanup = onMount?.(host) || null;
   setTimeout(() => host.querySelector('[autofocus]')?.focus(), 30);
+}
+
+document.addEventListener('change', e => {
+  const cb = e.target.closest?.('input[data-step]'); if (!cb) return;
+  const it = data.items.find(i => i.id === cb.dataset.itemId); const st = it?.steps?.find(x => x.id === cb.dataset.step); if (!st) return;
+  st.done = cb.checked; touch(it); commit(); if (cb.checked) try { navigator.vibrate?.(10); } catch {}
+});
+document.addEventListener('click', e => { if (e.target.closest('.item-steps')) e.stopPropagation(); }, true);
+/* ---------- checklists inside notes: "- [ ] item" / "- [x] item" ---------- */
+const CK_RE = /^(\s*)[-*]\s\[( |x|X)\]\s?(.*)$/;
+function ckProgress(body) { const ls = String(body || '').split('\n').map(l => l.match(CK_RE)).filter(Boolean); return ls.length ? `${ls.filter(m => m[2] !== ' ').length}/${ls.length}` : ''; }
+function noteBodyHTML(body) {
+  return String(body).split('\n').map((line, i) => {
+    const m = line.match(CK_RE);
+    if (m) return `<label class="ck${m[2] !== ' ' ? ' done' : ''}" style="margin-left:${Math.min(m[1].length, 8) * 0.5}em"><input type="checkbox" data-ckline="${i}" ${m[2] !== ' ' ? 'checked' : ''}><span>${linkify(m[3]) || '&nbsp;'}</span></label>`;
+    return `<div class="ln">${line.trim() ? linkify(line) : '&nbsp;'}</div>`;
+  }).join('');
+}
+document.addEventListener('change', e => {
+  const cb = e.target.closest?.('input[data-ckline]'); if (!cb || ui.view !== 'notes' || !ui.noteId) return;
+  const n = data.notes.find(x => x.id === ui.noteId); if (!n) return;
+  const lines = n.body.split('\n'), i = +cb.dataset.ckline, m = (lines[i] || '').match(CK_RE); if (!m) return;
+  lines[i] = lines[i].replace(/\[( |x|X)\]/, cb.checked ? '[x]' : '[ ]'); n.body = lines.join('\n'); touch(n); commit({ render: false });
+  cb.closest('.ck').classList.toggle('done', cb.checked); if (cb.checked) try { navigator.vibrate?.(10); } catch {}
+  const pr = $('#ck-prog'); if (pr) pr.innerHTML = icon('checkbox', 11) + ckProgress(n.body);
+  renderListPane();
+});
+function wireChecklistEditor(ta, tools) {
+  if (!ta) return;
+  const fire = () => ta.dispatchEvent(new Event('input', { bubbles: true }));
+  tools?.addEventListener('click', e => {
+    if (!e.target.closest('[data-ck]')) return;
+    const v = ta.value, st = ta.selectionStart, ls = v.lastIndexOf('\n', st - 1) + 1, le = v.indexOf('\n', st) === -1 ? v.length : v.indexOf('\n', st);
+    const line = v.slice(ls, le), m = line.match(CK_RE);
+    const nl = m ? m[1] + m[3] : '- [ ] ' + line;
+    ta.value = v.slice(0, ls) + nl + v.slice(le); const pos = ls + nl.length; ta.focus(); ta.setSelectionRange(pos, pos); fire();
+  });
+  ta.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.shiftKey) return;
+    const v = ta.value, st = ta.selectionStart, ls = v.lastIndexOf('\n', st - 1) + 1, line = v.slice(ls, st), m = line.match(CK_RE); if (!m) return;
+    e.preventDefault();
+    if (!m[3].trim()) { ta.value = v.slice(0, ls) + v.slice(st); ta.setSelectionRange(ls, ls); }       // empty item: end the checklist
+    else { const ins = '\n' + m[1] + '- [ ] '; ta.value = v.slice(0, st) + ins + v.slice(st); ta.setSelectionRange(st + ins.length, st + ins.length); }
+    fire();
+  });
 }
 
 /* ---------- note viewer (read-only, fits as much as possible on screen) ---------- */
@@ -1320,11 +1485,11 @@ function mountNoteViewer(id) {
     <div class="nv-meta">
       ${isT ? icon('table', 13) : icon('note', 13)}
       ${l ? `<span class="chip"><span class="dot" style="--c:${esc(l.color)}"></span>${esc(l.name)}</span>` : ''}
-      <span id="nv-count">${isT ? `${(n.rows || []).length} rows · ${(n.columns || []).length} columns` : ''}</span>
+      <span id="nv-count">${isT ? `${(n.rows || []).length} rows · ${(n.columns || []).length} columns` : ckProgress(n.body) ? `<span class="chip accent" id="ck-prog">${icon('checkbox', 11)}${ckProgress(n.body)}</span>` : ''}</span>
       ${n.updatedAt > 1e12 ? `<span>edited ${ago(n.updatedAt)}</span>` : ''}
       ${isT ? `<span class="grow"></span><button type="button" class="btn small" data-vact="fit" id="nv-fit" ${n.colWidths ? '' : 'hidden'}>Auto-fit columns</button><input class="nv-filter" id="nv-filter" type="search" placeholder="Filter rows" aria-label="Filter rows">` : ''}
     </div>
-    <div class="nv-scroll">${isT ? '<table class="vtbl" id="vtbl"></table>' : `<div class="nv-body">${n.body.trim() ? linkify(n.body) : '<span class="muted">This note is empty. Tap Edit to write.</span>'}</div>`}</div>
+    <div class="nv-scroll">${isT ? '<table class="vtbl" id="vtbl"></table>' : `<div class="nv-body">${n.body.trim() ? noteBodyHTML(n.body) : '<span class="muted">This note is empty. Tap Edit to write.</span>'}</div>`}</div>
   </div>`, m => {
     if (!isT) return null;
     const tbl = m.querySelector('#vtbl');
@@ -1372,7 +1537,7 @@ function resolveList(name) {
   if (!l) { const c = data.lists.filter(x => slug(x.name).startsWith(s)); if (c.length === 1) l = c[0]; }
   return l || null;
 }
-const asNote = text => ui.view === 'notes' && !/^(note|n|table)\s*:/i.test(text.trim()) ? 'note: ' + text : text;
+const asNote = text => ui.view === 'notes' && !/^(note|n|table|checklist)\s*:/i.test(text.trim()) ? 'note: ' + text : text;
 function quickAdd(text, { source } = {}) {
   const p = parseQuick(source ? text : asNote(text)); if (!p.text) return null;
   let list = resolveList(p.listName), created = false;
@@ -1380,7 +1545,7 @@ function quickAdd(text, { source } = {}) {
     const name = p.listName.replace(/[-_]/g, ' '); list = { id: uid(), name: name[0].toUpperCase() + name.slice(1), area: '', color: COLORS[data.lists.length % COLORS.length], order: data.lists.length, updatedAt: now() };
     data.lists.push(list); created = true;
   }
-  if (p.type === 'note' || p.type === 'table') { const lid = list?.id || noteListId(); const n = newNote(p.text, lid, p.type === 'table' ? 'table' : 'text'); if (ui.view === 'notes' && ui.noteFilter === 'pinned') { n.pinned = true; touch(n); } toast(`${p.type === 'table' ? 'Table' : 'Note'} created${lid ? ' in ' + esc(listById(lid).name) : ''}${source ? ' via link' : ''}`); return n; }
+  if (p.type === 'note' || p.type === 'table' || p.type === 'checklist') { const lid = list?.id || noteListId(); const n = newNote(p.text, lid, p.type === 'table' ? 'table' : p.type === 'checklist' ? 'checklist' : 'text'); if (ui.view === 'notes' && ui.noteFilter === 'pinned') { n.pinned = true; touch(n); } toast(`${p.type === 'table' ? 'Table' : 'Note'} created${lid ? ' in ' + esc(listById(lid).name) : ''}${source ? ' via link' : ''}`); return n; }
   const listId = list?.id || (ui.view === 'lists' && ui.listId ? ui.listId : 'inbox');
   const it = { id: uid(), listId, text: p.text, note: '', done: false, date: p.date, time: p.time, repeat: p.repeat, priority: p.priority, createdAt: now(), updatedAt: now(), completedAt: null };
   data.items.push(it); commit();
@@ -1391,8 +1556,8 @@ function quickAdd(text, { source } = {}) {
 function toggleItem(id) {
   const it = data.items.find(i => i.id === id); if (!it) return;
   if (!it.done && it.repeat) {
-    const prev = it.date; it.date = nextOccurrence(it); touch(it); commit();
-    toast(`Done. Next one is ${fmtDay(it.date)}${it.time ? ' ' + fmtTime(it.time) : ''}`, [{ label: 'Undo', fn: () => { it.date = prev; touch(it); commit(); } }]);
+    const prev = it.date, prevSteps = (it.steps || []).map(x => ({ ...x })); it.date = nextOccurrence(it); (it.steps || []).forEach(x => x.done = false); touch(it); commit();
+    toast(`Done. Next one is ${fmtDay(it.date)}${it.time ? ' ' + fmtTime(it.time) : ''}`, [{ label: 'Undo', fn: () => { it.date = prev; it.steps = prevSteps; touch(it); commit(); } }]);
     return;
   }
   it.done = !it.done; it.completedAt = it.done ? now() : null; touch(it);
@@ -1473,6 +1638,9 @@ const actions = {
     toast('Deleted', [{ label: 'Undo', fn: () => { restoreEntities('notes', removed); commit({ render: false }); openNote(removed[0].id); } }]);
   },
   'sync-now': () => syncNow(true),
+  'sync-test': el => testSync(el.closest('form')),
+  'sync-edit': () => { ui.syncEdit = true; syncTest = null; renderView(); },
+  'sync-edit-cancel': () => { ui.syncEdit = false; syncTest = null; renderView(); },
   'sync-off': el => { if (!armed(el, 'Click again to disconnect')) return; sync = { ...sync, token: '', sha: null }; saveJSON(SYNC_KEY, sync); syncStatus = 'idle'; render(); toast('Disconnected. Your data stays on this device.'); },
   'notify-perm': async () => { if (!('Notification' in window)) return; await Notification.requestPermission(); renderView(); },
   theme: el => { prefs.theme = el.value; saveJSON(PREF_KEY, prefs); applyTheme(); },
@@ -1492,6 +1660,7 @@ $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') cl
 document.addEventListener('change', e => {
   if (e.target.dataset.action === 'theme') actions.theme(e.target);
   if (e.target.dataset.action === 'density') actions.density(e.target);
+  if (e.target.dataset.action === 'tidy-days') { data.settings = { ...data.settings, tidyDays: +e.target.value, updatedAt: now() }; const n = tidyCompleted(); commit(); toast(n ? `Saved · removed ${n} old completed task${n === 1 ? '' : 's'}` : 'Saved'); }
   if (e.target.id === 'repeat-sel') $('#repeat-custom').hidden = e.target.value !== 'custom';
   if (e.target.dataset.action === 'note-filter-select') { ui.noteFilter = e.target.value; prefs.noteFilter = ui.noteFilter; saveJSON(PREF_KEY, prefs); ui.noteId = null; ui.noteEdit = false; replaceNav(); render(); }
   if (e.target.id === 'import-file') importFile(e.target.files[0]);
@@ -1523,6 +1692,7 @@ document.addEventListener('submit', e => {
   if (f.id === 'f-item') {
     const it = data.items.find(i => i.id === f.dataset.id); if (!it) return;
     Object.assign(it, { text: fd.get('text').trim() || it.text, date: fd.get('date') || null, time: fd.get('time') || null, listId: fd.get('listId'), repeat: fd.get('repeat') === 'custom' ? canonRepeat(fd.get('rn'), fd.get('ru')) : (fd.get('repeat') || null), priority: +fd.get('priority') || 0, note: fd.get('note') });
+    if (f._steps) it.steps = f._steps.filter(x => x.text.trim()).map(x => ({ id: x.id || uid(), text: x.text.trim(), done: !!x.done }));
     if (it.time && !it.date) it.date = todayStr(); if (it.repeat && !it.date) it.date = todayStr();
     touch(it); closeModal(); commit();
   }
@@ -1535,7 +1705,7 @@ document.addEventListener('submit', e => {
   }
   if (f.id === 'f-sync') {
     sync = { ...sync, owner: fd.get('owner').trim(), repo: fd.get('repo').trim(), branch: fd.get('branch').trim() || 'main', path: fd.get('path').trim().replace(/^\/+/, '') || 'daybook.json', token: fd.get('token').trim(), sha: null };
-    saveJSON(SYNC_KEY, sync); syncNow(true);
+    saveJSON(SYNC_KEY, sync); ui.syncEdit = false; syncTest = null; syncNow(true);
   }
 });
 
@@ -1543,12 +1713,13 @@ function renderPreview(v) {
   const el = $('#qa-preview');
   if (!v.trim()) { el.innerHTML = document.activeElement?.id === 'quick-input' ? `<div class="qa-hint">Try “Call mom tomorrow 6pm #personal”, “Pay rent every month 1 dec !!” or “note: …”</div>` : ''; return; }
   const p = parseQuick(asNote(v)), c = [];
+  if (p.type === 'checklist') c.push(`<span class="chip accent">${icon('checkbox', 12)}Checklist note</span>`);
   if (p.type === 'note' || p.type === 'table') { c.push(`<span class="chip accent">${icon(p.type === 'table' ? 'table' : 'note', 12)}${p.type === 'table' ? 'Table' : 'Note'}</span>`); const lid = p.listName ? null : noteListId(); if (lid) c.push(`<span class="chip"><span class="dot" style="--c:${esc(listById(lid).color)}"></span>${esc(listById(lid).name)}</span>`); }
   if (p.listName) { const l = resolveList(p.listName); c.push(`<span class="chip"><span class="dot" style="--c:${l ? esc(l.color) : 'var(--faint)'}"></span>${esc(l ? l.name : p.listName)}${l ? '' : ' (new list)'}</span>`); }
   else if (p.type === 'task') { const l = listById(ui.view === 'lists' && ui.listId ? ui.listId : 'inbox'); c.push(`<span class="chip"><span class="dot" style="--c:${esc(l.color)}"></span>${esc(l.name)}</span>`); }
   if (p.date) c.push(`<span class="chip today">${icon('cal', 12)}${fmtDay(p.date)}${p.time ? ', ' + fmtTime(p.time) : ''}</span>`);
   if (p.repeat) c.push(`<span class="chip">${icon('repeat', 12)}${repeatLabel(p.repeat)}</span>`);
-  if (p.priority) c.push(`<span class="chip prio">${icon('flag', 11)}${PRIO_LABEL[p.priority]}</span>`);
+  if (p.priority) c.push(`<span class="chip prio p${p.priority}">${icon('flag', 11)}${PRIO_LABEL[p.priority]}</span>`);
   el.innerHTML = c.join('');
 }
 
@@ -1598,12 +1769,13 @@ async function httpErr(r) {
   if (r.status === 404) return new Error('Repo or branch not found. Check the username, repo name and branch.');
   return new Error(`GitHub error ${r.status}${msg ? ': ' + msg : ''}`);
 }
-const sig = d => JSON.stringify(['lists', 'items', 'notes'].map(k => [...(d[k] || [])].sort((a, b) => a.id < b.id ? -1 : 1)).concat([Object.keys(d.deleted || {}).sort().map(k => [k, d.deleted[k]])]));
+const sig = d => JSON.stringify(['lists', 'items', 'notes'].map(k => [...(d[k] || [])].sort((a, b) => a.id < b.id ? -1 : 1)).concat([Object.keys(d.deleted || {}).sort().map(k => [k, d.deleted[k]])]).concat([[d.settings?.tidyDays ?? 30, d.settings?.updatedAt || 0]]));
 function mergeData(a, b) {
-  const deleted = { ...(a.deleted || {}) }, cutoff = now() - 60 * 864e5;
+  const deleted = { ...(a.deleted || {}) }, cutoff = now() - 365 * 864e5;
   for (const [k, v] of Object.entries(b.deleted || {})) deleted[k] = Math.max(deleted[k] || 0, v);
   for (const k of Object.keys(deleted)) if (deleted[k] < cutoff) delete deleted[k];
   const out = { version: 1, _about: ABOUT, deleted };
+  out.settings = (a.settings?.updatedAt || 0) >= (b.settings?.updatedAt || 0) ? (a.settings || b.settings) : b.settings;
   for (const key of ['lists', 'items', 'notes']) {
     const m = new Map();
     for (const x of [...(a[key] || []), ...(b[key] || [])]) { if (!x || !x.id) continue; const cur = m.get(x.id); if (!cur || (x.updatedAt || 0) > (cur.updatedAt || 0)) m.set(x.id, x); }
@@ -1624,7 +1796,18 @@ async function syncNow(manual) {
         const rr = await fetch(`https://api.github.com/repos/${encodeURIComponent(sync.owner)}/${encodeURIComponent(sync.repo)}`, { cache: 'no-store', headers: { Authorization: `Bearer ${sync.token}`, Accept: 'application/vnd.github+json' } });
         if (!rr.ok) throw await httpErr(rr);
       } else if (!r.ok) throw await httpErr(r);
-      else { const j = await r.json(); sha = j.sha; remote = j.content ? normalize(JSON.parse(b64dec(j.content))) : null; }
+      else {
+        const j = await r.json(); sha = j.sha;
+        let text = j.content && j.encoding !== 'none' ? b64dec(j.content) : null;
+        if (text === null && (j.size || 0) > 0) { // files over 1 MB only come back with the "raw" media type
+          const rr = await fetch(`https://api.github.com/repos/${encodeURIComponent(sync.owner)}/${encodeURIComponent(sync.repo)}/contents/${sync.path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(sync.branch)}`,
+            { cache: 'no-store', headers: { Authorization: `Bearer ${sync.token}`, Accept: 'application/vnd.github.raw', 'X-GitHub-Api-Version': '2022-11-28' } });
+          if (!rr.ok) throw await httpErr(rr);
+          text = await rr.text();
+        }
+        if (text === null && (j.size || 0) > 0) throw new Error('Could not read the data file from GitHub, so nothing was overwritten. Will retry.');
+        remote = text ? normalize(JSON.parse(text)) : null;
+      }
       if (remote) {
         const merged = mergeData(data, remote);
         if (sig(merged) !== sig(data)) { data = merged; saveJSON(STORE_KEY, data); render(); }
@@ -1663,10 +1846,155 @@ window.addEventListener('hashchange', handleHash);
 /* Small programmatic API for assistants running JS on the page */
 window.daybook = { add: text => locked ? null : quickAdd(text, { source: 'api' }), data: () => locked ? null : JSON.parse(JSON.stringify(data)), sync: () => syncNow(true), get locked() { return locked; } };
 
+
+
+/* ---------- Upcoming: week view ---------- */
+function stepRepeat(rep, s) {
+  const r = parseRepeat(rep); if (!r) return null;
+  if (r.unit === 'weekday') { let n = addDays(s, 1); while ([0, 6].includes(parseYmd(n).getDay())) n = addDays(n, 1); return n; }
+  return r.unit === 'day' ? addDays(s, r.n) : r.unit === 'week' ? addDays(s, 7 * r.n) : r.unit === 'month' ? addMonths(s, r.n) : addMonths(s, 12 * r.n);
+}
+const weekStartOf = (off = 0) => { const t = todayStr(), dow = (parseYmd(t).getDay() + 6) % 7; return addDays(t, -dow + 7 * off); };
+function weekMap(open, start) {
+  const end = addDays(start, 6), m = new Map(); for (let k = 0; k < 7; k++) m.set(addDays(start, k), []);
+  open.filter(i => i.date).forEach(it => {
+    if (m.has(it.date)) m.get(it.date).push({ it, ghost: false });
+    if (it.repeat) { let d = it.date, g = 0; while ((d = stepRepeat(it.repeat, d)) && d <= end && g++ < 400) if (d >= start && m.has(d)) m.get(d).push({ it, ghost: true }); }
+  });
+  for (const arr of m.values()) arr.sort((a, b) => (a.it.time || '99').localeCompare(b.it.time || '99') || (b.it.priority || 0) - (a.it.priority || 0));
+  return m;
+}
+const upToggle = () => `<div class="seg seg-sm" role="group" aria-label="Upcoming view"><button class="${ui.upMode !== 'week' ? 'on' : ''}" data-action="up-mode" data-mode="list">List</button><button class="${ui.upMode === 'week' ? 'on' : ''}" data-action="up-mode" data-mode="week">Week</button></div>`;
+function weekHTML(open) {
+  const start = weekStartOf(ui.weekOffset), end = addDays(start, 6), t = todayStr(), m = weekMap(open, start);
+  const fmtR = d => `${parseYmd(d).getDate()} ${MONTH_NAMES[parseYmd(d).getMonth()]}`;
+  const label = ui.weekOffset === 0 ? 'This week' : ui.weekOffset === 1 ? 'Next week' : ui.weekOffset === -1 ? 'Last week' : `${fmtR(start)} – ${fmtR(end)}`;
+  setHeader('Upcoming', `${label} · ${fmtR(start)} – ${fmtR(end)}`, upToggle());
+  if (!ui.weekDay || ui.weekDay < start || ui.weekDay > end) ui.weekDay = (t >= start && t <= end) ? t : start;
+  const nav = `<div class="wk-nav"><button class="icon-btn" data-action="wk-shift" data-d="-1" aria-label="Previous week">${icon('back', 18)}</button>
+    <button class="btn small" data-action="wk-shift" data-d="0" ${ui.weekOffset === 0 ? 'disabled' : ''}>This week</button>
+    <button class="icon-btn wk-next" data-action="wk-shift" data-d="1" aria-label="Next week">${icon('back', 18)}</button></div>`;
+  const od = ui.weekOffset === 0 ? open.filter(isOverdue).sort(byDue) : [];
+  let h = section('Overdue', od, { cls: 'danger', action: '<button class="linkish sh-act" data-action="overdue-today">Move all to today</button>' }) + nav;
+  const dayName = d => DAY_NAMES[parseYmd(d).getDay()].slice(0, 3);
+  // computer: seven columns
+  h += `<div class="wk-grid">${[...m].map(([d, arr]) => `<div class="wk-col${d === t ? ' today' : ''}${d < t ? ' past' : ''}">
+      <div class="wk-head"><span>${dayName(d)}</span><b>${parseYmd(d).getDate()}</b></div>
+      ${arr.map(({ it, ghost }) => { const l = listById(it.listId); return `<div class="wk-item${ghost ? ' ghost' : ''}${isOverdue(it) && !ghost ? ' od' : ''}" style="--c:${esc(l.color)}">
+        ${ghost ? `<span class="wk-rep" title="Repeats">${icon('repeat', 11)}</span>` : `<button class="check sm" style="--c:${esc(l.color)}" data-action="toggle" data-id="${it.id}" aria-label="Complete: ${esc(it.text)}">${icon('check', 10)}</button>`}
+        <button class="wk-text" data-action="edit-item" data-id="${it.id}">${it.time ? `<span class="wk-time">${fmtTime(it.time)}</span>` : ''}${esc(it.text)}</button></div>`; }).join('') || '<div class="wk-empty">·</div>'}
+    </div>`).join('')}</div>`;
+  // phone: day strip + that day's tasks
+  const sel = ui.weekDay, arr = m.get(sel) || [];
+  h += `<div class="wk-strip" role="tablist">${[...m].map(([d, a]) => `<button role="tab" class="wk-day${d === sel ? ' on' : ''}${d === t ? ' today' : ''}" data-action="wk-day" data-d="${d}" aria-selected="${d === sel}"><span>${dayName(d)}</span><b>${parseYmd(d).getDate()}</b><i>${a.length ? '•'.repeat(Math.min(a.length, 3)) : ''}</i></button>`).join('')}</div>
+    <div class="wk-daylist">${arr.length ? `<div class="card-list">${arr.map(({ it, ghost }) => ghost
+      ? `<div class="item ghost-row"><span class="check" style="--c:var(--line)"></span><div class="item-body" data-action="edit-item" data-id="${it.id}" role="button" tabindex="0"><div class="item-text">${esc(it.text)}</div><div class="item-meta"><span class="chip">${icon('repeat', 11)}Repeats${it.time ? ' · ' + fmtTime(it.time) : ''}</span></div></div></div>`
+      : itemRow(it, { hideToday: true })).join('')}</div>` : emptyState(`Nothing on ${fmtDay(sel)}`, 'Enjoy the free day, or add something with the box below.')}</div>`;
+  return h;
+}
+Object.assign(actions, {
+  'up-mode': el => { ui.upMode = el.dataset.mode; prefs.upMode = ui.upMode; saveJSON(PREF_KEY, prefs); render(); },
+  'wk-shift': el => { const d = +el.dataset.d; ui.weekOffset = d === 0 ? 0 : ui.weekOffset + d; ui.weekDay = null; renderView(); },
+  'wk-day': el => { ui.weekDay = el.dataset.d; renderView(); },
+});
+
+/* ---------- reorder, snooze and quick actions ---------- */
+function setDay(it, days) { // days: number of days from today, or null to clear
+  if (days === null) { it.date = null; it.time = null; } else it.date = addDays(todayStr(), days);
+  touch(it);
+}
+const snoozeLabel = d => d === null ? 'no date' : d === 0 ? 'today' : d === 1 ? 'tomorrow' : fmtDay(addDays(todayStr(), d));
+function snooze(id, days) {
+  const it = data.items.find(i => i.id === id); if (!it) return;
+  const prev = { date: it.date, time: it.time }; setDay(it, days); commit();
+  toast(`Moved to ${snoozeLabel(days)}`, [{ label: 'Undo', fn: () => { Object.assign(it, prev); touch(it); commit(); } }]);
+}
+Object.assign(actions, {
+  'list-sort': el => {
+    const l = data.lists.find(x => x.id === el.dataset.id); if (!l) return;
+    if (l.sort !== 'manual') data.items.filter(i => i.listId === l.id && !i.done).sort(byPrio).forEach((i, k) => { i.order = k + 1; touch(i); });
+    l.sort = l.sort === 'manual' ? 'smart' : 'manual'; touch(l); commit();
+    toast(l.sort === 'manual' ? 'My order: drag the ⠿ handle to arrange tasks' : 'Smart order: by date and priority');
+  },
+  'list-move': el => {
+    const ls = sortedLists().filter(x => x.id !== 'inbox'), k = ls.findIndex(x => x.id === el.dataset.id), j = k + (+el.dataset.dir);
+    if (k < 0 || j < 0 || j >= ls.length) return;
+    [ls[k], ls[j]] = [ls[j], ls[k]]; ls.forEach((x, n) => { if (x.order !== n + 1) { x.order = n + 1; touch(x); } }); commit();
+  },
+  'overdue-today': () => {
+    const its = data.items.filter(isOverdue), prev = its.map(i => [i, i.date]);
+    its.forEach(i => { i.date = todayStr(); if (i.time && dueAt(i) < now()) i.time = null; touch(i); }); commit();
+    toast(`Moved ${its.length} to today`, [{ label: 'Undo', fn: () => { prev.forEach(([i, d]) => { i.date = d; touch(i); }); commit(); } }]);
+  },
+  'qm': el => {
+    const id = el.dataset.id, a = el.dataset.qm; closeModal();
+    if (a === 'done') toggleItem(id);
+    else if (a === 'edit') editItem(id);
+    else if (a === 'cal') actions['add-calendar'](el);
+    else if (a === 'del') { const removed = removeEntities('items', x => x.id === id); commit(); toast('Deleted', [{ label: 'Undo', fn: () => { restoreEntities('items', removed); commit(); } }]); }
+    else snooze(id, a === 'none' ? null : +a);
+  },
+});
+// quick-date chips inside the task sheet
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-snz]'); if (!b) return; const f = b.closest('form'); if (!f) return;
+  const v = b.dataset.snz; f.elements.date.value = v === '' ? '' : addDays(todayStr(), +v); if (v === '') f.elements.time.value = '';
+  f.querySelectorAll('[data-snz]').forEach(x => x.classList.toggle('active', x === b));
+});
+// press-and-hold (phones) or right-click (computers) on a task: quick actions
+function quickMenu(id) {
+  const it = data.items.find(i => i.id === id); if (!it) return;
+  const b = (a, ic, l, cls = '') => `<button type="button" class="qm-btn ${cls}" data-action="qm" data-qm="${a}" data-id="${id}">${icon(ic, 18)}<span>${l}</span></button>`;
+  openModal(`<div class="modal-card qm-card" role="menu" aria-label="Quick actions">
+    <div class="qm-title">${esc(it.text)}</div>
+    <div class="qm-grid">
+      ${b('done', 'check', it.done ? 'Not done' : (it.repeat ? 'Done (next)' : 'Complete'))}
+      ${b('0', 'sun', 'Today')}${b('1', 'cal', 'Tomorrow')}${b('7', 'cal', 'Next week')}
+      ${b('edit', 'edit', 'Edit')}${it.date ? b('cal', 'cal', 'To calendar') : b('none', 'x', 'No date')}${b('del', 'trash', 'Delete', 'danger')}
+    </div></div>`);
+}
+document.addEventListener('contextmenu', e => { const row = e.target.closest('.item[data-item]'); if (!row || e.target.closest('a,input,textarea')) return; e.preventDefault(); quickMenu(row.dataset.item); });
+let lp = null;
+document.addEventListener('touchstart', e => {
+  const row = e.target.closest('.item[data-item]'); if (!row || e.touches.length > 1 || e.target.closest('.check,.drag-h,input')) return;
+  const t = e.touches[0]; lp = { x: t.clientX, y: t.clientY, timer: setTimeout(() => { lp = null; sw = null; swipedAt = now(); try { navigator.vibrate?.(15); } catch {} quickMenu(row.dataset.item); }, 520) };
+}, { passive: true });
+document.addEventListener('touchmove', e => { if (lp && Math.hypot(e.touches[0].clientX - lp.x, e.touches[0].clientY - lp.y) > 8) { clearTimeout(lp.timer); lp = null; } }, { passive: true });
+document.addEventListener('touchend', () => { if (lp) { clearTimeout(lp.timer); lp = null; } });
+// drag to reorder (mouse or touch, using the ⠿ handle)
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest('.drag-h'); if (!h) return;
+  const row = h.closest('.item,.lp-btn'), box = row?.parentElement; if (!row || !box) return;
+  e.preventDefault(); e.stopPropagation(); sw = null; if (lp) { clearTimeout(lp.timer); lp = null; }
+  const sel = row.classList.contains('item') ? '.item' : '.lp-btn';
+  row.classList.add('dragging'); document.body.classList.add('is-dragging');
+  let moved = false, scroller = 0;
+  const move = ev => {
+    moved = true; const y = ev.clientY;
+    const sibs = [...box.querySelectorAll(':scope > ' + sel)].filter(x => x !== row);
+    const after = sibs.find(x => { const r = x.getBoundingClientRect(); return y < r.top + r.height / 2; });
+    if (after) box.insertBefore(row, after); else box.appendChild(row);
+    cancelAnimationFrame(scroller);
+    if (y < 70 || y > innerHeight - 140) { const step = () => { window.scrollBy(0, y < 70 ? -8 : 8); scroller = requestAnimationFrame(step); }; scroller = requestAnimationFrame(step); }
+  };
+  const up = () => {
+    window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); cancelAnimationFrame(scroller);
+    row.classList.remove('dragging'); document.body.classList.remove('is-dragging'); swipedAt = now();
+    if (!moved) return;
+    if (sel === '.item') {
+      [...box.querySelectorAll(':scope > .item')].forEach((r, k) => { const it = data.items.find(i => i.id === r.dataset.item); if (it && it.order !== k + 1) { it.order = k + 1; touch(it); } });
+    } else {
+      [...document.querySelectorAll('#listpane .lp-group > .lp-btn')].forEach((r, k) => { const l = data.lists.find(x => x.id === r.dataset.id); if (l && l.order !== k + 1) { l.order = k + 1; touch(l); } });
+    }
+    commit();
+  };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+}, true);
+
 /* ---------- swipe gestures on tasks (touch screens) ---------- */
 let sw = null, swipedAt = 0;
 document.addEventListener('touchstart', e => {
-  const row = e.target.closest('.item'); if (!row || e.touches.length > 1 || e.target.closest('.check')) { sw = null; return; }
+  const row = e.target.closest('.item'); if (!row || e.touches.length > 1 || e.target.closest('.check,.drag-h,.item-steps')) { sw = null; return; }
   sw = { row, id: row.dataset.item, x0: e.touches[0].clientX, y0: e.touches[0].clientY, dx: 0, active: false };
 }, { passive: true });
 document.addEventListener('touchmove', e => {
@@ -1685,7 +2013,7 @@ document.addEventListener('touchend', () => {
   else if (dx < -70) { const removed = removeEntities('items', x => x.id === id); commit(); toast('Deleted', [{ label: 'Undo', fn: () => { restoreEntities('items', removed); commit(); } }]); }
   else row.classList.remove('sw-done', 'sw-del');
 });
-document.addEventListener('click', e => { if (now() - swipedAt < 400 && e.target.closest('.item')) { e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener('click', e => { if (now() - swipedAt < 400 && e.target.closest('.item, .lp-btn')) { e.stopPropagation(); e.preventDefault(); } }, true);
 
 /* ---------- add a reminder to the phone's own calendar (.ics) for real alarms ---------- */
 function icsFor(it) {
@@ -1706,6 +2034,80 @@ actions['add-calendar'] = el => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([icsFor(it)], { type: 'text/calendar' }));
   a.download = (it.text.replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 40) || 'reminder') + '.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
+
+
+/* ---------- guided sync setup ---------- */
+const NEW_REPO_URL = 'https://github.com/new?name=daybook-data&visibility=private&description=' + encodeURIComponent('Daybook data (private)');
+const NEW_TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new?name=Daybook&expires_in=none&contents=write&description=' + encodeURIComponent('Lets the Daybook app read and save daybook-data');
+let syncTest = null; // { busy, lines:[{ok,text}] }
+function syncCardHTML() {
+  const on = syncOn(), editing = !on || ui.syncEdit;
+  const status = !on ? '' : `<div class="sync-status ${syncStatus === 'err' ? 'bad' : syncStatus === 'offline' ? 'warn' : 'good'}">
+      <b>${syncStatus === 'err' ? 'Sync problem' : syncStatus === 'offline' ? 'Offline' : 'Connected'}</b> · ${esc(sync.owner)}/${esc(sync.repo)}
+      <div class="muted">${syncStatus === 'err' ? esc(syncError) : syncStatus === 'offline' ? 'Changes are saved here and will sync when you’re back online.' : `Last synced ${sync.lastSync ? ago(sync.lastSync) : 'never'}. Syncs on open, every minute and a half, and a few seconds after each change.`}</div>
+    </div>
+    <div class="modal-foot"><button class="btn primary" type="button" data-action="sync-now">Sync now</button>${ui.syncEdit ? '' : '<button class="btn" type="button" data-action="sync-edit">Change details</button>'}<span class="grow"></span><button class="btn danger" type="button" data-action="sync-off">Disconnect</button></div>`;
+  const test = syncTest ? `<div class="sync-test">${syncTest.busy ? '<div class="muted">Checking…</div>' : syncTest.lines.map(l => `<div class="${l.ok ? 'ok' : 'bad'}">${l.ok ? '✓' : '✗'} ${l.text}</div>`).join('')}</div>` : '';
+  return `<div class="card" id="sync-card">
+    <h3>Sync across devices</h3>
+    ${!on ? `<p class="muted">Right now your data is saved <b>in this browser only</b>. Connect a private GitHub repo to share it between your phone, computer and Instinct. It takes about 3 minutes, once. On other devices you only do step 3.</p>` : ''}
+    ${status}
+    ${editing ? `
+    <div class="setup-steps">
+      <div class="setup-step"><span class="sn">1</span><div><b>Create a private repo for your data</b>
+        <p class="muted">Opens GitHub with the name <code>daybook-data</code> and <b>Private</b> already chosen. Tick <b>Add a README</b>, then click <b>Create repository</b>.</p>
+        <a class="btn small" href="${NEW_REPO_URL}" target="_blank" rel="noopener">${icon('plus', 13)}Open GitHub: new repo</a></div></div>
+      <div class="setup-step"><span class="sn">2</span><div><b>Create a key (access token) for Daybook</b>
+        <p class="muted">Opens GitHub with the name, <b>no expiry</b> and <b>Contents: read &amp; write</b> already filled in. You only need to set <b>Repository access → Only select repositories → daybook-data</b>, then click <b>Generate token</b> and copy it.</p>
+        <a class="btn small" href="${NEW_TOKEN_URL}" target="_blank" rel="noopener">${icon('lock', 13)}Open GitHub: new token</a></div></div>
+      <div class="setup-step"><span class="sn">3</span><div><b>Connect</b>
+        <form id="f-sync" autocomplete="off">
+          <div class="row2">
+            <label class="field"><span>GitHub username</span><input name="owner" value="${esc(sync.owner)}" placeholder="your-username" required autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+            <label class="field"><span>Data repo name</span><input name="repo" value="${esc(sync.repo || 'daybook-data')}" required autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+          </div>
+          <label class="field"><span>Access token</span><input name="token" type="password" value="${esc(sync.token)}" placeholder="github_pat_…" required autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+          <details class="adv"><summary>Advanced</summary><div class="row2">
+            <label class="field"><span>Branch</span><input name="branch" value="${esc(sync.branch || 'main')}"></label>
+            <label class="field"><span>File path</span><input name="path" value="${esc(sync.path || 'daybook.json')}"></label></div></details>
+          ${test}
+          <div class="modal-foot"><button class="btn" type="button" data-action="sync-test">Test connection</button><button class="btn primary" type="submit">Save &amp; sync</button>${ui.syncEdit ? '<button class="btn" type="button" data-action="sync-edit-cancel">Cancel</button>' : ''}</div>
+        </form></div></div>
+    </div>
+    <p class="muted" style="font-size:12.5px">The token is stored only in this browser. It can only touch the one repo you pick.</p>` : ''}
+  </div>`;
+}
+async function testSync(f) {
+  const fd = new FormData(f), owner = String(fd.get('owner') || '').trim(), repo = String(fd.get('repo') || '').trim(), token = String(fd.get('token') || '').trim(), branch = String(fd.get('branch') || 'main').trim() || 'main';
+  const keep = { owner, repo, token, branch, path: String(fd.get('path') || 'daybook.json').trim() };
+  syncTest = { busy: true, lines: [] }; renderView(); restoreSyncForm(keep);
+  const lines = [], H = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
+  const get = u => fetch('https://api.github.com' + u, { headers: H, cache: 'no-store' });
+  try {
+    if (!owner || !repo || !token) lines.push({ ok: false, text: 'Fill in username, repo name and token.' });
+    else {
+      const u = await get('/user');
+      if (u.status === 401) lines.push({ ok: false, text: 'GitHub doesn’t accept this token. Copy it again, or make a new one (step 2).' });
+      else {
+        const me = u.ok ? (await u.json()).login : '';
+        lines.push({ ok: true, text: `Token works${me ? ` (signed in as <b>${esc(me)}</b>)` : ''}` });
+        if (me && me.toLowerCase() !== owner.toLowerCase()) lines.push({ ok: false, text: `Username is <b>${esc(owner)}</b> but the token belongs to <b>${esc(me)}</b>. Check the username.` });
+        const r = await get(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
+        if (r.status === 404) lines.push({ ok: false, text: `Can’t see <b>${esc(owner)}/${esc(repo)}</b>. Check the name, and that the token’s “Repository access” includes it.` });
+        else if (!r.ok) lines.push({ ok: false, text: `GitHub said ${r.status} when opening the repo.` });
+        else {
+          const rj = await r.json();
+          lines.push(rj.private ? { ok: true, text: 'Repo found and it’s private' } : { ok: false, text: 'Repo found, but it’s <b>public</b>, so anyone could read your data. Make it private in the repo’s Settings.' });
+          const br = await get(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches/${encodeURIComponent(branch)}`);
+          lines.push(br.ok ? { ok: true, text: `Branch <b>${esc(branch)}</b> exists` } : { ok: false, text: rj.size === 0 ? 'The repo is empty. Add any file (e.g. tick “Add a README” when creating it), then test again.' : `No branch called <b>${esc(branch)}</b>. Check Advanced → Branch.` });
+        }
+      }
+    }
+  } catch (e) { lines.push({ ok: false, text: navigator.onLine ? 'Couldn’t reach GitHub. Try again in a moment.' : 'You’re offline.' }); }
+  if (lines.every(l => l.ok)) lines.push({ ok: true, text: 'All good. Tap <b>Save &amp; sync</b>.' });
+  syncTest = { busy: false, lines }; renderView(); restoreSyncForm(keep);
+}
+function restoreSyncForm(v) { const f = $('#f-sync'); if (!f) return; for (const k of ['owner', 'repo', 'token', 'branch', 'path']) if (f.elements[k] && v[k] !== undefined) f.elements[k].value = v[k]; }
 
 /* ---------- install as an app (PWA) ---------- */
 let installPrompt = null;
@@ -1833,7 +2235,71 @@ function lockCardHTML() {
   </div>`;
 }
 
+
+/* ---------- history: restore an earlier saved version from GitHub ---------- */
+const ghBase = () => `https://api.github.com/repos/${encodeURIComponent(sync.owner)}/${encodeURIComponent(sync.repo)}`;
+const ghH = (accept = 'application/vnd.github+json') => ({ Authorization: `Bearer ${sync.token}`, Accept: accept, 'X-GitHub-Api-Version': '2022-11-28' });
+const fmtStamp = iso => { const d = new Date(iso); return `${DAY_NAMES[d.getDay()].slice(0, 3)} ${d.getDate()} ${MONTH_NAMES[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}, ${fmtTime(pad(d.getHours()) + ':' + pad(d.getMinutes()))}`; };
+let histCache = {};
+async function openHistory() {
+  if (!syncOn()) return toast('Turn on sync first: History comes from GitHub.');
+  openModal(`<div class="modal-card hist-card" aria-label="History"><div class="modal-head"><h2>History</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="Close">${icon('x', 18)}</button></div><div id="hist-body" class="muted">Loading saved versions…</div></div>`);
+  try {
+    const r = await fetch(`${ghBase()}/commits?path=${encodeURIComponent(sync.path)}&sha=${encodeURIComponent(sync.branch)}&per_page=60`, { headers: ghH(), cache: 'no-store' });
+    if (!r.ok) throw await httpErr(r);
+    const list = await r.json(), body = $('#hist-body'); if (!body) return;
+    if (!list.length) { body.textContent = 'No saved versions yet.'; return; }
+    let lastDay = '';
+    body.className = ''; body.innerHTML = `<p class="muted" style="margin:0 0 8px;font-size:13px">Every sync saves a version. Restoring replaces what you have now with that version on all your devices. Your current version stays in this list, so you can switch back.</p>
+      <div class="hist-list">${list.map((c, k) => { const iso = c.commit.committer?.date || c.commit.author?.date, d = new Date(iso), day = d.toDateString(); const head = day !== lastDay ? `<div class="hist-day">${fmtDay(ymd(d))}</div>` : ''; lastDay = day;
+        return `${head}<div class="hist-row"><div><b>${fmtTime(pad(d.getHours()) + ':' + pad(d.getMinutes()))}</b>${k === 0 ? ' <span class="chip accent">current</span>' : ''}<div class="muted hist-sum" id="hs-${c.sha}"></div></div>
+          ${k === 0 ? '' : `<button type="button" class="btn small" data-action="hist-restore" data-sha="${c.sha}" data-when="${esc(fmtStamp(iso))}">Restore</button>`}</div>`; }).join('')}</div>`;
+  } catch (e) { const body = $('#hist-body'); if (body) body.innerHTML = `<span style="color:var(--danger)">${esc(e.message || 'Could not load history.')}</span>`; }
+}
+async function fetchVersion(sha) {
+  if (histCache[sha]) return histCache[sha];
+  const r = await fetch(`${ghBase()}/contents/${sync.path.split('/').map(encodeURIComponent).join('/')}?ref=${sha}`, { headers: ghH('application/vnd.github.raw'), cache: 'no-store' });
+  if (!r.ok) throw await httpErr(r);
+  return (histCache[sha] = normalize(JSON.parse(await r.text())));
+}
+function restoreVersion(old) {
+  const t = now(), prevSnapshot = JSON.parse(JSON.stringify(data));
+  for (const coll of ['lists', 'items', 'notes']) {
+    const keep = new Set(old[coll].map(x => x.id));
+    removeEntities(coll, x => !keep.has(x.id));
+    data[coll] = old[coll].map(x => { delete data.deleted[x.id]; return { ...x, updatedAt: t }; });
+  }
+  data.settings = { ...old.settings, updatedAt: t };
+  data = normalize(data); commit(); syncNow();
+  return prevSnapshot;
+}
+Object.assign(actions, {
+  'history': () => openHistory(),
+  'hist-restore': async el => {
+    const sha = el.dataset.sha, sum = $('#hs-' + sha);
+    if (!el.dataset.armed) {
+      el.disabled = true; el.textContent = 'Checking…';
+      try { const v = await fetchVersion(sha); const open = v.items.filter(i => !i.done).length;
+        if (sum) sum.textContent = `${v.items.length} tasks (${open} open) · ${v.notes.length} notes · ${v.lists.length} lists`;
+        el.dataset.armed = '1'; el.disabled = false; el.classList.add('primary'); el.textContent = 'Tap again to restore';
+      } catch (e) { el.disabled = false; el.textContent = 'Restore'; toast(esc(e.message || 'Could not load that version')); }
+      return;
+    }
+    try { const v = await fetchVersion(sha); restoreVersion(v); closeModal(); toast(`Restored the version from ${esc(el.dataset.when)}`); }
+    catch (e) { toast(esc(e.message || 'Restore failed')); }
+  },
+});
+
+/* ---------- auto-tidy: drop old completed (non-repeating) tasks ---------- */
+function tidyCompleted() {
+  const days = data.settings?.tidyDays ?? 30; if (!days) return 0;
+  const cutoff = now() - days * 864e5;
+  return removeEntities('items', i => i.done && !i.repeat && (i.completedAt || i.updatedAt || now()) < cutoff).length;
+}
+setInterval(() => { if (!locked && tidyCompleted()) commit(); }, 6 * 36e5);
+
 /* ---------- boot ---------- */
+if (tidyCompleted()) saveJSON(STORE_KEY, data);
 if (lockOn()) lockNow();
 render();
 replaceNav();

@@ -46,8 +46,9 @@ Other ways Instinct can add things:
 | `every 3 days`, `every 6 weeks`, `every other week` | custom repeat |
 | `!` `!!` `!!!` | sets priority: low / medium / high |
 | `note: …` | makes a note instead of a task |
+| `checklist: …` | makes a note with tick boxes |
 | `table: …` | makes a table (e.g. `table: Contractors #house-repairs`) |
 
-On a phone: swipe a task right to complete it, left to delete it (with Undo). Tap Lists or Notes again to hide or show the sidebar.
+Press and hold a task (right-click on a computer) for quick actions: complete, move to today / tomorrow / next week, edit or delete. In a list, tap **Smart** to switch to **My order** and drag the ⠿ handle to arrange tasks. On a phone: swipe a task right to complete it, left to delete it (with Undo). Tap Lists or Notes again to hide or show the sidebar.
 
 Keyboard: `n` jumps to quick add, `/` searches, `Esc` closes.
