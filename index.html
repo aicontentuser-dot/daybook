@@ -164,6 +164,34 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 .tbtn{border:0;background:none;color:var(--faint);width:22px;height:26px;border-radius:5px;flex:none;padding:0;font-size:13px}
 .tbtn:hover{background:var(--hover);color:var(--ink)}
 .tbl tr:not(:hover) .rx .tbtn{opacity:.35}
+.modal-card.viewer{width:min(1100px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;padding:14px 18px 16px}
+.nv-head{display:flex;gap:6px;align-items:center}
+.nv-title{font:600 23px/1.25 var(--serif);margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
+.nv-meta{color:var(--muted);font-size:12.5px;margin:6px 0 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nv-filter{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 9px;font-size:13px;width:170px;outline:none}
+.nv-filter:focus{border-color:var(--accent)}
+.nv-scroll{flex:1;overflow:auto;min-height:0;border-top:1px solid var(--line);padding-top:10px}
+.nv-body{white-space:pre-wrap;font-size:15.5px;line-height:1.7;max-width:78ch;overflow-wrap:anywhere}
+.nv-body a,.vc a{color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent);text-underline-offset:2px}
+.vtbl{border-collapse:collapse;font-size:14px;min-width:100%}
+.vtbl.fixed{table-layout:fixed;min-width:0}
+.vtbl th{position:sticky;top:-10px;background:var(--panel);text-align:left;font-weight:600;padding:8px 14px 8px 10px;border-bottom:2px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;overflow:hidden;text-overflow:ellipsis}
+.vtbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.vtbl tbody tr:nth-child(even) td{background:var(--hover)}
+.vtbl tbody tr:hover td{background:var(--accent-soft)}
+.vc{white-space:pre-wrap;overflow-wrap:break-word;max-width:34em}
+.vc a[href^=http]{word-break:break-all}
+.vc a[href^=tel]{white-space:nowrap}
+.vtbl.fixed .vc{overflow-wrap:anywhere}
+.vtbl.fixed .vc{max-width:none}
+.sort-ind{color:var(--accent)}
+.col-rs{position:absolute;top:0;right:0;width:10px;height:100%;cursor:col-resize;touch-action:none;z-index:3}
+.col-rs::after{content:'';position:absolute;right:3px;top:22%;height:56%;width:2px;border-radius:1px;background:var(--line)}
+.col-rs:hover::after,.resizing .col-rs::after{background:var(--accent)}
+.resizing{cursor:col-resize;user-select:none}
+.tbl th[data-col]{position:sticky}
+.tbl.fixed{table-layout:fixed;min-width:0}
+.tbl.fixed .cell,.tbl.fixed .th-in{min-width:0}
 .note-date{margin-top:auto;font-size:11.5px;color:var(--faint)}
 
 /* ---- settings ---- */
@@ -198,6 +226,7 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 .modal[hidden]{display:none}
 .modal-card{background:var(--panel);border-radius:16px;width:min(500px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:rise .18s ease-out}
 .modal-card.wide{width:min(720px,100%)}
+.modal-card.xwide{width:min(1100px,100%)}
 .modal-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .modal-head h2{font:600 19px var(--serif);margin:0;flex:1}
 .modal-foot{display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap}
@@ -256,6 +285,11 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
   .modal-head .btn{padding:6px 9px}
   .modal-head select{flex:1;min-width:0;max-width:none !important}
   .modal-head .grow{display:none}
+  .modal-card.viewer{height:100%;max-height:100%;border-radius:0;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}
+  .nv-head .btn .lbl{display:none}
+  .nv-filter{flex:1;width:auto;min-width:120px}
+  .col-rs{width:18px}
+  .vtbl{font-size:13.5px}
   .note-filters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0 -12px;padding-left:12px;padding-right:12px;scrollbar-width:none}
   .note-filters::-webkit-scrollbar{display:none}
 }
@@ -556,7 +590,8 @@ function normalize(d) {
     const title = String(n.title ?? n.name ?? '').trim(), body = String(n.body ?? n.text ?? n.content ?? n.note ?? '');
     const lid = n.listId ?? n.list ?? n.category; const created = toMs(n.createdAt ?? n.created, 1);
     const tbl = Array.isArray(n.columns) || Array.isArray(n.rows) || n.type === 'table' ? normTable(n.columns, n.rows) : null;
-    return { ...omit(n, NOTE_ALIASES), ...(tbl ? { type: 'table', ...tbl } : { type: 'text' }), id: String(n.id ?? hashId('n-', { title, body })), title, body, pinned: toBool(n.pinned), listId: lid ? (findList(lid) === 'inbox' && String(lid) !== 'inbox' ? null : findList(lid)) : null, createdAt: created, updatedAt: toMs(n.updatedAt ?? n.updated, created) };
+    if (tbl) tbl.colWidths = Array.isArray(n.colWidths) && n.colWidths.length === tbl.columns.length ? n.colWidths.map(v => Math.max(60, Math.round(+v) || 160)) : null;
+    return { ...omit(n, NOTE_ALIASES), ...(tbl ? { type: 'table', ...tbl } : { type: 'text', colWidths: undefined }), id: String(n.id ?? hashId('n-', { title, body })), title, body, pinned: toBool(n.pinned), listId: lid ? (findList(lid) === 'inbox' && String(lid) !== 'inbox' ? null : findList(lid)) : null, createdAt: created, updatedAt: toMs(n.updatedAt ?? n.updated, created) };
   });
   return d;
 }
@@ -704,7 +739,7 @@ function tablePreview(n) {
 }
 function noteCard(n, { hideList = false } = {}) {
   const l = n.listId && data.lists.some(x => x.id === n.listId) ? listById(n.listId) : null;
-  return `<button class="note-card" style="${l ? `--c:${esc(l.color)}` : ''}" data-action="edit-note" data-id="${n.id}" aria-label="Open note ${esc(n.title || 'Untitled')}">
+  return `<button class="note-card" style="${l ? `--c:${esc(l.color)}` : ''}" data-action="view-note" data-id="${n.id}" aria-label="Open ${esc(n.title || 'Untitled')}">
     <div class="note-title">${n.pinned ? icon('pin', 12) : ''}${n.type === 'table' ? icon('table', 13) : ''}<span>${esc(n.title || 'Untitled')}</span></div>
     ${n.type === 'table' ? tablePreview(n) : `<div class="note-body">${esc(n.body)}</div>`}
     <div class="note-date">${[n.type === 'table' ? `${(n.rows || []).length} rows` : '', l && !hideList ? esc(l.name) : '', n.updatedAt > 1e12 ? ago(n.updatedAt) : ''].filter(Boolean).join(' · ')}</div></button>`;
@@ -868,7 +903,8 @@ function settingsHTML() {
 /* ---------- modals ---------- */
 let modalCleanup = null;
 function openModal(html, onMount) {
-  const m = $('#modal'); m.innerHTML = html; m.hidden = false;
+  const m = $('#modal'); if (modalCleanup) { const c = modalCleanup; modalCleanup = null; c(); }
+  m.innerHTML = html; m.hidden = false;
   modalCleanup = onMount?.(m) || null;
   setTimeout(() => m.querySelector('[autofocus]')?.focus(), 30);
 }
@@ -912,8 +948,8 @@ function editList(id) {
 function editNote(id, focusBody) {
   const n = data.notes.find(x => x.id === id); if (!n) return;
   const isTable = n.type === 'table';
-  const t = isTable ? { columns: [...(n.columns || [])], rows: (n.rows || []).map(r => [...r]) } : null;
-  openModal(`<div class="modal-card wide note-editor" aria-label="${isTable ? 'Edit table' : 'Edit note'}">
+  const t = isTable ? { columns: [...(n.columns || [])], rows: (n.rows || []).map(r => [...r]), colWidths: n.colWidths ? [...n.colWidths] : null } : null;
+  openModal(`<div class="modal-card wide note-editor${isTable ? ' xwide' : ''}" aria-label="${isTable ? 'Edit table' : 'Edit note'}">
     <div class="modal-head">
       <select class="btn small" id="note-list" aria-label="List for this ${isTable ? 'table' : 'note'}" style="max-width:180px">${listOptions(n.listId, true)}</select>
       <span class="grow"></span>
@@ -932,26 +968,28 @@ function editNote(id, focusBody) {
       <div class="tbl-wrap"><table class="tbl" id="tbl"></table></div>
       <p class="muted" style="font-size:12px;margin:8px 0 0">Tip: paste cells copied from Excel or Google Sheets to fill many at once. Enter moves down; at the last row it adds a new row.</p>`
     : `<textarea id="note-body" aria-label="Note text" placeholder="Start writing…" ${focusBody ? 'autofocus' : ''}>${esc(n.body)}</textarea>`}
-    <div class="modal-foot"><span class="muted" style="font-size:12.5px" id="note-saved">Saves automatically</span><span class="grow"></span><button class="btn primary" data-action="close-modal">Done</button></div>
+    <div class="modal-foot"><span class="muted" style="font-size:12.5px" id="note-saved">Saves automatically</span><span class="grow"></span><button class="btn primary" data-action="note-done" data-id="${id}">Done</button></div>
   </div>`, m => {
     let timer;
     const tbl = m.querySelector('#tbl');
     const drawTable = (focus) => {
       if (!tbl) return;
       const cols = t.columns, sortI = t.sort ?? -1;
-      tbl.innerHTML = `<thead><tr><th class="rn" aria-hidden="true"></th>${cols.map((c, ci) => `<th><div class="th">
+      if (t.colWidths) { while (t.colWidths.length < cols.length) t.colWidths.push(160); t.colWidths.length = cols.length; }
+      tbl.innerHTML = `<colgroup><col style="width:30px">${cols.map(() => '<col data-col>').join('')}<col style="width:30px"></colgroup><thead><tr><th class="rn" aria-hidden="true"></th>${cols.map((c, ci) => `<th data-col><span class="col-rs" data-c="${ci}" title="Drag to resize"></span><div class="th">
           <input class="th-in" data-c="${ci}" value="${esc(c)}" aria-label="Column ${ci + 1} name" placeholder="Column ${ci + 1}">
           <button type="button" class="tbtn" data-tact="sort" data-c="${ci}" title="Sort by this column" aria-label="Sort by ${esc(c || 'column ' + (ci + 1))}">${sortI === ci ? (t.dir > 0 ? '↑' : '↓') : '↕'}</button>
           <button type="button" class="tbtn" data-tact="delcol" data-c="${ci}" title="Delete column" aria-label="Delete column ${esc(c || ci + 1)}">×</button></div></th>`).join('')}<th class="rx"></th></tr></thead>
         <tbody>${t.rows.map((r, ri) => `<tr><td class="rn">${ri + 1}</td>${cols.map((c, ci) => `<td><input class="cell" data-r="${ri}" data-c="${ci}" value="${esc(r[ci] ?? '')}" aria-label="Row ${ri + 1}, ${esc(c || 'column ' + (ci + 1))}"></td>`).join('')}
           <td class="rx"><button type="button" class="tbtn" data-tact="delrow" data-r="${ri}" title="Delete row" aria-label="Delete row ${ri + 1}">×</button></td></tr>`).join('')}</tbody>`;
+      applyColWidths(tbl, t.colWidths, 60);
       m.querySelector('#tbl-count').textContent = `${t.rows.length} row${t.rows.length === 1 ? '' : 's'} · ${cols.length} column${cols.length === 1 ? '' : 's'}`;
       if (focus) tbl.querySelector(focus)?.focus();
     };
     const saveNote = () => {
       const x = data.notes.find(y => y.id === id); if (!x) return;
       x.title = m.querySelector('#note-title').value; x.listId = m.querySelector('#note-list').value || null;
-      if (isTable) { x.columns = [...t.columns]; x.rows = t.rows.map(r => t.columns.map((_, i) => r[i] ?? '')); } else x.body = m.querySelector('#note-body').value;
+      if (isTable) { x.columns = [...t.columns]; x.rows = t.rows.map(r => t.columns.map((_, i) => r[i] ?? '')); x.colWidths = t.colWidths ? [...t.colWidths] : null; } else x.body = m.querySelector('#note-body').value;
       touch(x); commit({ render: false }); const s = m.querySelector('#note-saved'); if (s) s.textContent = 'Saved';
     };
     const later = () => { clearTimeout(timer); timer = setTimeout(saveNote, 400); };
@@ -967,7 +1005,7 @@ function editNote(id, focusBody) {
       if (a === 'addrow') { t.rows.push(t.columns.map(() => '')); drawTable(`.cell[data-r="${t.rows.length - 1}"][data-c="0"]`); }
       if (a === 'addcol') { t.columns.push(''); t.rows.forEach(row => row.push('')); drawTable(`.th-in[data-c="${t.columns.length - 1}"]`); }
       if (a === 'delrow') { t.rows.splice(r, 1); drawTable(); }
-      if (a === 'delcol') { if (t.columns.length <= 1) return; t.columns.splice(c, 1); t.rows.forEach(row => row.splice(c, 1)); t.sort = -1; drawTable(); }
+      if (a === 'delcol') { if (t.columns.length <= 1) return; t.columns.splice(c, 1); t.colWidths?.splice(c, 1); t.rows.forEach(row => row.splice(c, 1)); t.sort = -1; drawTable(); }
       if (a === 'sort') {
         t.dir = t.sort === c ? -(t.dir || 1) : 1; t.sort = c;
         t.rows.sort((p, q) => { const A = p[c] ?? '', B = q[c] ?? ''; if (!A && B) return 1; if (A && !B) return -1; return t.dir * String(A).localeCompare(String(B), undefined, { numeric: true, sensitivity: 'base' }); });
@@ -1003,16 +1041,17 @@ function editNote(id, focusBody) {
       }));
       drawTable(); later();
     };
-    if (isTable) { drawTable(); m.addEventListener('click', onClick); m.addEventListener('keydown', onKey); m.addEventListener('paste', onPaste); }
+    const onDown = e => startColResize(e, tbl, { get: () => t.colWidths, extra: 60, done: w => { t.colWidths = w; later(); } });
+    if (isTable) { drawTable(); m.addEventListener('click', onClick); m.addEventListener('keydown', onKey); m.addEventListener('paste', onPaste); m.addEventListener('pointerdown', onDown); }
     m.addEventListener('input', onInput); m.querySelector('#note-list').addEventListener('change', saveNote);
     return () => {
-      clearTimeout(timer); m.removeEventListener('input', onInput); m.removeEventListener('click', onClick); m.removeEventListener('keydown', onKey); m.removeEventListener('paste', onPaste);
+      clearTimeout(timer); m.removeEventListener('input', onInput); m.removeEventListener('click', onClick); m.removeEventListener('keydown', onKey); m.removeEventListener('paste', onPaste); m.removeEventListener('pointerdown', onDown);
       const x = data.notes.find(y => y.id === id);
       if (x) {
         const ti = m.querySelector('#note-title')?.value;
         if (isTable && t.rows.length > 1) { const kept = t.rows.filter(r => r.some(v => String(v ?? '').trim())); t.rows = kept.length ? kept : [t.columns.map(() => '')]; }
         if (ti !== undefined) {
-          const changed = isTable ? (ti !== x.title || JSON.stringify([t.columns, t.rows]) !== JSON.stringify([x.columns, x.rows])) : (ti !== x.title || m.querySelector('#note-body').value !== x.body);
+          const changed = isTable ? (ti !== x.title || JSON.stringify([t.columns, t.rows, t.colWidths || null]) !== JSON.stringify([x.columns, x.rows, x.colWidths || null])) : (ti !== x.title || m.querySelector('#note-body').value !== x.body);
           if (changed) saveNote();
         }
         const empty = isTable ? !x.title.trim() && (x.rows || []).every(r => r.every(v => !String(v).trim())) : !x.title.trim() && !x.body.trim();
@@ -1026,6 +1065,83 @@ function newNote(title = '', listId = null, type = 'text') {
   const n = { id: uid(), title, body: '', pinned: false, listId, createdAt: now(), updatedAt: now() };
   if (type === 'table') Object.assign(n, { type: 'table', columns: ['Name', 'Details'], rows: [['', ''], ['', ''], ['', '']] });
   data.notes.push(n); commit(); editNote(n.id, !!title); return n;
+}
+
+/* ---------- note viewer (read-only, fits as much as possible on screen) ---------- */
+function linkify(str) {
+  let s = esc(str);
+  s = s.replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+  s = s.replace(/(^|[\s(])([\w.+-]+@[\w-]+\.[\w.-]*\w)/g, '$1<a href="mailto:$2">$2</a>');
+  s = s.replace(/(^|[^\w\/=.-])(\+?\d[\d -]{8,16}\d)(?![\w-])/g, (m, pre, num) => {
+    const d = num.replace(/\D/g, ''); if (d.length < 10 || d.length > 13 || /^\d{4}-\d{1,2}-\d{1,2}$/.test(num)) return m;
+    return `${pre}<a href="tel:${num.replace(/[^\d+]/g, '')}">${num}</a>`;
+  });
+  return s;
+}
+function applyColWidths(table, w, extra = 0) {
+  table.querySelectorAll('col[data-col]').forEach((col, i) => { col.style.width = w ? w[i] + 'px' : ''; });
+  table.classList.toggle('fixed', !!w);
+  table.style.width = w ? (w.reduce((a, b) => a + b, 0) + extra) + 'px' : '';
+}
+/* Drag the edge of a column heading to resize. Works with mouse and touch. */
+function startColResize(e, table, { get, extra = 0, done }) {
+  const h = e.target.closest('.col-rs'); if (!h) return false;
+  e.preventDefault(); e.stopPropagation();
+  const c = +h.dataset.c, ths = [...table.querySelectorAll('thead th[data-col]')];
+  const w = [...(get() || ths.map(th => Math.round(th.getBoundingClientRect().width)))];
+  const x0 = e.clientX, w0 = w[c];
+  try { h.setPointerCapture(e.pointerId); } catch {}
+  table.classList.add('resizing');
+  const move = ev => { w[c] = Math.max(60, Math.round(w0 + ev.clientX - x0)); applyColWidths(table, w, extra); };
+  const up = () => { h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); table.classList.remove('resizing'); table.dataset.justResized = '1'; setTimeout(() => delete table.dataset.justResized, 50); done(w); };
+  h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  applyColWidths(table, w, extra);
+  return true;
+}
+function viewNote(id) {
+  const n = data.notes.find(x => x.id === id); if (!n) return;
+  const isT = n.type === 'table', l = n.listId && data.lists.some(x => x.id === n.listId) ? listById(n.listId) : null;
+  openModal(`<div class="modal-card viewer" aria-label="${esc(n.title || 'Untitled')}">
+    <div class="nv-head">
+      <h2 class="nv-title">${esc(n.title || 'Untitled')}</h2>
+      <button type="button" class="btn small" data-action="pin-note" data-id="${id}" aria-pressed="${!!n.pinned}" aria-label="${n.pinned ? 'Unpin' : 'Pin'}">${icon('pin', 13)}<span class="lbl">${n.pinned ? 'Pinned' : 'Pin'}</span></button>
+      <button type="button" class="btn small primary" data-action="edit-note" data-id="${id}" aria-label="Edit">${icon('edit', 13)}<span class="lbl">Edit</span></button>
+      <button type="button" class="icon-btn" data-action="close-modal" aria-label="Close">${icon('x', 18)}</button>
+    </div>
+    <div class="nv-meta">
+      ${isT ? icon('table', 13) : icon('note', 13)}
+      ${l ? `<span class="chip"><span class="dot" style="--c:${esc(l.color)}"></span>${esc(l.name)}</span>` : ''}
+      <span id="nv-count">${isT ? `${(n.rows || []).length} rows · ${(n.columns || []).length} columns` : ''}</span>
+      ${n.updatedAt > 1e12 ? `<span>edited ${ago(n.updatedAt)}</span>` : ''}
+      ${isT ? `<span class="grow"></span><button type="button" class="btn small" data-vact="fit" id="nv-fit" ${n.colWidths ? '' : 'hidden'}>Auto-fit columns</button><input class="nv-filter" id="nv-filter" type="search" placeholder="Filter rows" aria-label="Filter rows">` : ''}
+    </div>
+    <div class="nv-scroll">${isT ? '<table class="vtbl" id="vtbl"></table>' : `<div class="nv-body">${n.body.trim() ? linkify(n.body) : '<span class="muted">This note is empty. Tap Edit to write.</span>'}</div>`}</div>
+  </div>`, m => {
+    if (!isT) return null;
+    const tbl = m.querySelector('#vtbl'); let sortC = -1, dir = 1, q = '';
+    const draw = () => {
+      const x = data.notes.find(y => y.id === id) || n, cols = x.columns || [], w = x.colWidths;
+      let rows = (x.rows || []).filter(r => r.some(v => String(v).trim()));
+      if (q) rows = rows.filter(r => r.join(' ').toLowerCase().includes(q));
+      if (sortC >= 0) rows = [...rows].sort((p, r) => { const A = p[sortC] ?? '', B = r[sortC] ?? ''; if (!A && B) return 1; if (A && !B) return -1; return dir * String(A).localeCompare(String(B), undefined, { numeric: true, sensitivity: 'base' }); });
+      tbl.innerHTML = `<colgroup>${cols.map(() => '<col data-col>').join('')}</colgroup>
+        <thead><tr>${cols.map((c, i) => `<th data-col data-vsort="${i}" aria-sort="${sortC === i ? (dir > 0 ? 'ascending' : 'descending') : 'none'}" title="Sort by ${esc(c)}">${esc(c)}<span class="sort-ind">${sortC === i ? (dir > 0 ? ' ↑' : ' ↓') : ''}</span><span class="col-rs" data-c="${i}" title="Drag to resize"></span></th>`).join('')}</tr></thead>
+        <tbody>${rows.length ? rows.map(r => `<tr>${cols.map((_, i) => `<td><div class="vc">${linkify(r[i] ?? '')}</div></td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length || 1}" class="muted" style="padding:16px">${q ? 'No matching rows.' : 'No rows yet. Tap Edit to add some.'}</td></tr>`}</tbody>`;
+      applyColWidths(tbl, w);
+      m.querySelector('#nv-fit').hidden = !w;
+      m.querySelector('#nv-count').textContent = `${q ? rows.length + ' of ' : ''}${(x.rows || []).length} rows · ${cols.length} columns`;
+    };
+    const onDown = e => startColResize(e, tbl, { get: () => data.notes.find(y => y.id === id)?.colWidths, done: w => { const x = data.notes.find(y => y.id === id); if (!x) return; x.colWidths = w; touch(x); commit({ render: false }); m.querySelector('#nv-fit').hidden = false; } });
+    const onClick = e => {
+      if (e.target.closest('[data-vact=fit]')) { const x = data.notes.find(y => y.id === id); if (x) { x.colWidths = null; touch(x); commit({ render: false }); draw(); } return; }
+      const th = e.target.closest('[data-vsort]'); if (!th || tbl.dataset.justResized || e.target.closest('.col-rs')) return;
+      const c = +th.dataset.vsort; dir = sortC === c ? -dir : 1; sortC = c; draw();
+    };
+    const onInput = e => { if (e.target.id === 'nv-filter') { q = e.target.value.toLowerCase().trim(); draw(); } };
+    draw();
+    m.addEventListener('pointerdown', onDown); m.addEventListener('click', onClick); m.addEventListener('input', onInput);
+    return () => { m.removeEventListener('pointerdown', onDown); m.removeEventListener('click', onClick); m.removeEventListener('input', onInput); };
+  });
 }
 
 /* ---------- toasts ---------- */
@@ -1123,6 +1239,8 @@ const actions = {
   'new-note': () => { const n = newNote('', noteListId()); if (ui.noteFilter === 'pinned' && ui.view === 'notes') { n.pinned = true; touch(n); } },
   'note-filter': el => { ui.noteFilter = el.dataset.id; prefs.noteFilter = ui.noteFilter; saveJSON(PREF_KEY, prefs); render(); window.scrollTo({ top: 0 }); },
   'edit-note': el => editNote(el.dataset.id),
+  'view-note': el => viewNote(el.dataset.id),
+  'note-done': el => { const id = el.dataset.id; closeModal(); if (data.notes.some(x => x.id === id)) viewNote(id); },
   'pin-note': el => { const n = data.notes.find(x => x.id === el.dataset.id); if (!n) return; n.pinned = !n.pinned; touch(n); commit({ render: false }); el.innerHTML = icon('pin', 13) + `<span class="lbl">${n.pinned ? 'Pinned' : 'Pin'}</span>`; el.setAttribute('aria-label', n.pinned ? 'Unpin' : 'Pin'); el.setAttribute('aria-pressed', n.pinned); },
   'delete-note': el => {
     const id = el.dataset.id; const removed = removeEntities('notes', x => x.id === id); modalCleanup = null; closeModal(); commit();
