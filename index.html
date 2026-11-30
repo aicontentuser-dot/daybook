@@ -31,7 +31,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:14.5px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+body{background:var(--bg) radial-gradient(1100px 420px at 75% -120px,color-mix(in srgb,var(--accent) 7%,transparent),transparent) no-repeat;color:var(--ink);font:14.5px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--accent)}
@@ -41,10 +41,10 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 /* ---- layout: slim rail | (list pane) | content ---- */
 .app{display:grid;grid-template-columns:72px 1fr;min-height:100vh}
 .rail{position:sticky;top:0;height:100vh;background:var(--sidebar);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px}
-.brand-mark{width:32px;height:32px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);margin-bottom:12px;flex:none}
+.brand-mark{width:32px;height:32px;border-radius:10px;background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent));box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 30%,transparent);display:grid;place-items:center;color:var(--accent-ink);margin-bottom:12px;flex:none}
 .rail-btn{width:60px;border:0;background:none;border-radius:11px;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:500;color:var(--muted);position:relative}
 .rail-btn:hover{background:var(--hover);color:var(--ink)}
-.rail-btn.active{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+.rail-btn.active{background:var(--accent-soft);color:var(--accent)}
 .rail-btn.active svg{color:var(--accent)}
 .rail .spacer{flex:1}
 .badge{position:absolute;top:3px;right:8px;font-size:10px;font-weight:600;min-width:17px;height:17px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;padding:0 4px;font-variant-numeric:tabular-nums}
@@ -65,7 +65,7 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 .lp-label{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:12px 10px 3px}
 .lp-btn{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;text-align:left;padding:6px 10px;border-radius:8px;color:var(--ink)}
 .lp-btn:hover{background:var(--hover)}
-.lp-btn.active{background:var(--panel);box-shadow:var(--shadow);font-weight:500}
+.lp-btn.active{background:var(--panel);box-shadow:var(--shadow),inset 3px 0 0 var(--c,var(--accent));font-weight:600}
 .lp-btn .count{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .lp-btn svg{color:var(--muted)}
 .lp-new{color:var(--muted);margin-top:8px}
@@ -85,7 +85,30 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 .search-box input{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:6px 10px 6px 30px;outline:none;font-size:13.5px}
 .search-box input:focus{border-color:var(--accent)}
 .search-box>svg{position:absolute;left:10px;color:var(--faint);pointer-events:none}
-.back-btn,.search-toggle,.search-close{display:none !important}
+.back-btn,.search-toggle,.search-close,.pane-btn{display:none !important}
+body.split-view .pane-btn{display:grid !important;margin-left:-6px}
+.tb-title h1.has-dot::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin:0 9px 3px 0;vertical-align:middle}
+.main.split.collapsed{grid-template-columns:1fr}
+.main.split.collapsed .listpane{display:none}
+.backdrop{display:none}
+/* notes list (sidebar + phone index) */
+.np-cat{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 9px;font-size:13px;margin:2px 0 8px;outline:none}
+.np-cat:focus{border-color:var(--accent)}
+.np-list{display:flex;flex-direction:column;gap:2px}
+.np-item{display:flex;flex-direction:column;align-items:stretch;gap:1px;width:100%;border:0;background:none;text-align:left;padding:8px 10px;border-radius:9px;color:var(--ink)}
+.np-item:hover{background:var(--hover)}
+.np-item.active{background:var(--panel);box-shadow:var(--shadow),inset 3px 0 0 var(--c,var(--accent))}
+.np-title{display:flex;align-items:center;gap:5px;font-weight:600;font-size:13.5px;min-width:0}
+.np-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-title svg{color:var(--accent);flex:none}
+.np-snip{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-meta{color:var(--faint);font-size:11px;display:flex;align-items:center;gap:4px}
+.np-meta .dot{width:6px;height:6px;margin:0;background:var(--c)}
+.np-empty{font-size:13px;padding:8px 10px}
+/* note page (reader + editor, shown on the right) */
+.note-pane{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 22px 20px;box-shadow:0 1px 2px rgba(30,25,15,.04)}
+.note-pane .title-input{font-size:26px}
+.note-pane.note-editor textarea{min-height:52vh}
 .mini-bar{display:inline-block;vertical-align:middle;width:56px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-left:6px}
 .mini-bar span{display:block;height:100%;background:var(--accent)}
 .progress{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin:0 0 4px}
@@ -94,7 +117,8 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 /* ---- quick add ---- */
 .quickadd{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 75%,transparent);padding:6px 0 10px}
 .qa-box{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:4px 4px 4px 12px;box-shadow:var(--shadow)}
-.qa-box:focus-within{border-color:var(--accent)}
+.qa-box{transition:border-color .15s,box-shadow .15s}
+.qa-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft),var(--shadow)}
 .qa-box svg{color:var(--accent);flex:none}
 .qa-box input{flex:1;border:0;outline:none;background:none;padding:7px 0;min-width:0;font-size:15px}
 .qa-preview{display:flex;flex-wrap:wrap;gap:5px;padding:6px 4px 0}
@@ -122,26 +146,29 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 .section-head{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--muted);padding:0 4px 4px;text-transform:uppercase;letter-spacing:.05em}
 .section-head.danger{color:var(--danger)}
 .section-head .n{font-weight:500;color:var(--faint)}
-.card-list{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.card-list{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(30,25,15,.04)}
 .item{display:flex;align-items:flex-start;gap:10px;padding:var(--row) 12px;border-top:1px solid var(--line)}
 .item:first-child{border-top:0}
 .item:hover{background:var(--hover)}
 .check{width:19px;height:19px;border-radius:50%;border:2px solid var(--c,var(--faint));background:none;flex:none;margin-top:1px;display:grid;place-items:center;color:transparent;transition:all .15s;padding:0}
 .check:hover{background:color-mix(in srgb,var(--c,#888) 15%,transparent);color:var(--c)}
-.item.done .check{background:var(--c,var(--faint));color:#fff}
+.item.done .check{background:var(--c,var(--faint));color:#fff;animation:pop .28s ease-out}
+@keyframes pop{40%{transform:scale(1.25)}}
+#view>*{animation:fadein .18s ease-out}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}}
 .item.done .item-text{color:var(--faint);text-decoration:line-through}
 .item-body{flex:1;min-width:0;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;outline-offset:3px;border-radius:4px}
 .item-text{flex:1 1 240px;min-width:0;word-wrap:break-word}
 .item-meta{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
 .item-meta:empty{display:none}
-.empty{text-align:center;color:var(--muted);padding:26px 18px;background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius);font-size:13.5px}
+.empty{text-align:center;color:var(--muted);padding:30px 18px;background:color-mix(in srgb,var(--panel) 70%,transparent);border:1.5px dashed var(--line);border-radius:var(--radius);font-size:13.5px}
 .empty .big{font:500 17px var(--serif);color:var(--ink);margin-bottom:4px}
 .toggle-done{border:0;background:none;color:var(--muted);font-size:12.5px;padding:8px 4px}
 .toggle-done:hover{color:var(--ink)}
 
 /* ---- notes ---- */
 .notes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
-.note-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:11px 13px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:92px;border-top:3px solid var(--c,var(--line))}
+.note-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;transition:transform .12s,box-shadow .12s;padding:11px 13px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:92px;border-top:3px solid var(--c,var(--line))}
 .note-card:hover{box-shadow:var(--shadow)}
 .note-title{font-weight:600;display:flex;gap:6px;align-items:flex-start;font-size:14px}
 .note-title svg{color:var(--accent);flex:none;margin-top:3px}
@@ -164,13 +191,15 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 .tbtn{border:0;background:none;color:var(--faint);width:22px;height:26px;border-radius:5px;flex:none;padding:0;font-size:13px}
 .tbtn:hover{background:var(--hover);color:var(--ink)}
 .tbl tr:not(:hover) .rx .tbtn{opacity:.35}
-.modal-card.viewer{width:min(1100px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;padding:14px 18px 16px}
+.note-pane.viewer{display:flex;flex-direction:column}
+.note-pane.viewer .nv-title{font-size:28px}
 .nv-head{display:flex;gap:6px;align-items:center}
 .nv-title{font:600 23px/1.25 var(--serif);margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
 .nv-meta{color:var(--muted);font-size:12.5px;margin:6px 0 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .nv-filter{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 9px;font-size:13px;width:170px;outline:none}
 .nv-filter:focus{border-color:var(--accent)}
-.nv-scroll{flex:1;overflow:auto;min-height:0;border-top:1px solid var(--line);padding-top:10px}
+.nv-scroll{overflow:auto;border-top:1px solid var(--line);padding-top:12px}
+.viewer .nv-scroll:has(.vtbl){max-height:calc(100vh - 230px)}
 .nv-body{white-space:pre-wrap;font-size:15.5px;line-height:1.7;max-width:78ch;overflow-wrap:anywhere}
 .nv-body a,.vc a{color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent);text-underline-offset:2px}
 .vtbl{border-collapse:collapse;font-size:14px;min-width:100%}
@@ -266,8 +295,22 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
   .rail{display:none}
   .main.split{grid-template-columns:1fr}
   .main.split .listpane{display:none}
-  .main.split.show-pane .listpane{display:block;position:static;height:auto;background:none;border:0;padding:calc(10px + env(safe-area-inset-top)) 12px 90px}
-  .main.split.show-pane .content{display:none}
+  .main.split .listpane,.main.split.collapsed .listpane{display:block;position:fixed;top:0;bottom:0;left:0;height:auto;width:min(320px,86vw);z-index:46;transform:translateX(-104%);transition:transform .22s ease;padding:calc(14px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));box-shadow:none}
+  body.drawer-open .main.split .listpane{transform:none;box-shadow:0 0 40px rgba(0,0,0,.25)}
+  body.drawer-open .backdrop{display:block;position:fixed;inset:0;background:rgba(20,18,14,.35);z-index:45;animation:fade .15s}
+  body.notes-index .pane-btn{display:none !important}
+  body.note-open .back-btn{display:grid !important;margin-left:-6px}
+  body.note-open .pane-btn{display:none !important}
+  body.note-open .quickadd{display:none}
+  body.note-open .content{padding-bottom:90px}
+  .notes-index .np-item{padding:11px 12px;border-bottom:1px solid var(--line);border-radius:0}
+  .notes-index .np-list{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;gap:0}
+  .notes-index .np-cat{font-size:14px;padding:9px 10px}
+  .notes-index .np-title{font-size:15px}
+  .notes-index .np-snip{font-size:13.5px}
+  .note-pane{border-radius:14px;padding:14px 14px 16px;margin:0 -4px}
+  .note-pane.viewer .nv-title{font-size:23px}
+  .viewer .nv-scroll:has(.vtbl){max-height:calc(100vh - 210px)}
   .lp-btn{padding:11px 12px;font-size:15.5px}
   .lp-btn .count{font-size:13.5px}
   .lp-head h2{font-size:24px}
@@ -279,7 +322,6 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
   .actions .btn span.lbl{display:none}
   .search-box{display:none}
   .search-toggle{display:grid !important}
-  body.list-detail .back-btn{display:grid !important;margin-left:-6px}
   body.searching .search-box{display:flex;flex:1;width:auto}
   body.searching .search-close{display:grid !important}
   body.searching .tb-title,body.searching .actions,body.searching .search-toggle,body.searching .back-btn{display:none !important}
@@ -302,7 +344,6 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
   .modal-head .btn{padding:6px 9px}
   .modal-head select{flex:1;min-width:0;max-width:none !important}
   .modal-head .grow{display:none}
-  .modal-card.viewer{height:100%;max-height:100%;border-radius:0;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}
   .nv-head .btn .lbl{display:none}
   .nv-filter{flex:1;width:auto;min-width:120px}
   .col-rs{width:18px}
@@ -319,7 +360,8 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
     <aside class="listpane" id="listpane" aria-label="Your lists"></aside>
     <div class="content">
       <header class="topbar">
-        <button class="icon-btn back-btn" data-action="lists-back" aria-label="Back to lists"><svg width="22" height="22"><use href="#i-back"/></svg></button>
+        <button class="icon-btn pane-btn" data-action="pane-toggle" aria-label="Show or hide the sidebar" title="Show or hide the sidebar"><svg width="20" height="20"><use href="#i-sidebar"/></svg></button>
+        <button class="icon-btn back-btn" data-action="go-back" aria-label="Back"><svg width="22" height="22"><use href="#i-back"/></svg></button>
         <div class="tb-title"><h1 id="title">Today</h1><div class="sub" id="subtitle"></div></div>
         <div class="actions" id="actions"></div>
         <div class="search-box"><svg width="15" height="15"><use href="#i-search"/></svg><input id="search-input" type="search" placeholder="Search" aria-label="Search tasks and notes" autocomplete="off"><button class="icon-btn search-close" data-action="search-close" aria-label="Close search"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
@@ -338,6 +380,7 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
     </div>
   </main>
   <nav class="bottomnav" id="bottomnav" aria-label="Main"></nav>
+  <div class="backdrop" id="backdrop" data-action="close-drawer"></div>
 </div>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true"></div>
 <div class="lock" id="lock" hidden role="dialog" aria-modal="true" aria-label="Daybook is locked">
@@ -379,6 +422,7 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
     <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-sidebar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M5.5 8h1.5M5.5 11h1.5"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
   </defs>
 </svg>
@@ -648,7 +692,7 @@ function restoreEntities(coll, objs) { objs.forEach(o => { delete data.deleted[o
 
 /* ---------- ui state ---------- */
 const prefs = loadJSON(PREF_KEY, { theme: 'auto', density: 'compact', showDone: {}, lastList: 'inbox' });
-const ui = { view: 'today', listId: null, query: '', showDone: prefs.showDone || {}, noteFilter: prefs.noteFilter || 'all' };
+const ui = { view: 'today', listId: null, query: '', showDone: prefs.showDone || {}, noteFilter: prefs.noteFilter || 'all', noteId: null, noteEdit: false };
 const phoneMQ = matchMedia('(max-width: 820px)');
 const isPhone = () => phoneMQ.matches;
 function applyTheme() {
@@ -658,16 +702,23 @@ function applyTheme() {
   document.querySelector('meta[name=theme-color]').content = dark ? '#141412' : '#f6f4ef';
 }
 applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
-phoneMQ.addEventListener?.('change', () => { if (ui.view === 'lists' && !isPhone() && !ui.listId) ui.listId = prefs.lastList || 'inbox'; render(); });
+phoneMQ.addEventListener?.('change', () => { if (!isPhone()) document.body.classList.remove('drawer-open'); render(); });
 
 /* ---------- rendering ---------- */
 function render() {
-  const main = $('#main'), lists = ui.view === 'lists';
-  main.classList.toggle('split', lists || ui.view === 'notes');
-  $('#quick-input').placeholder = ui.view === 'notes' ? 'Add a note…' : 'Add a task, reminder or note…';
-  main.classList.toggle('show-pane', lists && !ui.listId);
-  document.body.classList.toggle('list-detail', lists && !!ui.listId);
-  renderRail(); renderListPane(); renderView(); renderBottomNav();
+  const main = $('#main'), split = ui.view === 'lists' || ui.view === 'notes';
+  if (ui.view === 'notes') {
+    if (!['all', 'pinned', 'none'].includes(ui.noteFilter) && !data.lists.some(l => l.id === ui.noteFilter)) ui.noteFilter = 'all';
+    if (ui.noteId && !data.notes.some(n => n.id === ui.noteId)) { ui.noteId = null; ui.noteEdit = false; replaceNav(); }
+    if (!ui.noteId && !isPhone()) { const first = notesSorted(ui.noteFilter)[0]; if (first) { ui.noteId = first.id; replaceNav(); } }
+  }
+  main.classList.toggle('split', split);
+  main.classList.toggle('collapsed', split && !!prefs.paneCollapsed);
+  document.body.classList.toggle('split-view', split);
+  document.body.classList.toggle('note-open', ui.view === 'notes' && !!ui.noteId);
+  document.body.classList.toggle('notes-index', ui.view === 'notes' && !ui.noteId);
+  $('#quick-input').placeholder = ui.view === 'notes' ? 'Add a note…' : ui.view === 'lists' ? `Add to ${listById(ui.listId).name}…` : 'Add a task, reminder or note…';
+  renderView(); renderRail(); renderListPane(); renderBottomNav();
 }
 const renderSidebar = () => { renderRail(); renderBottomNav(); };
 
@@ -716,7 +767,7 @@ function renderListPane() {
   if (ui.view !== 'lists') { $('#listpane').innerHTML = ''; return; }
   const c = counts(), groups = new Map();
   sortedLists().filter(l => l.id !== 'inbox').forEach(l => { const a = l.area || 'Other lists'; if (!groups.has(a)) groups.set(a, []); groups.get(a).push(l); });
-  const row = l => `<button class="lp-btn${ui.listId === l.id ? ' active' : ''}" data-action="open-list" data-id="${l.id}" aria-label="Open list ${esc(l.name)}" aria-current="${ui.listId === l.id}">
+  const row = l => `<button class="lp-btn${ui.listId === l.id ? ' active' : ''}" style="--c:${esc(l.color)}" data-action="open-list" data-id="${l.id}" aria-label="Open list ${esc(l.name)}" aria-current="${ui.listId === l.id}">
       ${l.id === 'inbox' ? icon('inbox', 17) : `<span class="dot" style="--c:${esc(l.color)}"></span>`}<span>${esc(l.name)}</span><span class="count">${c.list(l.id) || ''}</span></button>`;
   $('#listpane').innerHTML = `
     <div class="lp-head"><h2>Lists</h2><button class="icon-btn" data-action="new-list" aria-label="New list" title="New list">${icon('plus', 19)}</button></div>
@@ -729,20 +780,33 @@ function noteFilterTargets() {
   const used = new Set(data.notes.map(n => n.listId).filter(Boolean));
   return sortedLists().filter(l => used.has(l.id) || l.id === ui.noteFilter);
 }
-function renderNotePane() {
-  const f = ui.noteFilter, groups = new Map();
-  noteFilterTargets().forEach(l => { const a = l.id === 'inbox' ? 'Inbox' : (l.area || 'Other lists'); if (!groups.has(a)) groups.set(a, []); groups.get(a).push(l); });
-  const btn = (id, label, ic, n) => `<button class="lp-btn${f === id ? ' active' : ''}" data-action="note-filter" data-id="${id}" aria-label="Show notes: ${esc(label)}" aria-current="${f === id}">${ic}<span>${esc(label)}</span><span class="count">${n || ''}</span></button>`;
-  $('#listpane').innerHTML = `
-    <div class="lp-head"><h2>Notes</h2><button class="icon-btn" data-action="new-note" aria-label="New note" title="New note">${icon('plus', 19)}</button></div>
-    ${btn('all', 'All notes', icon('note', 17), data.notes.length)}
-    ${btn('pinned', 'Pinned', icon('pin', 15), notesIn('pinned').length)}
-    ${btn('none', 'Unfiled', icon('inbox', 17), notesIn('none').length)}
-    ${[...groups].map(([area, ls]) => `<div class="lp-label">${esc(area)}</div>${ls.map(l => btn(l.id, l.name, `<span class="dot" style="--c:${esc(l.color)}"></span>`, notesIn(l.id).length)).join('')}`).join('')}
-    <p class="muted" style="font-size:12px;padding:12px 10px 0;margin:0">Notes use the same lists and areas as your tasks. Pick a list for a note when you edit it.</p>`;
-}
 function ago(t) { const s = (now() - t) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; return Math.floor(s / 86400) + 'd ago'; }
-
+const notesSorted = f => [...notesIn(f)].sort((a, b) => (b.pinned - a.pinned) || b.updatedAt - a.updatedAt);
+function noteSnippet(n) {
+  if (n.type === 'table') { const r = (n.rows || []).filter(x => x.some(v => String(v).trim())).length; return `Table · ${r} row${r === 1 ? '' : 's'} · ${(n.columns || []).slice(0, 3).join(', ')}`; }
+  return (n.body || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 2).join(' · ') || 'No text yet';
+}
+function notesListHTML() {
+  const f = ui.noteFilter, ns = notesSorted(f), showList = ['all', 'pinned', 'none'].includes(f) && f !== 'none';
+  const opt = (v, l, n) => `<option value="${esc(v)}" ${f === v ? 'selected' : ''}>${esc(l)} (${n})</option>`;
+  const sel = `<select class="np-cat" data-action="note-filter-select" aria-label="Show notes from">
+      ${opt('all', 'All notes', data.notes.length)}${opt('pinned', 'Pinned', notesIn('pinned').length)}${opt('none', 'Unfiled', notesIn('none').length)}
+      ${noteFilterTargets().length ? `<optgroup label="By list">${noteFilterTargets().map(l => opt(l.id, (l.area ? l.area + ' › ' : '') + l.name, notesIn(l.id).length)).join('')}</optgroup>` : ''}
+    </select>`;
+  const item = n => { const l = n.listId && data.lists.some(x => x.id === n.listId) ? listById(n.listId) : null;
+    return `<button class="np-item${ui.noteId === n.id ? ' active' : ''}" style="--c:${l ? esc(l.color) : 'var(--accent)'}" data-action="view-note" data-id="${n.id}" aria-label="Open ${esc(n.title || 'Untitled')}" aria-current="${ui.noteId === n.id}">
+      <span class="np-title">${n.pinned ? icon('pin', 11) : ''}${n.type === 'table' ? icon('table', 12) : ''}<span>${esc(n.title || 'Untitled')}</span></span>
+      <span class="np-snip">${esc(noteSnippet(n))}</span>
+      <span class="np-meta">${[showList && l ? `<span class="dot"></span>${esc(l.name)}` : '', n.updatedAt > 1e12 ? ago(n.updatedAt) : ''].filter(Boolean).join(' · ')}</span></button>`; };
+  return `${sel}<div class="np-list">${ns.length ? ns.map(item).join('') : `<p class="muted np-empty">No notes here yet. Use + to add one.</p>`}</div>`;
+}
+function renderNotePane() {
+  $('#listpane').innerHTML = `
+    <div class="lp-head"><h2>Notes</h2>
+      <button class="icon-btn" data-action="new-table" aria-label="New table" title="New table">${icon('table', 18)}</button>
+      <button class="icon-btn" data-action="new-note" aria-label="New note" title="New note">${icon('plus', 19)}</button></div>
+    ${notesListHTML()}`;
+}
 function itemRow(it, { showList = true, hideToday = false } = {}) {
   const l = listById(it.listId), chips = [];
   if (showList && l.id !== 'inbox') chips.push(`<span class="chip"><span class="dot" style="--c:${esc(l.color)}"></span>${esc(l.name)}</span>`);
@@ -777,7 +841,7 @@ function noteCard(n, { hideList = false } = {}) {
     ${n.type === 'table' ? tablePreview(n) : `<div class="note-body">${esc(n.body)}</div>`}
     <div class="note-date">${[n.type === 'table' ? `${(n.rows || []).length} rows` : '', l && !hideList ? esc(l.name) : '', n.updatedAt > 1e12 ? ago(n.updatedAt) : ''].filter(Boolean).join(' · ')}</div></button>`;
 }
-function setHeader(title, sub = '', actions = '') { $('#title').textContent = title; $('#subtitle').innerHTML = sub; $('#actions').innerHTML = actions; document.title = title + ' · Daybook'; }
+function setHeader(title, sub = '', actions = '', color = '') { const h = $('#title'); h.textContent = title; h.classList.toggle('has-dot', !!color); h.style.setProperty('--c', color || 'transparent'); $('#subtitle').innerHTML = sub; $('#actions').innerHTML = actions; document.title = title + ' · Daybook'; }
 const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 function renderView() {
@@ -810,14 +874,13 @@ function renderView() {
     if (!dated.length) html += emptyState('Nothing coming up', 'Give a task a date or time, e.g. “Dentist 12 dec 4pm” or “Water plants every monday”.');
   }
   else if (v === 'lists') {
-    if (!ui.listId) { setHeader('Lists'); html = ''; }
-    else {
+    {
       const l = listById(ui.listId); ui.listId = l.id;
       const items = data.items.filter(i => i.listId === l.id), o = items.filter(i => !i.done).sort(byPrio), dn = items.filter(i => i.done).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
       setHeader(l.name, `${l.area ? esc(l.area) + ' · ' : ''}${o.length} open${dn.length ? ` · ${dn.length} done` : ''}`,
         `<button class="btn small" data-action="new-note" aria-label="New note in ${esc(l.name)}">${icon('note', 13)}<span class="lbl">Note</span></button>` +
         `<button class="btn small" data-action="new-table" aria-label="New table in ${esc(l.name)}">${icon('table', 13)}<span class="lbl">Table</span></button>` +
-        (l.id === 'inbox' ? '' : `<button class="btn small" data-action="edit-list" data-id="${l.id}" aria-label="Edit list ${esc(l.name)}">${icon('edit', 13)}<span class="lbl">Edit</span></button>`));
+        (l.id === 'inbox' ? '' : `<button class="btn small" data-action="edit-list" data-id="${l.id}" aria-label="Edit list ${esc(l.name)}">${icon('edit', 13)}<span class="lbl">Edit</span></button>`), l.id === 'inbox' ? '' : l.color);
       html += o.length ? `<div class="card-list">${o.map(i => itemRow(i, { showList: false })).join('')}</div>`
         : emptyState(dn.length ? 'All clear' : 'Empty list', `Anything you add while ${esc(l.name)} is open goes here.`);
       if (dn.length) html += doneToggle(l.id, dn, true);
@@ -826,13 +889,22 @@ function renderView() {
     }
   }
   else if (v === 'notes') {
-    let f = ui.noteFilter; if (!['all', 'pinned', 'none'].includes(f) && !data.lists.some(l => l.id === f)) f = ui.noteFilter = 'all';
-    const label = f === 'all' ? 'Notes' : f === 'pinned' ? 'Pinned notes' : f === 'none' ? 'Unfiled notes' : listById(f).name;
-    const ns = notesIn(f).sort((a, b) => (b.pinned - a.pinned) || b.updatedAt - a.updatedAt);
-    setHeader(label, `${ns.length} note${ns.length === 1 ? '' : 's'}${!['all', 'pinned', 'none'].includes(f) ? ` · <button class="linkish" data-action="open-list" data-id="${f}">open list</button>` : ''}`, `<button class="btn small" data-action="new-table" aria-label="New table">${icon('table', 13)}<span class="lbl">New table</span></button><button class="btn small primary" data-action="new-note" aria-label="New note">${icon('plus', 13)}<span class="lbl">New note</span></button>`);
-    const chip = (id, lbl) => `<button class="chip-btn${f === id ? ' active' : ''}" data-action="note-filter" data-id="${id}">${esc(lbl)}</button>`;
-    html += `<div class="note-filters" role="toolbar" aria-label="Filter notes">${chip('all', 'All')}${chip('pinned', 'Pinned')}${chip('none', 'Unfiled')}${noteFilterTargets().map(l => chip(l.id, l.name)).join('')}</div>`;
-    html += ns.length ? `<div class="notes-grid">${ns.map(n => noteCard(n, { hideList: !['all', 'pinned'].includes(f) })).join('')}</div>` : emptyState('No notes here yet', 'Type in the box above to add a note' + (['all', 'pinned', 'none'].includes(f) ? '.' : ` to ${esc(label)}.`));
+    const f = ui.noteFilter, label = f === 'all' ? 'Notes' : f === 'pinned' ? 'Pinned notes' : f === 'none' ? 'Unfiled notes' : listById(f).name;
+    const cnt = notesIn(f).length;
+    setHeader(label, `${cnt} note${cnt === 1 ? '' : 's'}${!['all', 'pinned', 'none'].includes(f) ? ` · <button class="linkish" data-action="open-list" data-id="${f}">open list</button>` : ''}`,
+      `<button class="btn small" data-action="new-table" aria-label="New table">${icon('table', 13)}<span class="lbl">Table</span></button><button class="btn small primary" data-action="new-note" aria-label="New note">${icon('plus', 13)}<span class="lbl">Note</span></button>`,
+      !['all', 'pinned', 'none'].includes(f) ? listById(f).color : '');
+    if (ui.noteId) {
+      const key = ui.noteId + (ui.noteEdit ? ':e' : ':v');
+      if (ui.noteEdit && mountedKey === key && viewCleanup) return; // keep the editor (and what you're typing) alive
+      runViewCleanup(); mountedKey = null;
+      if (!data.notes.some(x => x.id === ui.noteId)) { ui.noteId = null; ui.noteEdit = false; replaceNav(); return render(); }
+      mountedKey = key;
+      if (ui.noteEdit) mountNoteEditor(ui.noteId, ui.noteFocusBody); else mountNoteViewer(ui.noteId);
+      ui.noteFocusBody = false;
+      return;
+    }
+    html += isPhone() ? `<div class="notes-index">${notesListHTML()}</div>` : emptyState('No notes yet', 'Add one with <b>Note</b> or <b>Table</b>, or type in the box above.');
   }
   else if (v === 'search') {
     const q = ui.query.toLowerCase().trim();
@@ -844,6 +916,7 @@ function renderView() {
     if (!its.length && !ns.length) html += emptyState('No matches', 'Try another word.');
   }
   else if (v === 'settings') { setHeader('Settings', esc(syncText())); html += settingsHTML(); }
+  runViewCleanup(); mountedKey = null;
   $('#view').innerHTML = html;
 }
 function doneToggle(key, items, withClear) {
@@ -936,12 +1009,33 @@ function settingsHTML() {
 /* ---------- modals ---------- */
 let modalCleanup = null;
 function openModal(html, onMount) {
-  const m = $('#modal'); if (modalCleanup) { const c = modalCleanup; modalCleanup = null; c(); }
+  const m = $('#modal'), wasOpen = !m.hidden; if (modalCleanup) { const c = modalCleanup; modalCleanup = null; c(); }
   m.innerHTML = html; m.hidden = false;
+  if (!wasOpen) history.pushState({ ...curNav(), m: 1 }, '');
   modalCleanup = onMount?.(m) || null;
   setTimeout(() => m.querySelector('[autofocus]')?.focus(), 30);
 }
-function closeModal() { const m = $('#modal'); if (m.hidden) return; modalCleanup?.(); modalCleanup = null; m.hidden = true; m.innerHTML = ''; }
+function closeModal(fromPop) { const m = $('#modal'); if (m.hidden) return; modalCleanup?.(); modalCleanup = null; m.hidden = true; m.innerHTML = ''; if (fromPop !== true && history.state?.m) replaceNav(); }
+/* ---- screen history: the phone's back gesture steps back through screens instead of leaving the app ---- */
+const curNav = () => ({ v: ui.view, l: ui.listId || null, n: ui.noteId || null, e: !!ui.noteEdit });
+const navKey = st => JSON.stringify([st?.v, st?.l || null, st?.n || null, !!st?.e]);
+function pushNav() { const h = history.state; if (h && !h.m && !h.d && navKey(h) === navKey(curNav())) return; history.pushState(curNav(), ''); }
+function replaceNav() { history.replaceState(curNav(), ''); }
+const drawerOpen = () => document.body.classList.contains('drawer-open');
+function openDrawer() { if (drawerOpen()) return; document.body.classList.add('drawer-open'); history.pushState({ ...curNav(), d: 1 }, ''); }
+function closeDrawer(fromPop) { if (!drawerOpen()) return; document.body.classList.remove('drawer-open'); if (fromPop !== true && history.state?.d) replaceNav(); }
+window.addEventListener('popstate', e => {
+  if (locked) return;
+  const st = e.state; let changed = false;
+  if (!$('#modal').hidden && !st?.m) { closeModal(true); changed = true; }
+  if (drawerOpen() && !st?.d) { closeDrawer(true); changed = true; }
+  if (st && navKey(st) !== navKey(curNav())) {
+    ui.view = st.v === 'search' && !ui.query.trim() ? 'today' : st.v; ui.listId = st.l; ui.noteId = st.n; ui.noteEdit = !!st.e;
+    if (ui.view !== 'search') { ui.query = ''; $('#search-input').value = ''; document.body.classList.remove('searching'); }
+    render(); window.scrollTo({ top: 0 }); changed = true;
+  }
+  if (!changed && st) history.back(); // a leftover duplicate entry from closing a sheet: skip it
+});
 const listOptions = (sel, allowNone) => (allowNone ? `<option value="">No list</option>` : '') + sortedLists().map(l => `<option value="${l.id}" ${l.id === sel ? 'selected' : ''}>${esc(l.area ? l.area + ' › ' : '')}${esc(l.name)}</option>`).join('');
 
 function editItem(id) {
@@ -978,18 +1072,18 @@ function editList(id) {
   </form>`);
 }
 
-function editNote(id, focusBody) {
+function mountNoteEditor(id, focusBody) {
   const n = data.notes.find(x => x.id === id); if (!n) return;
   const isTable = n.type === 'table';
   const t = isTable ? { columns: [...(n.columns || [])], rows: (n.rows || []).map(r => [...r]), colWidths: n.colWidths ? [...n.colWidths] : null } : null;
-  openModal(`<div class="modal-card wide note-editor${isTable ? ' xwide' : ''}" aria-label="${isTable ? 'Edit table' : 'Edit note'}">
+  return mountView(`<div class="note-pane note-editor${isTable ? ' is-table' : ''}" aria-label="${isTable ? 'Edit table' : 'Edit note'}">
     <div class="modal-head">
       <select class="btn small" id="note-list" aria-label="List for this ${isTable ? 'table' : 'note'}" style="max-width:180px">${listOptions(n.listId, true)}</select>
       <span class="grow"></span>
       ${isTable ? `<button type="button" class="btn small" data-tact="csv" aria-label="Download as CSV">${icon('download', 13)}<span class="lbl">CSV</span></button>` : ''}
       <button type="button" class="btn small" data-action="pin-note" data-id="${id}" aria-pressed="${!!n.pinned}" aria-label="${n.pinned ? 'Unpin' : 'Pin'}">${icon('pin', 13)}<span class="lbl">${n.pinned ? 'Pinned' : 'Pin'}</span></button>
       <button type="button" class="btn small danger" data-action="delete-note" data-id="${id}" aria-label="Delete">${icon('trash', 13)}<span class="lbl">Delete</span></button>
-      <button type="button" class="icon-btn" data-action="close-modal" aria-label="Close">${icon('x', 18)}</button>
+      <button type="button" class="btn small primary" data-action="note-done">Done</button>
     </div>
     <input class="title-input" id="note-title" aria-label="${isTable ? 'Table' : 'Note'} title" placeholder="${isTable ? 'Table name' : 'Title'}" value="${esc(n.title)}" ${focusBody ? '' : 'autofocus'}>
     ${isTable ? `
@@ -1090,14 +1184,21 @@ function editNote(id, focusBody) {
         const empty = isTable ? !x.title.trim() && (x.rows || []).every(r => r.every(v => !String(v).trim())) : !x.title.trim() && !x.body.trim();
         if (empty) removeEntities('notes', y => y.id === id);
       }
-      commit();
+      commit({ render: false });
     };
   });
 }
 function newNote(title = '', listId = null, type = 'text') {
   const n = { id: uid(), title, body: '', pinned: false, listId, createdAt: now(), updatedAt: now() };
   if (type === 'table') Object.assign(n, { type: 'table', columns: ['Name', 'Details'], rows: [['', ''], ['', ''], ['', '']] });
-  data.notes.push(n); commit(); editNote(n.id, !!title); return n;
+  data.notes.push(n); commit({ render: false }); ui.noteFocusBody = !!title; openNote(n.id, true); return n;
+}
+/* Inline host for the note reader/editor (lives in #view, survives background re-renders while editing) */
+let viewCleanup = null, mountedKey = null;
+function runViewCleanup() { if (viewCleanup) { const c = viewCleanup; viewCleanup = null; c(); } }
+function mountView(html, onMount) {
+  const host = $('#view'); host.innerHTML = html; viewCleanup = onMount?.(host) || null;
+  setTimeout(() => host.querySelector('[autofocus]')?.focus(), 30);
 }
 
 /* ---------- note viewer (read-only, fits as much as possible on screen) ---------- */
@@ -1131,15 +1232,14 @@ function startColResize(e, table, { get, extra = 0, done }) {
   applyColWidths(table, w, extra);
   return true;
 }
-function viewNote(id) {
+function mountNoteViewer(id) {
   const n = data.notes.find(x => x.id === id); if (!n) return;
   const isT = n.type === 'table', l = n.listId && data.lists.some(x => x.id === n.listId) ? listById(n.listId) : null;
-  openModal(`<div class="modal-card viewer" aria-label="${esc(n.title || 'Untitled')}">
+  return mountView(`<div class="note-pane viewer" aria-label="${esc(n.title || 'Untitled')}">
     <div class="nv-head">
       <h2 class="nv-title">${esc(n.title || 'Untitled')}</h2>
       <button type="button" class="btn small" data-action="pin-note" data-id="${id}" aria-pressed="${!!n.pinned}" aria-label="${n.pinned ? 'Unpin' : 'Pin'}">${icon('pin', 13)}<span class="lbl">${n.pinned ? 'Pinned' : 'Pin'}</span></button>
       <button type="button" class="btn small primary" data-action="edit-note" data-id="${id}" aria-label="Edit">${icon('edit', 13)}<span class="lbl">Edit</span></button>
-      <button type="button" class="icon-btn" data-action="close-modal" aria-label="Close">${icon('x', 18)}</button>
     </div>
     <div class="nv-meta">
       ${isT ? icon('table', 13) : icon('note', 13)}
@@ -1151,8 +1251,11 @@ function viewNote(id) {
     <div class="nv-scroll">${isT ? '<table class="vtbl" id="vtbl"></table>' : `<div class="nv-body">${n.body.trim() ? linkify(n.body) : '<span class="muted">This note is empty. Tap Edit to write.</span>'}</div>`}</div>
   </div>`, m => {
     if (!isT) return null;
-    const tbl = m.querySelector('#vtbl'); let sortC = -1, dir = 1, q = '';
+    const tbl = m.querySelector('#vtbl');
+    const st = (ui.nv && ui.nv.id === id) ? ui.nv : (ui.nv = { id, sortC: -1, dir: 1, q: '' });
+    let sortC = st.sortC, dir = st.dir, q = st.q; m.querySelector('#nv-filter').value = q;
     const draw = () => {
+      Object.assign(st, { sortC, dir, q });
       const x = data.notes.find(y => y.id === id) || n, cols = x.columns || [], w = x.colWidths;
       let rows = (x.rows || []).filter(r => r.some(v => String(v).trim()));
       if (q) rows = rows.filter(r => r.join(' ').toLowerCase().includes(q));
@@ -1229,12 +1332,20 @@ function armed(el, label) {
 }
 function nav(view, listId) {
   ui.view = view;
+  if (view !== 'notes') { ui.noteId = null; ui.noteEdit = false; }
   if (view === 'lists') {
-    ui.listId = listId || (isPhone() ? null : (data.lists.some(l => l.id === prefs.lastList) ? prefs.lastList : 'inbox'));
-    if (ui.listId) { prefs.lastList = ui.listId; saveJSON(PREF_KEY, prefs); }
+    ui.listId = listId || (data.lists.some(l => l.id === prefs.lastList) ? prefs.lastList : 'inbox');
+    prefs.lastList = ui.listId; saveJSON(PREF_KEY, prefs);
   } else ui.listId = null;
   if (view !== 'search') { ui.query = ''; $('#search-input').value = ''; document.body.classList.remove('searching'); }
-  render(); window.scrollTo({ top: 0 });
+  closeDrawer(); pushNav(); render(); window.scrollTo({ top: 0 });
+}
+function openNote(id, edit = false) {
+  const n = data.notes.find(x => x.id === id); if (!n) return;
+  if (!notesIn(ui.noteFilter).some(x => x.id === id)) { ui.noteFilter = 'all'; prefs.noteFilter = 'all'; saveJSON(PREF_KEY, prefs); }
+  ui.view = 'notes'; ui.listId = null; ui.noteId = id; ui.noteEdit = !!edit;
+  ui.query = ''; $('#search-input').value = ''; document.body.classList.remove('searching');
+  closeDrawer(); pushNav(); render(); window.scrollTo({ top: 0 });
 }
 const closeSearch = () => { $('#search-input').value = ''; document.body.classList.remove('searching'); if (ui.view === 'search') nav('today'); };
 
@@ -1242,6 +1353,9 @@ const actions = {
   nav: el => nav(el.dataset.view),
   'open-list': el => nav('lists', el.dataset.id),
   'lists-back': () => nav('lists'),
+  'pane-toggle': () => { if (isPhone()) { drawerOpen() ? closeDrawer() : openDrawer(); } else { prefs.paneCollapsed = !prefs.paneCollapsed; saveJSON(PREF_KEY, prefs); render(); } },
+  'close-drawer': () => closeDrawer(),
+  'go-back': () => history.back(),
   'search-open': () => { document.body.classList.add('searching'); $('#search-input').focus(); },
   'search-close': closeSearch,
   density: el => { prefs.density = el.value; saveJSON(PREF_KEY, prefs); applyTheme(); },
@@ -1271,14 +1385,15 @@ const actions = {
   'new-table': () => { const n = newNote('', noteListId(), 'table'); if (ui.noteFilter === 'pinned' && ui.view === 'notes') { n.pinned = true; touch(n); } },
   'new-note': () => { const n = newNote('', noteListId()); if (ui.noteFilter === 'pinned' && ui.view === 'notes') { n.pinned = true; touch(n); } },
   'note-filter': el => { ui.noteFilter = el.dataset.id; prefs.noteFilter = ui.noteFilter; saveJSON(PREF_KEY, prefs); render(); window.scrollTo({ top: 0 }); },
-  'edit-note': el => editNote(el.dataset.id),
-  'view-note': el => viewNote(el.dataset.id),
+  'edit-note': el => { const id = el.dataset.id || ui.noteId; if (ui.view !== 'notes' || ui.noteId !== id) return openNote(id, true); ui.noteEdit = true; pushNav(); render(); },
+  'view-note': el => openNote(el.dataset.id),
   'pin-set': () => pinModal('set'), 'pin-change': () => pinModal('change'), 'pin-off': () => pinModal('off'), 'lock-now': () => lockNow(),
-  'note-done': el => { const id = el.dataset.id; closeModal(); if (data.notes.some(x => x.id === id)) viewNote(id); },
-  'pin-note': el => { const n = data.notes.find(x => x.id === el.dataset.id); if (!n) return; n.pinned = !n.pinned; touch(n); commit({ render: false }); el.innerHTML = icon('pin', 13) + `<span class="lbl">${n.pinned ? 'Pinned' : 'Pin'}</span>`; el.setAttribute('aria-label', n.pinned ? 'Unpin' : 'Pin'); el.setAttribute('aria-pressed', n.pinned); },
+  'note-done': () => { if (!ui.noteEdit) return; ui.noteEdit = false; render(); replaceNav(); },
+  'pin-note': el => { const n = data.notes.find(x => x.id === el.dataset.id); if (!n) return; n.pinned = !n.pinned; touch(n); commit({ render: false }); el.innerHTML = icon('pin', 13) + `<span class="lbl">${n.pinned ? 'Pinned' : 'Pin'}</span>`; el.setAttribute('aria-label', n.pinned ? 'Unpin' : 'Pin'); el.setAttribute('aria-pressed', n.pinned); renderListPane(); },
   'delete-note': el => {
-    const id = el.dataset.id; const removed = removeEntities('notes', x => x.id === id); modalCleanup = null; closeModal(); commit();
-    toast('Note deleted', [{ label: 'Undo', fn: () => { restoreEntities('notes', removed); commit(); } }]);
+    const id = el.dataset.id; viewCleanup = null; mountedKey = null; const removed = removeEntities('notes', x => x.id === id);
+    if (ui.noteId === id) { ui.noteId = null; ui.noteEdit = false; replaceNav(); } commit();
+    toast('Deleted', [{ label: 'Undo', fn: () => { restoreEntities('notes', removed); commit({ render: false }); openNote(removed[0].id); } }]);
   },
   'sync-now': () => syncNow(true),
   'sync-off': el => { if (!armed(el, 'Click again to disconnect')) return; sync = { ...sync, token: '', sha: null }; saveJSON(SYNC_KEY, sync); syncStatus = 'idle'; render(); toast('Disconnected. Your data stays on this device.'); },
@@ -1300,12 +1415,13 @@ $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') cl
 document.addEventListener('change', e => {
   if (e.target.dataset.action === 'theme') actions.theme(e.target);
   if (e.target.dataset.action === 'density') actions.density(e.target);
+  if (e.target.dataset.action === 'note-filter-select') { ui.noteFilter = e.target.value; prefs.noteFilter = ui.noteFilter; saveJSON(PREF_KEY, prefs); ui.noteId = null; ui.noteEdit = false; replaceNav(); render(); }
   if (e.target.id === 'import-file') importFile(e.target.files[0]);
   if (e.target.dataset.action === 'lock-after' && lockCfg) { lockCfg.after = +e.target.value; saveJSON(LOCK_KEY, lockCfg); toast('Saved'); }
 });
 document.addEventListener('keydown', e => {
   if (locked) { if (/^\d$/.test(e.key)) { e.preventDefault(); pinKey(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); pinKey('back'); } return; }
-  if (e.key === 'Escape') { if (!$('#modal').hidden) closeModal(); else if (document.body.classList.contains('searching') || ui.view === 'search') closeSearch(); }
+  if (e.key === 'Escape') { if (!$('#modal').hidden) closeModal(); else if (drawerOpen()) closeDrawer(); else if (ui.noteEdit) actions['note-done'](); else if (document.body.classList.contains('searching') || ui.view === 'search') closeSearch(); }
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
   if (!typing && $('#modal').hidden) {
     if (e.key === 'n' || e.key === 'q') { e.preventDefault(); $('#quick-input').focus(); }
@@ -1316,7 +1432,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('input', e => {
   if (e.target.id === 'search-input') {
     ui.query = e.target.value;
-    if (ui.query.trim()) { if (ui.view !== 'search') { ui.view = 'search'; ui.listId = null; render(); } else renderView(); } else if (ui.view === 'search') { ui.view = 'today'; render(); }
+    if (ui.query.trim()) { if (ui.view !== 'search') { ui.view = 'search'; ui.listId = null; ui.noteId = null; ui.noteEdit = false; pushNav(); render(); } else renderView(); } else if (ui.view === 'search') { ui.view = 'today'; render(); }
   }
   if (e.target.id === 'quick-input') renderPreview(e.target.value);
 });
@@ -1453,11 +1569,11 @@ async function syncNow(manual) {
 function handleHash() {
   if (locked) { pendingHash = !!location.hash; return; }
   const h = location.hash;
-  if (h === '#quick') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => $('#quick-input').focus(), 50); return; }
-  if (h.startsWith('#view=')) { const v = h.slice(6); history.replaceState(null, '', location.pathname + location.search); if (['today', 'upcoming', 'lists', 'notes', 'settings'].includes(v)) nav(v); return; }
+  if (h === '#quick') { history.replaceState(curNav(), '', location.pathname + location.search); setTimeout(() => $('#quick-input').focus(), 50); return; }
+  if (h.startsWith('#view=')) { const v = h.slice(6); history.replaceState(curNav(), '', location.pathname + location.search); if (['today', 'upcoming', 'lists', 'notes', 'settings'].includes(v)) nav(v); return; }
   if (h.startsWith('#add=')) {
     const text = decodeURIComponent(h.slice(5).replace(/\+/g, ' '));
-    history.replaceState(null, '', location.pathname + location.search);
+    history.replaceState(curNav(), '', location.pathname + location.search);
     if (text.trim()) quickAdd(text, { source: 'link' });
   }
 }
@@ -1595,6 +1711,7 @@ function lockCardHTML() {
 /* ---------- boot ---------- */
 if (lockOn()) lockNow();
 render();
+replaceNav();
 handleHash();
 checkReminders();
 setInterval(checkReminders, 30000);
