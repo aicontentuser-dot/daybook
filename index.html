@@ -146,6 +146,24 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 .note-title{font-weight:600;display:flex;gap:6px;align-items:flex-start;font-size:14px}
 .note-title svg{color:var(--accent);flex:none;margin-top:3px}
 .note-body{color:var(--muted);font-size:13px;white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.mini-tbl{width:100%;border-collapse:collapse;font-size:11.5px;color:var(--muted);table-layout:fixed}
+.mini-tbl th{text-align:left;font-weight:600;color:var(--ink);border-bottom:1px solid var(--line);padding:2px 4px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-tbl td{padding:2px 4px 2px 0;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl-tools{display:flex;gap:6px;align-items:center;margin:6px 0 8px}
+.tbl-wrap{overflow:auto;max-height:55vh;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.tbl{border-collapse:collapse;min-width:100%;font-size:13.5px}
+.tbl th{position:sticky;top:0;background:var(--panel);z-index:1;border-bottom:1px solid var(--line);padding:0;text-align:left}
+.tbl td{border-top:1px solid var(--line);padding:0}
+.tbl td+td,.tbl th+th{border-left:1px solid var(--line)}
+.tbl .rn{width:30px;min-width:30px;text-align:center;color:var(--faint);font-size:11px;padding:0 4px}
+.tbl .rx{width:30px;min-width:30px;border-left:0 !important;text-align:center}
+.th{display:flex;align-items:center}
+.th-in{font-weight:600}
+.th-in,.cell{border:0;background:none;outline:none;padding:7px 8px;width:100%;min-width:110px}
+.cell:focus,.th-in:focus{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.tbtn{border:0;background:none;color:var(--faint);width:22px;height:26px;border-radius:5px;flex:none;padding:0;font-size:13px}
+.tbtn:hover{background:var(--hover);color:var(--ink)}
+.tbl tr:not(:hover) .rx .tbtn{opacity:.35}
 .note-date{margin-top:auto;font-size:11.5px;color:var(--faint)}
 
 /* ---- settings ---- */
@@ -234,6 +252,10 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
   .modal{place-items:end stretch;padding:0}
   .modal-card,.modal-card.wide{width:100%;border-radius:18px 18px 0 0;max-height:92vh;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
   .notes-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .modal-head .btn .lbl{display:none}
+  .modal-head .btn{padding:6px 9px}
+  .modal-head select{flex:1;min-width:0;max-width:none !important}
+  .modal-head .grow{display:none}
   .note-filters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0 -12px;padding-left:12px;padding-right:12px;scrollbar-width:none}
   .note-filters::-webkit-scrollbar{display:none}
 }
@@ -287,6 +309,9 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
     <symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h13"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
   </defs>
 </svg>
@@ -301,7 +326,7 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 
 const STORE_KEY = 'daybook.data.v1', SYNC_KEY = 'daybook.sync.v1', PREF_KEY = 'daybook.prefs.v1', NOTIFIED_KEY = 'daybook.notified.v1';
 const COLORS = ['#3d7a5a','#c2613a','#3f6fb5','#8a5cb8','#c79a2b','#c24f6e','#3f9393','#6b6f76'];
-const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|yearly. priority 0-3. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,title,body,pinned,listId|null,createdAt,updatedAt}. lists[]: {id,name,area,color,order,updatedAt}. Never remove the version or deleted fields.';
+const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|yearly. priority 0-3. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body,pinned,listId|null,createdAt,updatedAt}; a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). lists[]: {id,name,area,color,order,updatedAt}. Never remove the version or deleted fields.';
 
 /* ---------- tiny helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -343,14 +368,15 @@ function mkDate(y, m, d, explicitYear) {
 function parseQuick(input) {
   const out = { type: 'task', text: '', listName: null, date: null, time: null, repeat: null, priority: 0 };
   let raw = String(input || '').trim();
-  if (/^(note|n)\s*:/i.test(raw)) { out.type = 'note'; raw = raw.replace(/^(note|n)\s*:\s*/i, ''); }
+  if (/^table\s*:/i.test(raw)) { out.type = 'table'; raw = raw.replace(/^table\s*:\s*/i, ''); }
+  else if (/^(note|n)\s*:/i.test(raw)) { out.type = 'note'; raw = raw.replace(/^(note|n)\s*:\s*/i, ''); }
   raw = raw.replace(/^remind\s+me\s+(to\s+|about\s+)?/i, '');
   let s = ' ' + raw + ' ';
   const take = (re, fn) => { const m = s.match(re); if (m) { s = s.replace(re, ' '); fn(m); return true; } return false; };
   const T = '(?=[\\s,.!?]|$)';
   take(/\s#([\p{L}\p{N}_-]+)/u, m => out.listName = m[1]);
   take(new RegExp('\\s(!{1,3})' + T), m => out.priority = m[1].length);
-  if (out.type === 'note') { out.text = s.replace(/\s+/g, ' ').trim(); return out; }
+  if (out.type !== 'task') { out.text = s.replace(/\s+/g, ' ').trim(); return out; }
   let defaultTime = null;
   const t = todayStr();
   // repeat
@@ -484,6 +510,14 @@ const omit = (o, keys) => { const r = { ...o }; keys.forEach(k => delete r[k]); 
 const ITEM_ALIASES = ['title', 'name', 'task', 'content', 'description', 'due', 'dueDate', 'due_date', 'remindAt', 'remind_at', 'reminder', 'datetime', 'dateTime', 'when', 'at', 'dueTime', 'remindTime', 'list', 'listName', 'category', 'notes', 'details', 'completed', 'status', 'recurrence', 'created', 'updated'];
 const NOTE_ALIASES = ['name', 'text', 'content', 'note', 'list', 'category', 'created', 'updated'];
 const REPEAT_MAP = { daily: 'daily', day: 'daily', everyday: 'daily', weekdays: 'weekdays', weekday: 'weekdays', weekly: 'weekly', week: 'weekly', monthly: 'monthly', month: 'monthly', yearly: 'yearly', year: 'yearly', annually: 'yearly', annual: 'yearly' };
+function normTable(columns, rows) {
+  let cols = Array.isArray(columns) ? columns.map(c => String(c?.name ?? c ?? '')) : [];
+  rows = Array.isArray(rows) ? rows : [];
+  if (!cols.length && rows.length && rows[0] && typeof rows[0] === 'object' && !Array.isArray(rows[0])) cols = Object.keys(rows[0]);
+  if (!cols.length) cols = ['Name', 'Details'];
+  const out = rows.filter(r => r != null).map(r => Array.isArray(r) ? cols.map((_, i) => String(r[i] ?? '')) : typeof r === 'object' ? cols.map(c => String(r[c] ?? '')) : [String(r), ...cols.slice(1).map(() => '')]);
+  return { columns: cols, rows: out };
+}
 function normalize(d) {
   if (!d || typeof d !== 'object') d = {};
   d.version = 1; d._about = ABOUT;
@@ -521,7 +555,8 @@ function normalize(d) {
   d.notes = d.notes.filter(n => n && typeof n === 'object').map(n => {
     const title = String(n.title ?? n.name ?? '').trim(), body = String(n.body ?? n.text ?? n.content ?? n.note ?? '');
     const lid = n.listId ?? n.list ?? n.category; const created = toMs(n.createdAt ?? n.created, 1);
-    return { ...omit(n, NOTE_ALIASES), id: String(n.id ?? hashId('n-', { title, body })), title, body, pinned: toBool(n.pinned), listId: lid ? (findList(lid) === 'inbox' && String(lid) !== 'inbox' ? null : findList(lid)) : null, createdAt: created, updatedAt: toMs(n.updatedAt ?? n.updated, created) };
+    const tbl = Array.isArray(n.columns) || Array.isArray(n.rows) || n.type === 'table' ? normTable(n.columns, n.rows) : null;
+    return { ...omit(n, NOTE_ALIASES), ...(tbl ? { type: 'table', ...tbl } : { type: 'text' }), id: String(n.id ?? hashId('n-', { title, body })), title, body, pinned: toBool(n.pinned), listId: lid ? (findList(lid) === 'inbox' && String(lid) !== 'inbox' ? null : findList(lid)) : null, createdAt: created, updatedAt: toMs(n.updatedAt ?? n.updated, created) };
   });
   return d;
 }
@@ -663,12 +698,16 @@ function section(title, items, opts = {}) {
   return `<div class="section"><div class="section-head ${opts.cls || ''}">${title}<span class="n">${items.length}</span></div>
     <div class="card-list">${items.map(i => itemRow(i, opts)).join('')}</div></div>`;
 }
+function tablePreview(n) {
+  const cols = (n.columns || []).slice(0, 3), rows = (n.rows || []).filter(r => r.some(v => String(v).trim())).slice(0, 3);
+  return `<table class="mini-tbl"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map((_, i) => `<td>${esc(r[i] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
 function noteCard(n, { hideList = false } = {}) {
   const l = n.listId && data.lists.some(x => x.id === n.listId) ? listById(n.listId) : null;
   return `<button class="note-card" style="${l ? `--c:${esc(l.color)}` : ''}" data-action="edit-note" data-id="${n.id}" aria-label="Open note ${esc(n.title || 'Untitled')}">
-    <div class="note-title">${n.pinned ? icon('pin', 12) : ''}<span>${esc(n.title || 'Untitled')}</span></div>
-    <div class="note-body">${esc(n.body)}</div>
-    <div class="note-date">${[l && !hideList ? esc(l.name) : '', n.updatedAt > 1e12 ? ago(n.updatedAt) : ''].filter(Boolean).join(' · ')}</div></button>`;
+    <div class="note-title">${n.pinned ? icon('pin', 12) : ''}${n.type === 'table' ? icon('table', 13) : ''}<span>${esc(n.title || 'Untitled')}</span></div>
+    ${n.type === 'table' ? tablePreview(n) : `<div class="note-body">${esc(n.body)}</div>`}
+    <div class="note-date">${[n.type === 'table' ? `${(n.rows || []).length} rows` : '', l && !hideList ? esc(l.name) : '', n.updatedAt > 1e12 ? ago(n.updatedAt) : ''].filter(Boolean).join(' · ')}</div></button>`;
 }
 function setHeader(title, sub = '', actions = '') { $('#title').textContent = title; $('#subtitle').innerHTML = sub; $('#actions').innerHTML = actions; document.title = title + ' · Daybook'; }
 const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -709,6 +748,7 @@ function renderView() {
       const items = data.items.filter(i => i.listId === l.id), o = items.filter(i => !i.done).sort(byPrio), dn = items.filter(i => i.done).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
       setHeader(l.name, `${l.area ? esc(l.area) + ' · ' : ''}${o.length} open${dn.length ? ` · ${dn.length} done` : ''}`,
         `<button class="btn small" data-action="new-note" aria-label="New note in ${esc(l.name)}">${icon('note', 13)}<span class="lbl">Note</span></button>` +
+        `<button class="btn small" data-action="new-table" aria-label="New table in ${esc(l.name)}">${icon('table', 13)}<span class="lbl">Table</span></button>` +
         (l.id === 'inbox' ? '' : `<button class="btn small" data-action="edit-list" data-id="${l.id}" aria-label="Edit list ${esc(l.name)}">${icon('edit', 13)}<span class="lbl">Edit</span></button>`));
       html += o.length ? `<div class="card-list">${o.map(i => itemRow(i, { showList: false })).join('')}</div>`
         : emptyState(dn.length ? 'All clear' : 'Empty list', `Anything you add while ${esc(l.name)} is open goes here.`);
@@ -721,7 +761,7 @@ function renderView() {
     let f = ui.noteFilter; if (!['all', 'pinned', 'none'].includes(f) && !data.lists.some(l => l.id === f)) f = ui.noteFilter = 'all';
     const label = f === 'all' ? 'Notes' : f === 'pinned' ? 'Pinned notes' : f === 'none' ? 'Unfiled notes' : listById(f).name;
     const ns = notesIn(f).sort((a, b) => (b.pinned - a.pinned) || b.updatedAt - a.updatedAt);
-    setHeader(label, `${ns.length} note${ns.length === 1 ? '' : 's'}${!['all', 'pinned', 'none'].includes(f) ? ` · <button class="linkish" data-action="open-list" data-id="${f}">open list</button>` : ''}`, `<button class="btn small primary" data-action="new-note" aria-label="New note">${icon('plus', 13)}<span class="lbl">New note</span></button>`);
+    setHeader(label, `${ns.length} note${ns.length === 1 ? '' : 's'}${!['all', 'pinned', 'none'].includes(f) ? ` · <button class="linkish" data-action="open-list" data-id="${f}">open list</button>` : ''}`, `<button class="btn small" data-action="new-table" aria-label="New table">${icon('table', 13)}<span class="lbl">New table</span></button><button class="btn small primary" data-action="new-note" aria-label="New note">${icon('plus', 13)}<span class="lbl">New note</span></button>`);
     const chip = (id, lbl) => `<button class="chip-btn${f === id ? ' active' : ''}" data-action="note-filter" data-id="${id}">${esc(lbl)}</button>`;
     html += `<div class="note-filters" role="toolbar" aria-label="Filter notes">${chip('all', 'All')}${chip('pinned', 'Pinned')}${chip('none', 'Unfiled')}${noteFilterTargets().map(l => chip(l.id, l.name)).join('')}</div>`;
     html += ns.length ? `<div class="notes-grid">${ns.map(n => noteCard(n, { hideList: !['all', 'pinned'].includes(f) })).join('')}</div>` : emptyState('No notes here yet', 'Type in the box above to add a note' + (['all', 'pinned', 'none'].includes(f) ? '.' : ` to ${esc(label)}.`));
@@ -729,7 +769,7 @@ function renderView() {
   else if (v === 'search') {
     const q = ui.query.toLowerCase().trim();
     const its = data.items.filter(i => (i.text + ' ' + (i.note || '')).toLowerCase().includes(q)).sort((a, b) => a.done - b.done || byDue(a, b));
-    const ns = data.notes.filter(n => (n.title + ' ' + n.body).toLowerCase().includes(q));
+    const ns = data.notes.filter(n => [n.title, n.body, ...(n.columns || []), ...(n.rows || []).flat()].join(' ').toLowerCase().includes(q));
     setHeader('Search', `${its.length + ns.length} result${its.length + ns.length === 1 ? '' : 's'}`);
     html += section('Tasks & reminders', its);
     if (ns.length) html += `<div class="section"><div class="section-head">Notes<span class="n">${ns.length}</span></div><div class="notes-grid">${ns.map(noteCard).join('')}</div></div>`;
@@ -795,6 +835,7 @@ function settingsHTML() {
       <tr><td><code>every day</code>, <code>every monday</code>, <code>monthly</code>, <code>weekdays</code></td><td class="muted">repeat it. Completing it moves it to the next date</td></tr>
       <tr><td><code>!</code> <code>!!</code> <code>!!!</code></td><td class="muted">priority: low, medium, high</td></tr>
       <tr><td><code>note: …</code></td><td class="muted">make a note instead of a task</td></tr>
+      <tr><td><code>table: …</code></td><td class="muted">make a table (e.g. “table: Contractors #house-repairs”)</td></tr>
       <tr><td><code>remind me to …</code></td><td class="muted">optional, it's simply ignored</td></tr>
     </table>
   </div>
@@ -870,34 +911,120 @@ function editList(id) {
 
 function editNote(id, focusBody) {
   const n = data.notes.find(x => x.id === id); if (!n) return;
-  openModal(`<div class="modal-card wide note-editor" aria-label="Edit note">
+  const isTable = n.type === 'table';
+  const t = isTable ? { columns: [...(n.columns || [])], rows: (n.rows || []).map(r => [...r]) } : null;
+  openModal(`<div class="modal-card wide note-editor" aria-label="${isTable ? 'Edit table' : 'Edit note'}">
     <div class="modal-head">
-      <select class="btn small" id="note-list" aria-label="Note list" style="max-width:200px">${listOptions(n.listId, true)}</select>
+      <select class="btn small" id="note-list" aria-label="List for this ${isTable ? 'table' : 'note'}" style="max-width:180px">${listOptions(n.listId, true)}</select>
       <span class="grow"></span>
-      <button type="button" class="btn small" data-action="pin-note" data-id="${id}" aria-pressed="${!!n.pinned}">${icon('pin', 13)}${n.pinned ? 'Pinned' : 'Pin'}</button>
-      <button type="button" class="btn small danger" data-action="delete-note" data-id="${id}">Delete</button>
-      <button type="button" class="icon-btn" data-action="close-modal" aria-label="Close note">${icon('x', 18)}</button>
+      ${isTable ? `<button type="button" class="btn small" data-tact="csv" aria-label="Download as CSV">${icon('download', 13)}<span class="lbl">CSV</span></button>` : ''}
+      <button type="button" class="btn small" data-action="pin-note" data-id="${id}" aria-pressed="${!!n.pinned}" aria-label="${n.pinned ? 'Unpin' : 'Pin'}">${icon('pin', 13)}<span class="lbl">${n.pinned ? 'Pinned' : 'Pin'}</span></button>
+      <button type="button" class="btn small danger" data-action="delete-note" data-id="${id}" aria-label="Delete">${icon('trash', 13)}<span class="lbl">Delete</span></button>
+      <button type="button" class="icon-btn" data-action="close-modal" aria-label="Close">${icon('x', 18)}</button>
     </div>
-    <input class="title-input" id="note-title" aria-label="Note title" placeholder="Title" value="${esc(n.title)}" ${focusBody ? '' : 'autofocus'}>
-    <textarea id="note-body" aria-label="Note text" placeholder="Start writing…" ${focusBody ? 'autofocus' : ''}>${esc(n.body)}</textarea>
+    <input class="title-input" id="note-title" aria-label="${isTable ? 'Table' : 'Note'} title" placeholder="${isTable ? 'Table name' : 'Title'}" value="${esc(n.title)}" ${focusBody ? '' : 'autofocus'}>
+    ${isTable ? `
+      <div class="tbl-tools">
+        <button type="button" class="btn small" data-tact="addrow">${icon('plus', 13)}Row</button>
+        <button type="button" class="btn small" data-tact="addcol">${icon('plus', 13)}Column</button>
+        <span class="grow"></span><span class="muted" style="font-size:12px" id="tbl-count"></span>
+      </div>
+      <div class="tbl-wrap"><table class="tbl" id="tbl"></table></div>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">Tip: paste cells copied from Excel or Google Sheets to fill many at once. Enter moves down; at the last row it adds a new row.</p>`
+    : `<textarea id="note-body" aria-label="Note text" placeholder="Start writing…" ${focusBody ? 'autofocus' : ''}>${esc(n.body)}</textarea>`}
     <div class="modal-foot"><span class="muted" style="font-size:12.5px" id="note-saved">Saves automatically</span><span class="grow"></span><button class="btn primary" data-action="close-modal">Done</button></div>
   </div>`, m => {
     let timer;
-    const saveNote = () => { const x = data.notes.find(y => y.id === id); if (!x) return; x.title = m.querySelector('#note-title').value; x.body = m.querySelector('#note-body').value; x.listId = m.querySelector('#note-list').value || null; touch(x); commit({ render: false }); const s = m.querySelector('#note-saved'); if (s) s.textContent = 'Saved'; };
-    const onInput = () => { clearTimeout(timer); timer = setTimeout(saveNote, 400); };
+    const tbl = m.querySelector('#tbl');
+    const drawTable = (focus) => {
+      if (!tbl) return;
+      const cols = t.columns, sortI = t.sort ?? -1;
+      tbl.innerHTML = `<thead><tr><th class="rn" aria-hidden="true"></th>${cols.map((c, ci) => `<th><div class="th">
+          <input class="th-in" data-c="${ci}" value="${esc(c)}" aria-label="Column ${ci + 1} name" placeholder="Column ${ci + 1}">
+          <button type="button" class="tbtn" data-tact="sort" data-c="${ci}" title="Sort by this column" aria-label="Sort by ${esc(c || 'column ' + (ci + 1))}">${sortI === ci ? (t.dir > 0 ? '↑' : '↓') : '↕'}</button>
+          <button type="button" class="tbtn" data-tact="delcol" data-c="${ci}" title="Delete column" aria-label="Delete column ${esc(c || ci + 1)}">×</button></div></th>`).join('')}<th class="rx"></th></tr></thead>
+        <tbody>${t.rows.map((r, ri) => `<tr><td class="rn">${ri + 1}</td>${cols.map((c, ci) => `<td><input class="cell" data-r="${ri}" data-c="${ci}" value="${esc(r[ci] ?? '')}" aria-label="Row ${ri + 1}, ${esc(c || 'column ' + (ci + 1))}"></td>`).join('')}
+          <td class="rx"><button type="button" class="tbtn" data-tact="delrow" data-r="${ri}" title="Delete row" aria-label="Delete row ${ri + 1}">×</button></td></tr>`).join('')}</tbody>`;
+      m.querySelector('#tbl-count').textContent = `${t.rows.length} row${t.rows.length === 1 ? '' : 's'} · ${cols.length} column${cols.length === 1 ? '' : 's'}`;
+      if (focus) tbl.querySelector(focus)?.focus();
+    };
+    const saveNote = () => {
+      const x = data.notes.find(y => y.id === id); if (!x) return;
+      x.title = m.querySelector('#note-title').value; x.listId = m.querySelector('#note-list').value || null;
+      if (isTable) { x.columns = [...t.columns]; x.rows = t.rows.map(r => t.columns.map((_, i) => r[i] ?? '')); } else x.body = m.querySelector('#note-body').value;
+      touch(x); commit({ render: false }); const s = m.querySelector('#note-saved'); if (s) s.textContent = 'Saved';
+    };
+    const later = () => { clearTimeout(timer); timer = setTimeout(saveNote, 400); };
+    const onInput = e => {
+      const el = e.target;
+      if (el.classList.contains('cell')) t.rows[+el.dataset.r][+el.dataset.c] = el.value;
+      if (el.classList.contains('th-in')) t.columns[+el.dataset.c] = el.value;
+      later();
+    };
+    const onClick = e => {
+      const b = e.target.closest('[data-tact]'); if (!b) return;
+      const a = b.dataset.tact, c = +b.dataset.c, r = +b.dataset.r;
+      if (a === 'addrow') { t.rows.push(t.columns.map(() => '')); drawTable(`.cell[data-r="${t.rows.length - 1}"][data-c="0"]`); }
+      if (a === 'addcol') { t.columns.push(''); t.rows.forEach(row => row.push('')); drawTable(`.th-in[data-c="${t.columns.length - 1}"]`); }
+      if (a === 'delrow') { t.rows.splice(r, 1); drawTable(); }
+      if (a === 'delcol') { if (t.columns.length <= 1) return; t.columns.splice(c, 1); t.rows.forEach(row => row.splice(c, 1)); t.sort = -1; drawTable(); }
+      if (a === 'sort') {
+        t.dir = t.sort === c ? -(t.dir || 1) : 1; t.sort = c;
+        t.rows.sort((p, q) => { const A = p[c] ?? '', B = q[c] ?? ''; if (!A && B) return 1; if (A && !B) return -1; return t.dir * String(A).localeCompare(String(B), undefined, { numeric: true, sensitivity: 'base' }); });
+        drawTable();
+      }
+      if (a === 'csv') {
+        const q = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
+        const csv = [t.columns, ...t.rows].map(r => t.columns.map((_, i) => q(r[i] ?? '')).join(',')).join('\n');
+        const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a2.download = (m.querySelector('#note-title').value.trim() || 'table') + '.csv'; a2.click(); setTimeout(() => URL.revokeObjectURL(a2.href), 1000);
+        return;
+      }
+      later();
+    };
+    const onKey = e => {
+      const el = e.target; if (!el.classList?.contains('cell') || e.key !== 'Enter') return;
+      e.preventDefault(); const r = +el.dataset.r, c = +el.dataset.c;
+      if (r === t.rows.length - 1) { t.rows.push(t.columns.map(() => '')); drawTable(); later(); }
+      tbl.querySelector(`.cell[data-r="${r + 1}"][data-c="${c}"]`)?.focus();
+    };
+    const onPaste = e => {
+      const el = e.target; if (!el.classList?.contains('cell') && !el.classList?.contains('th-in')) return;
+      const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+      if (!/[\t\n]/.test(text.trim())) return;
+      e.preventDefault();
+      const grid = text.replace(/\r/g, '').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
+      let r0 = el.classList.contains('th-in') ? -1 : +el.dataset.r, c0 = +el.dataset.c;
+      grid.forEach((cells, gi) => cells.forEach((v, gj) => {
+        const r = r0 + gi, c = c0 + gj;
+        while (c >= t.columns.length) { t.columns.push(''); t.rows.forEach(row => row.push('')); }
+        if (r === -1) { t.columns[c] = v.trim(); return; }
+        while (r >= t.rows.length) t.rows.push(t.columns.map(() => ''));
+        t.rows[r][c] = v.trim();
+      }));
+      drawTable(); later();
+    };
+    if (isTable) { drawTable(); m.addEventListener('click', onClick); m.addEventListener('keydown', onKey); m.addEventListener('paste', onPaste); }
     m.addEventListener('input', onInput); m.querySelector('#note-list').addEventListener('change', saveNote);
     return () => {
-      clearTimeout(timer); m.removeEventListener('input', onInput);
+      clearTimeout(timer); m.removeEventListener('input', onInput); m.removeEventListener('click', onClick); m.removeEventListener('keydown', onKey); m.removeEventListener('paste', onPaste);
       const x = data.notes.find(y => y.id === id);
-      if (x) { const ti = m.querySelector('#note-title')?.value, bo = m.querySelector('#note-body')?.value;
-        if (ti !== undefined && (ti !== x.title || bo !== x.body)) { x.title = ti; x.body = bo; touch(x); }
-        if (!x.title.trim() && !x.body.trim()) removeEntities('notes', y => y.id === id); }
+      if (x) {
+        const ti = m.querySelector('#note-title')?.value;
+        if (isTable && t.rows.length > 1) { const kept = t.rows.filter(r => r.some(v => String(v ?? '').trim())); t.rows = kept.length ? kept : [t.columns.map(() => '')]; }
+        if (ti !== undefined) {
+          const changed = isTable ? (ti !== x.title || JSON.stringify([t.columns, t.rows]) !== JSON.stringify([x.columns, x.rows])) : (ti !== x.title || m.querySelector('#note-body').value !== x.body);
+          if (changed) saveNote();
+        }
+        const empty = isTable ? !x.title.trim() && (x.rows || []).every(r => r.every(v => !String(v).trim())) : !x.title.trim() && !x.body.trim();
+        if (empty) removeEntities('notes', y => y.id === id);
+      }
       commit();
     };
   });
 }
-function newNote(title = '', listId = null) {
+function newNote(title = '', listId = null, type = 'text') {
   const n = { id: uid(), title, body: '', pinned: false, listId, createdAt: now(), updatedAt: now() };
+  if (type === 'table') Object.assign(n, { type: 'table', columns: ['Name', 'Details'], rows: [['', ''], ['', ''], ['', '']] });
   data.notes.push(n); commit(); editNote(n.id, !!title); return n;
 }
 
@@ -917,7 +1044,7 @@ function resolveList(name) {
   if (!l) { const c = data.lists.filter(x => slug(x.name).startsWith(s)); if (c.length === 1) l = c[0]; }
   return l || null;
 }
-const asNote = text => ui.view === 'notes' && !/^(note|n)\s*:/i.test(text.trim()) ? 'note: ' + text : text;
+const asNote = text => ui.view === 'notes' && !/^(note|n|table)\s*:/i.test(text.trim()) ? 'note: ' + text : text;
 function quickAdd(text, { source } = {}) {
   const p = parseQuick(source ? text : asNote(text)); if (!p.text) return null;
   let list = resolveList(p.listName), created = false;
@@ -925,7 +1052,7 @@ function quickAdd(text, { source } = {}) {
     const name = p.listName.replace(/[-_]/g, ' '); list = { id: uid(), name: name[0].toUpperCase() + name.slice(1), area: '', color: COLORS[data.lists.length % COLORS.length], order: data.lists.length, updatedAt: now() };
     data.lists.push(list); created = true;
   }
-  if (p.type === 'note') { const lid = list?.id || noteListId(); const n = newNote(p.text, lid); if (ui.view === 'notes' && ui.noteFilter === 'pinned') { n.pinned = true; touch(n); } toast(`Note created${lid ? ' in ' + esc(listById(lid).name) : ''}${source ? ' via link' : ''}`); return n; }
+  if (p.type === 'note' || p.type === 'table') { const lid = list?.id || noteListId(); const n = newNote(p.text, lid, p.type === 'table' ? 'table' : 'text'); if (ui.view === 'notes' && ui.noteFilter === 'pinned') { n.pinned = true; touch(n); } toast(`${p.type === 'table' ? 'Table' : 'Note'} created${lid ? ' in ' + esc(listById(lid).name) : ''}${source ? ' via link' : ''}`); return n; }
   const listId = list?.id || (ui.view === 'lists' && ui.listId ? ui.listId : 'inbox');
   const it = { id: uid(), listId, text: p.text, note: '', done: false, date: p.date, time: p.time, repeat: p.repeat, priority: p.priority, createdAt: now(), updatedAt: now(), completedAt: null };
   data.items.push(it); commit();
@@ -992,10 +1119,11 @@ const actions = {
     const removed = removeEntities('items', i => i.listId === el.dataset.id && i.done); commit();
     toast(`Cleared ${removed.length} completed`, [{ label: 'Undo', fn: () => { restoreEntities('items', removed); commit(); } }]);
   },
+  'new-table': () => { const n = newNote('', noteListId(), 'table'); if (ui.noteFilter === 'pinned' && ui.view === 'notes') { n.pinned = true; touch(n); } },
   'new-note': () => { const n = newNote('', noteListId()); if (ui.noteFilter === 'pinned' && ui.view === 'notes') { n.pinned = true; touch(n); } },
   'note-filter': el => { ui.noteFilter = el.dataset.id; prefs.noteFilter = ui.noteFilter; saveJSON(PREF_KEY, prefs); render(); window.scrollTo({ top: 0 }); },
   'edit-note': el => editNote(el.dataset.id),
-  'pin-note': el => { const n = data.notes.find(x => x.id === el.dataset.id); if (!n) return; n.pinned = !n.pinned; touch(n); commit({ render: false }); el.innerHTML = icon('pin', 13) + (n.pinned ? 'Pinned' : 'Pin'); el.setAttribute('aria-pressed', n.pinned); },
+  'pin-note': el => { const n = data.notes.find(x => x.id === el.dataset.id); if (!n) return; n.pinned = !n.pinned; touch(n); commit({ render: false }); el.innerHTML = icon('pin', 13) + `<span class="lbl">${n.pinned ? 'Pinned' : 'Pin'}</span>`; el.setAttribute('aria-label', n.pinned ? 'Unpin' : 'Pin'); el.setAttribute('aria-pressed', n.pinned); },
   'delete-note': el => {
     const id = el.dataset.id; const removed = removeEntities('notes', x => x.id === id); modalCleanup = null; closeModal(); commit();
     toast('Note deleted', [{ label: 'Undo', fn: () => { restoreEntities('notes', removed); commit(); } }]);
@@ -1066,7 +1194,7 @@ function renderPreview(v) {
   const el = $('#qa-preview');
   if (!v.trim()) { el.innerHTML = document.activeElement?.id === 'quick-input' ? `<div class="qa-hint">Try “Call mom tomorrow 6pm #personal”, “Pay rent every month 1 dec !!” or “note: …”</div>` : ''; return; }
   const p = parseQuick(asNote(v)), c = [];
-  if (p.type === 'note') { c.push(`<span class="chip accent">${icon('note', 12)}Note</span>`); const lid = p.listName ? null : noteListId(); if (lid) c.push(`<span class="chip"><span class="dot" style="--c:${esc(listById(lid).color)}"></span>${esc(listById(lid).name)}</span>`); }
+  if (p.type === 'note' || p.type === 'table') { c.push(`<span class="chip accent">${icon(p.type === 'table' ? 'table' : 'note', 12)}${p.type === 'table' ? 'Table' : 'Note'}</span>`); const lid = p.listName ? null : noteListId(); if (lid) c.push(`<span class="chip"><span class="dot" style="--c:${esc(listById(lid).color)}"></span>${esc(listById(lid).name)}</span>`); }
   if (p.listName) { const l = resolveList(p.listName); c.push(`<span class="chip"><span class="dot" style="--c:${l ? esc(l.color) : 'var(--faint)'}"></span>${esc(l ? l.name : p.listName)}${l ? '' : ' (new list)'}</span>`); }
   else if (p.type === 'task') { const l = listById(ui.view === 'lists' && ui.listId ? ui.listId : 'inbox'); c.push(`<span class="chip"><span class="dot" style="--c:${esc(l.color)}"></span>${esc(l.name)}</span>`); }
   if (p.date) c.push(`<span class="chip today">${icon('cal', 12)}${fmtDay(p.date)}${p.time ? ', ' + fmtTime(p.time) : ''}</span>`);
