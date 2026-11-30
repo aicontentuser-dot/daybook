@@ -42,9 +42,12 @@ Other ways Instinct can add things:
 |---|---|
 | `#groceries` | puts it in a list (the list is created if it doesn't exist) |
 | `tomorrow 6pm`, `fri`, `12 dec`, `5/12`, `in 2 hours`, `tonight` | sets a date and time, which makes it a reminder |
-| `every day`, `every monday`, `weekdays`, `monthly`, `yearly` | repeats it |
+| `every day`, `every monday`, `weekdays`, `monthly`, `quarterly` | repeats it |
+| `every 3 days`, `every 6 weeks`, `every other week` | custom repeat |
 | `!` `!!` `!!!` | sets priority: low / medium / high |
 | `note: …` | makes a note instead of a task |
 | `table: …` | makes a table (e.g. `table: Contractors #house-repairs`) |
+
+On a phone: swipe a task right to complete it, left to delete it (with Undo). Tap Lists or Notes again to hide or show the sidebar.
 
 Keyboard: `n` jumps to quick add, `/` searches, `Esc` closes.
