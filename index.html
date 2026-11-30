@@ -301,7 +301,7 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 
 const STORE_KEY = 'daybook.data.v1', SYNC_KEY = 'daybook.sync.v1', PREF_KEY = 'daybook.prefs.v1', NOTIFIED_KEY = 'daybook.notified.v1';
 const COLORS = ['#3d7a5a','#c2613a','#3f6fb5','#8a5cb8','#c79a2b','#c24f6e','#3f9393','#6b6f76'];
-const ABOUT = 'Daybook data file. lists[]: {id,name,area,color,order,updatedAt}. items[] (tasks; an item with date+time is a reminder): {id,listId,text,note,done,date:"YYYY-MM-DD"|null,time:"HH:MM"|null,repeat:null|"daily"|"weekdays"|"weekly"|"monthly"|"yearly",priority:0-3,createdAt,updatedAt,completedAt}. notes[]: {id,title,body,pinned,listId|null,createdAt,updatedAt}. deleted{}: id -> deletion time (ms). All times are ms since epoch; always set updatedAt to now when changing something. listId "inbox" always exists.';
+const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|yearly. priority 0-3. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,title,body,pinned,listId|null,createdAt,updatedAt}. lists[]: {id,name,area,color,order,updatedAt}. Never remove the version or deleted fields.';
 
 /* ---------- tiny helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -453,15 +453,79 @@ function seed() {
     deleted: {}
   };
 }
-let data = loadJSON(STORE_KEY, null) || seed();
-normalize(data);
+/* Normalisation: accept data written by people or assistants in slightly different shapes
+   (title instead of text, ISO date-times, "6:00 PM", "true" strings, list names instead of ids,
+   a separate reminders[]/tasks[] array…) and turn it into Daybook's own format. */
+function hashId(prefix, o) { const str = JSON.stringify(o); let h = 5381; for (let k = 0; k < str.length; k++) h = ((h << 5) + h + str.charCodeAt(k)) | 0; return prefix + (h >>> 0).toString(36); }
+const toBool = v => v === true || v === 1 || /^(true|yes|done|completed?|1)$/i.test(String(v ?? ''));
+function toMs(v, fallback) { if (typeof v === 'number' && isFinite(v)) return v < 1e11 ? v * 1000 : v; const t = Date.parse(v); return isFinite(t) ? t : fallback; }
+function normTime(v) {
+  if (v == null || v === '') return null;
+  const m = String(v).trim().match(/^(\d{1,2})(?:[:.](\d{2}))?(?::\d{2})?\s*([ap])?\.?m?\.?$/i);
+  if (!m) return null; let h = +m[1]; const mi = m[2] ? +m[2] : 0;
+  if (m[3]) { h = h % 12 + (/p/i.test(m[3]) ? 12 : 0); }
+  return h < 24 && mi < 60 ? pad(h) + ':' + pad(mi) : null;
+}
+function normDateTime(v) { // -> {date, time}
+  if (v == null || v === '') return { date: null, time: null };
+  if (typeof v === 'number') { const d = new Date(toMs(v)); return { date: ymd(d), time: pad(d.getHours()) + ':' + pad(d.getMinutes()) }; }
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if (m) return { date: `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`, time: null };
+  m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})(?:[ ,T]+(.+))?$/); // dd/mm/yyyy [time]
+  if (m) return { date: `${m[3]}-${pad(+m[2])}-${pad(+m[1])}`, time: m[4] ? normTime(m[4]) : null };
+  m = s.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})[ T](\d{1,2}:\d{2})(?::\d{2}(?:\.\d+)?)?$/); // local date-time, no zone
+  if (m) return { date: `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`, time: normTime(m[4]) };
+  const t = Date.parse(s); // ISO with zone, "Dec 1 2026 6pm", etc.
+  if (isFinite(t)) { const d = new Date(t), hasTime = /\d:\d|[ap]\.?m\b/i.test(s); return { date: ymd(d), time: hasTime ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : null }; }
+  try { const q = parseQuick('x ' + s); if (q.date) return { date: q.date, time: q.time }; } catch {}
+  return { date: null, time: null };
+}
+const omit = (o, keys) => { const r = { ...o }; keys.forEach(k => delete r[k]); return r; };
+const ITEM_ALIASES = ['title', 'name', 'task', 'content', 'description', 'due', 'dueDate', 'due_date', 'remindAt', 'remind_at', 'reminder', 'datetime', 'dateTime', 'when', 'at', 'dueTime', 'remindTime', 'list', 'listName', 'category', 'notes', 'details', 'completed', 'status', 'recurrence', 'created', 'updated'];
+const NOTE_ALIASES = ['name', 'text', 'content', 'note', 'list', 'category', 'created', 'updated'];
+const REPEAT_MAP = { daily: 'daily', day: 'daily', everyday: 'daily', weekdays: 'weekdays', weekday: 'weekdays', weekly: 'weekly', week: 'weekly', monthly: 'monthly', month: 'monthly', yearly: 'yearly', year: 'yearly', annually: 'yearly', annual: 'yearly' };
 function normalize(d) {
-  d.version = 1; d._about = ABOUT; d.lists ||= []; d.items ||= []; d.notes ||= []; d.deleted ||= {};
+  if (!d || typeof d !== 'object') d = {};
+  d.version = 1; d._about = ABOUT;
+  d.lists = Array.isArray(d.lists) ? d.lists : []; d.items = Array.isArray(d.items) ? d.items : [];
+  d.notes = Array.isArray(d.notes) ? d.notes : []; d.deleted = d.deleted && typeof d.deleted === 'object' ? d.deleted : {};
+  for (const k of ['reminders', 'tasks', 'todos', 'todo']) if (Array.isArray(d[k])) { d.items.push(...d[k]); delete d[k]; }
+  // lists
+  d.lists = d.lists.filter(l => l && (l.name || l.title || l.id)).map((l, n) => {
+    const name = String(l.name ?? l.title ?? l.id);
+    return { ...l, id: String(l.id ?? hashId('l-', name)), name, area: String(l.area ?? l.category ?? ''), color: /^#[0-9a-f]{3,8}$/i.test(l.color || '') ? l.color : COLORS[n % COLORS.length], order: Number.isFinite(+l.order) ? +l.order : n, updatedAt: toMs(l.updatedAt, 1) };
+  });
   if (!d.lists.find(l => l.id === 'inbox')) d.lists.unshift({ id: 'inbox', name: 'Inbox', area: '', color: '#6b6f76', order: 0, updatedAt: 1 });
-  const ids = new Set(d.lists.map(l => l.id));
-  d.items.forEach(i => { if (!ids.has(i.listId)) i.listId = 'inbox'; });
+  const findList = v => {
+    if (v == null || v === '') return 'inbox'; const s = String(v);
+    const byId = d.lists.find(l => l.id === s); if (byId) return byId.id;
+    const sl = slug(s.replace(/^#/, '')), byName = d.lists.find(l => slug(l.name) === sl); return byName ? byName.id : 'inbox';
+  };
+  // items
+  d.items = d.items.filter(i => i && typeof i === 'object').map(i => {
+    const text = String(i.text ?? i.title ?? i.name ?? i.task ?? i.content ?? i.description ?? '').trim() || '(untitled)';
+    let { date, time } = normDateTime(i.date ?? i.due ?? i.dueDate ?? i.due_date ?? i.remindAt ?? i.remind_at ?? i.reminder ?? i.datetime ?? i.dateTime ?? i.when ?? i.at);
+    const t2 = normTime(i.time ?? i.dueTime ?? i.remindTime); if (t2) time = t2;
+    if (time && !date) date = todayStr();
+    const pr = i.priority, prio = typeof pr === 'string' && isNaN(+pr) ? ({ low: 1, medium: 2, med: 2, normal: 0, none: 0, high: 3, urgent: 3 })[pr.toLowerCase()] ?? 0 : Math.max(0, Math.min(3, Math.round(+pr || 0)));
+    const created = toMs(i.createdAt ?? i.created, 1);
+    return {
+      ...omit(i, ITEM_ALIASES), id: String(i.id ?? hashId('x-', { text, date, time })), text, date, time,
+      listId: findList(i.listId ?? i.list ?? i.listName ?? i.category),
+      note: String(i.note ?? i.notes ?? i.details ?? ''), done: toBool(i.done ?? i.completed ?? i.status),
+      repeat: REPEAT_MAP[String(i.repeat ?? i.recurrence ?? '').toLowerCase().replace(/^every\s*/, '')] || null,
+      priority: prio, createdAt: created, updatedAt: toMs(i.updatedAt ?? i.updated, created), completedAt: i.completedAt ? toMs(i.completedAt, null) : null,
+    };
+  });
+  // notes
+  d.notes = d.notes.filter(n => n && typeof n === 'object').map(n => {
+    const title = String(n.title ?? n.name ?? '').trim(), body = String(n.body ?? n.text ?? n.content ?? n.note ?? '');
+    const lid = n.listId ?? n.list ?? n.category; const created = toMs(n.createdAt ?? n.created, 1);
+    return { ...omit(n, NOTE_ALIASES), id: String(n.id ?? hashId('n-', { title, body })), title, body, pinned: toBool(n.pinned), listId: lid ? (findList(lid) === 'inbox' && String(lid) !== 'inbox' ? null : findList(lid)) : null, createdAt: created, updatedAt: toMs(n.updatedAt ?? n.updated, created) };
+  });
   return d;
 }
+let data = normalize(loadJSON(STORE_KEY, null) || seed());
 const listById = id => data.lists.find(l => l.id === id) || data.lists.find(l => l.id === 'inbox');
 const sortedLists = () => [...data.lists].sort((a, b) => (a.id === 'inbox' ? -1 : b.id === 'inbox' ? 1 : (a.order ?? 0) - (b.order ?? 0)));
 const touch = o => { o.updatedAt = now(); return o; };
@@ -507,7 +571,7 @@ const renderSidebar = () => { renderRail(); renderBottomNav(); };
 function counts() {
   const t = todayStr(), open = data.items.filter(i => !i.done);
   return {
-    today: open.filter(i => i.date && i.date <= t).length,
+    today: open.filter(i => isOverdue(i) || i.date === t).length,
     overdue: open.filter(isOverdue).length,
     list: id => open.filter(i => i.listId === id).length,
   };
