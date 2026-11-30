@@ -3,9 +3,16 @@
 Lists, reminders and notes in one simple page. It's a single `index.html` with nothing to build or install.
 
 ## 1. Publish the app (GitHub Pages)
-1. Create a **public** repo, e.g. `daybook`, and upload `index.html` (and this README).
+1. Create a **public** repo, e.g. `daybook`, and upload **all** of these files together:
+   `index.html`, `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `README.md`
 2. Go to repo **Settings → Pages → Build and deployment**. Set **Source: Deploy from a branch**, **Branch: main / (root)** and save.
 3. After a minute or so, your app is live at `https://<your-username>.github.io/daybook/`.
+
+## Install it on your phone
+- **iPhone:** open the link in **Safari**, tap **Share**, then **Add to Home Screen**, then **Add**.
+- **Android:** open the link in **Chrome**, tap **⋮**, then **Install app** (or **Add to Home screen**).
+
+The installed app opens full-screen and works offline. On iPhone, it keeps its own storage, separate from Safari, so enter your sync details once more inside the installed app.
 
 ## 2. Keep your data private and synced
 The app page is public. Your data is not: it lives in a separate private repo.

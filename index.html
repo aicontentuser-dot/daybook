@@ -7,6 +7,12 @@
 <meta name="description" content="Daybook: lists, reminders and notes in one simple place.">
 <meta name="theme-color" content="#f6f4ef">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f6b4f'/%3E%3Cpath d='M20 33l8 8 16-18' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daybook">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -185,7 +191,8 @@ code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--hove
   .sidebar.open{transform:none}
   .backdrop.show{display:block;position:fixed;inset:0;background:rgba(20,18,14,.35);z-index:39}
   .icon-btn.menu-btn{display:grid}
-  .main{padding:16px 14px 110px}
+  .main{padding:calc(16px + env(safe-area-inset-top)) 14px 110px}
+  .sidebar{padding-top:calc(18px + env(safe-area-inset-top))}
   .topbar{align-items:center}
   .topbar .actions .btn span.lbl{display:none}
   .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:30}
@@ -596,7 +603,7 @@ const emptyState = (big, small) => `<div class="empty"><div class="big">${big}</
 function settingsHTML() {
   const base = location.origin + location.pathname;
   const link = `${base}#add=${encodeURIComponent('Buy milk tomorrow 9am #groceries')}`;
-  return `
+  return `${installCardHTML()}
   <div class="card">
     <h3>Sync across devices (GitHub)</h3>
     <p class="muted">Right now your data is saved <b>in this browser only</b>. To share it between your phone, your laptop and Instinct, connect a <b>private</b> GitHub repo. Daybook keeps everything in a single JSON file there.</p>
@@ -1001,6 +1008,8 @@ async function syncNow(manual) {
 /* ---------- add-links: page.html#add=Buy%20milk%20%23groceries ---------- */
 function handleHash() {
   const h = location.hash;
+  if (h === '#quick') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => $('#quick-input').focus(), 50); return; }
+  if (h.startsWith('#view=')) { const v = h.slice(6); history.replaceState(null, '', location.pathname + location.search); if (['today', 'upcoming', 'notes', 'settings'].includes(v)) nav(v); return; }
   if (h.startsWith('#add=')) {
     const text = decodeURIComponent(h.slice(5).replace(/\+/g, ' '));
     history.replaceState(null, '', location.pathname + location.search);
@@ -1011,6 +1020,28 @@ window.addEventListener('hashchange', handleHash);
 
 /* Small programmatic API for assistants running JS on the page */
 window.daybook = { add: text => quickAdd(text, { source: 'api' }), data: () => JSON.parse(JSON.stringify(data)), sync: () => syncNow(true) };
+
+/* ---------- install as an app (PWA) ---------- */
+let installPrompt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if (ui.view === 'settings') renderView(); });
+window.addEventListener('appinstalled', () => { installPrompt = null; toast('Daybook installed. Open it from your home screen. Remember to set up sync there too.', [], 8000); if (ui.view === 'settings') renderView(); });
+actions.install = async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; renderView(); };
+function installCardHTML() {
+  if (isStandalone()) return `<div class="card"><h3>Installed as an app ✓</h3><p class="muted">You're using Daybook from your home screen.${syncOn() ? '' : ' <b>Set up sync below</b>. On iPhone, the home-screen app keeps its own storage, separate from Safari.'}</p></div>`;
+  return `<div class="card">
+    <h3>Add Daybook to your home screen</h3>
+    <p class="muted">It then opens full-screen like a normal app, with its own icon, and works offline.</p>
+    ${installPrompt ? `<p><button class="btn primary" data-action="install">Install Daybook</button></p>` : ''}
+    <ol class="steps">
+      ${isIOS() ? '' : '<li><b>Android (Chrome):</b> tap the <b>⋮</b> menu (top right), then <b>Add to Home screen</b> or <b>Install app</b>, then <b>Install</b>.</li>'}
+      <li><b>iPhone (Safari):</b> tap the <b>Share</b> button (square with an arrow), scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+    </ol>
+    <p class="muted" style="font-size:13.5px">After installing, open Daybook from the home screen and enter your sync details once more. On iPhone, the installed app doesn't share storage with Safari.</p>
+  </div>`;
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 /* ---------- boot ---------- */
 render();
