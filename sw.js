@@ -1,7 +1,7 @@
 /* Daybook service worker: makes the app installable and usable offline.
    Strategy: network first (you always get the latest version when online),
    falling back to the cached copy when offline. GitHub sync calls are never cached. */
-const CACHE = 'daybook-v1';
+const CACHE = 'daybook-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (url.origin !== location.origin && !isFont) return;
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req, url.origin === location.origin ? { cache: 'no-cache' } : undefined).then(res => {
       if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
