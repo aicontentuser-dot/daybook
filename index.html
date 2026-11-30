@@ -69,6 +69,10 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 .lp-btn .count{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .lp-btn svg{color:var(--muted)}
 .lp-new{color:var(--muted);margin-top:8px}
+.note-filters{display:none}
+.linkish{border:0;background:none;color:var(--accent);padding:0;font:inherit;cursor:pointer}
+.chip-btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap;color:var(--muted)}
+.chip-btn.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--c,#888);flex:none;margin:0 3px}
 
 /* ---- top bar ---- */
@@ -230,6 +234,8 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
   .modal{place-items:end stretch;padding:0}
   .modal-card,.modal-card.wide{width:100%;border-radius:18px 18px 0 0;max-height:92vh;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
   .notes-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .note-filters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0 -12px;padding-left:12px;padding-right:12px;scrollbar-width:none}
+  .note-filters::-webkit-scrollbar{display:none}
 }
 </style>
 </head>
@@ -475,7 +481,7 @@ function restoreEntities(coll, objs) { objs.forEach(o => { delete data.deleted[o
 
 /* ---------- ui state ---------- */
 const prefs = loadJSON(PREF_KEY, { theme: 'auto', density: 'compact', showDone: {}, lastList: 'inbox' });
-const ui = { view: 'today', listId: null, query: '', showDone: prefs.showDone || {} };
+const ui = { view: 'today', listId: null, query: '', showDone: prefs.showDone || {}, noteFilter: prefs.noteFilter || 'all' };
 const phoneMQ = matchMedia('(max-width: 820px)');
 const isPhone = () => phoneMQ.matches;
 function applyTheme() {
@@ -490,7 +496,8 @@ phoneMQ.addEventListener?.('change', () => { if (ui.view === 'lists' && !isPhone
 /* ---------- rendering ---------- */
 function render() {
   const main = $('#main'), lists = ui.view === 'lists';
-  main.classList.toggle('split', lists);
+  main.classList.toggle('split', lists || ui.view === 'notes');
+  $('#quick-input').placeholder = ui.view === 'notes' ? 'Add a note…' : 'Add a task, reminder or note…';
   main.classList.toggle('show-pane', lists && !ui.listId);
   document.body.classList.toggle('list-detail', lists && !!ui.listId);
   renderRail(); renderListPane(); renderView(); renderBottomNav();
@@ -535,7 +542,10 @@ function renderBottomNav() {
   const n = navButtons('');
   $('#bottomnav').innerHTML = n.today + n.upcoming + n.lists + n.notes + n.settings;
 }
+const notesIn = f => f === 'all' ? data.notes : f === 'pinned' ? data.notes.filter(n => n.pinned) : f === 'none' ? data.notes.filter(n => !n.listId || !data.lists.some(l => l.id === n.listId)) : data.notes.filter(n => n.listId === f);
+const noteListId = () => (ui.view === 'lists' && ui.listId) ? ui.listId : (ui.view === 'notes' && !['all', 'pinned', 'none'].includes(ui.noteFilter)) ? ui.noteFilter : null;
 function renderListPane() {
+  if (ui.view === 'notes') return renderNotePane();
   if (ui.view !== 'lists') { $('#listpane').innerHTML = ''; return; }
   const c = counts(), groups = new Map();
   sortedLists().filter(l => l.id !== 'inbox').forEach(l => { const a = l.area || 'Other lists'; if (!groups.has(a)) groups.set(a, []); groups.get(a).push(l); });
@@ -546,6 +556,23 @@ function renderListPane() {
     ${row(listById('inbox'))}
     ${[...groups].map(([area, ls]) => `<div class="lp-label">${esc(area)}</div>${ls.map(row).join('')}`).join('')}
     <button class="lp-btn lp-new" data-action="new-list" aria-label="New list">${icon('plus', 16)}<span>New list</span></button>`;
+}
+function noteFilterTargets() {
+  // Lists that have notes, plus the current filter, grouped by area
+  const used = new Set(data.notes.map(n => n.listId).filter(Boolean));
+  return sortedLists().filter(l => used.has(l.id) || l.id === ui.noteFilter);
+}
+function renderNotePane() {
+  const f = ui.noteFilter, groups = new Map();
+  noteFilterTargets().forEach(l => { const a = l.id === 'inbox' ? 'Inbox' : (l.area || 'Other lists'); if (!groups.has(a)) groups.set(a, []); groups.get(a).push(l); });
+  const btn = (id, label, ic, n) => `<button class="lp-btn${f === id ? ' active' : ''}" data-action="note-filter" data-id="${id}" aria-label="Show notes: ${esc(label)}" aria-current="${f === id}">${ic}<span>${esc(label)}</span><span class="count">${n || ''}</span></button>`;
+  $('#listpane').innerHTML = `
+    <div class="lp-head"><h2>Notes</h2><button class="icon-btn" data-action="new-note" aria-label="New note" title="New note">${icon('plus', 19)}</button></div>
+    ${btn('all', 'All notes', icon('note', 17), data.notes.length)}
+    ${btn('pinned', 'Pinned', icon('pin', 15), notesIn('pinned').length)}
+    ${btn('none', 'Unfiled', icon('inbox', 17), notesIn('none').length)}
+    ${[...groups].map(([area, ls]) => `<div class="lp-label">${esc(area)}</div>${ls.map(l => btn(l.id, l.name, `<span class="dot" style="--c:${esc(l.color)}"></span>`, notesIn(l.id).length)).join('')}`).join('')}
+    <p class="muted" style="font-size:12px;padding:12px 10px 0;margin:0">Notes use the same lists and areas as your tasks. Pick a list for a note when you edit it.</p>`;
 }
 function ago(t) { const s = (now() - t) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; return Math.floor(s / 86400) + 'd ago'; }
 
@@ -572,12 +599,12 @@ function section(title, items, opts = {}) {
   return `<div class="section"><div class="section-head ${opts.cls || ''}">${title}<span class="n">${items.length}</span></div>
     <div class="card-list">${items.map(i => itemRow(i, opts)).join('')}</div></div>`;
 }
-function noteCard(n) {
-  const l = n.listId ? listById(n.listId) : null;
+function noteCard(n, { hideList = false } = {}) {
+  const l = n.listId && data.lists.some(x => x.id === n.listId) ? listById(n.listId) : null;
   return `<button class="note-card" style="${l ? `--c:${esc(l.color)}` : ''}" data-action="edit-note" data-id="${n.id}" aria-label="Open note ${esc(n.title || 'Untitled')}">
     <div class="note-title">${n.pinned ? icon('pin', 12) : ''}<span>${esc(n.title || 'Untitled')}</span></div>
     <div class="note-body">${esc(n.body)}</div>
-    <div class="note-date">${[l ? esc(l.name) : '', n.updatedAt > 1e12 ? ago(n.updatedAt) : ''].filter(Boolean).join(' · ')}</div></button>`;
+    <div class="note-date">${[l && !hideList ? esc(l.name) : '', n.updatedAt > 1e12 ? ago(n.updatedAt) : ''].filter(Boolean).join(' · ')}</div></button>`;
 }
 function setHeader(title, sub = '', actions = '') { $('#title').textContent = title; $('#subtitle').innerHTML = sub; $('#actions').innerHTML = actions; document.title = title + ' · Daybook'; }
 const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -617,16 +644,23 @@ function renderView() {
       const l = listById(ui.listId); ui.listId = l.id;
       const items = data.items.filter(i => i.listId === l.id), o = items.filter(i => !i.done).sort(byPrio), dn = items.filter(i => i.done).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
       setHeader(l.name, `${l.area ? esc(l.area) + ' · ' : ''}${o.length} open${dn.length ? ` · ${dn.length} done` : ''}`,
-        l.id === 'inbox' ? '' : `<button class="btn small" data-action="edit-list" data-id="${l.id}" aria-label="Edit list ${esc(l.name)}">${icon('edit', 13)}<span class="lbl">Edit</span></button>`);
+        `<button class="btn small" data-action="new-note" aria-label="New note in ${esc(l.name)}">${icon('note', 13)}<span class="lbl">Note</span></button>` +
+        (l.id === 'inbox' ? '' : `<button class="btn small" data-action="edit-list" data-id="${l.id}" aria-label="Edit list ${esc(l.name)}">${icon('edit', 13)}<span class="lbl">Edit</span></button>`));
       html += o.length ? `<div class="card-list">${o.map(i => itemRow(i, { showList: false })).join('')}</div>`
         : emptyState(dn.length ? 'All clear' : 'Empty list', `Anything you add while ${esc(l.name)} is open goes here.`);
       if (dn.length) html += doneToggle(l.id, dn, true);
+      const ln = notesIn(l.id).sort((a, b) => (b.pinned - a.pinned) || b.updatedAt - a.updatedAt);
+      if (ln.length) html += `<div class="section"><div class="section-head">Notes<span class="n">${ln.length}</span></div><div class="notes-grid">${ln.map(n => noteCard(n, { hideList: true })).join('')}</div></div>`;
     }
   }
   else if (v === 'notes') {
-    setHeader('Notes', `${data.notes.length} note${data.notes.length === 1 ? '' : 's'}`, `<button class="btn small primary" data-action="new-note" aria-label="New note">${icon('plus', 13)}<span class="lbl">New note</span></button>`);
-    const ns = [...data.notes].sort((a, b) => (b.pinned - a.pinned) || b.updatedAt - a.updatedAt);
-    html += ns.length ? `<div class="notes-grid">${ns.map(noteCard).join('')}</div>` : emptyState('No notes yet', 'Tap “New note”, or type “note: Wi-Fi password is on the router” in the quick-add box.');
+    let f = ui.noteFilter; if (!['all', 'pinned', 'none'].includes(f) && !data.lists.some(l => l.id === f)) f = ui.noteFilter = 'all';
+    const label = f === 'all' ? 'Notes' : f === 'pinned' ? 'Pinned notes' : f === 'none' ? 'Unfiled notes' : listById(f).name;
+    const ns = notesIn(f).sort((a, b) => (b.pinned - a.pinned) || b.updatedAt - a.updatedAt);
+    setHeader(label, `${ns.length} note${ns.length === 1 ? '' : 's'}${!['all', 'pinned', 'none'].includes(f) ? ` · <button class="linkish" data-action="open-list" data-id="${f}">open list</button>` : ''}`, `<button class="btn small primary" data-action="new-note" aria-label="New note">${icon('plus', 13)}<span class="lbl">New note</span></button>`);
+    const chip = (id, lbl) => `<button class="chip-btn${f === id ? ' active' : ''}" data-action="note-filter" data-id="${id}">${esc(lbl)}</button>`;
+    html += `<div class="note-filters" role="toolbar" aria-label="Filter notes">${chip('all', 'All')}${chip('pinned', 'Pinned')}${chip('none', 'Unfiled')}${noteFilterTargets().map(l => chip(l.id, l.name)).join('')}</div>`;
+    html += ns.length ? `<div class="notes-grid">${ns.map(n => noteCard(n, { hideList: !['all', 'pinned'].includes(f) })).join('')}</div>` : emptyState('No notes here yet', 'Type in the box above to add a note' + (['all', 'pinned', 'none'].includes(f) ? '.' : ` to ${esc(label)}.`));
   }
   else if (v === 'search') {
     const q = ui.query.toLowerCase().trim();
@@ -819,14 +853,15 @@ function resolveList(name) {
   if (!l) { const c = data.lists.filter(x => slug(x.name).startsWith(s)); if (c.length === 1) l = c[0]; }
   return l || null;
 }
+const asNote = text => ui.view === 'notes' && !/^(note|n)\s*:/i.test(text.trim()) ? 'note: ' + text : text;
 function quickAdd(text, { source } = {}) {
-  const p = parseQuick(text); if (!p.text) return null;
+  const p = parseQuick(source ? text : asNote(text)); if (!p.text) return null;
   let list = resolveList(p.listName), created = false;
   if (p.listName && !list) {
     const name = p.listName.replace(/[-_]/g, ' '); list = { id: uid(), name: name[0].toUpperCase() + name.slice(1), area: '', color: COLORS[data.lists.length % COLORS.length], order: data.lists.length, updatedAt: now() };
     data.lists.push(list); created = true;
   }
-  if (p.type === 'note') { const n = newNote(p.text, list?.id || null); toast(`Note created${source ? ' via link' : ''}`); return n; }
+  if (p.type === 'note') { const lid = list?.id || noteListId(); const n = newNote(p.text, lid); if (ui.view === 'notes' && ui.noteFilter === 'pinned') { n.pinned = true; touch(n); } toast(`Note created${lid ? ' in ' + esc(listById(lid).name) : ''}${source ? ' via link' : ''}`); return n; }
   const listId = list?.id || (ui.view === 'lists' && ui.listId ? ui.listId : 'inbox');
   const it = { id: uid(), listId, text: p.text, note: '', done: false, date: p.date, time: p.time, repeat: p.repeat, priority: p.priority, createdAt: now(), updatedAt: now(), completedAt: null };
   data.items.push(it); commit();
@@ -893,7 +928,8 @@ const actions = {
     const removed = removeEntities('items', i => i.listId === el.dataset.id && i.done); commit();
     toast(`Cleared ${removed.length} completed`, [{ label: 'Undo', fn: () => { restoreEntities('items', removed); commit(); } }]);
   },
-  'new-note': () => newNote('', ui.view === 'lists' ? ui.listId : null),
+  'new-note': () => { const n = newNote('', noteListId()); if (ui.noteFilter === 'pinned' && ui.view === 'notes') { n.pinned = true; touch(n); } },
+  'note-filter': el => { ui.noteFilter = el.dataset.id; prefs.noteFilter = ui.noteFilter; saveJSON(PREF_KEY, prefs); render(); window.scrollTo({ top: 0 }); },
   'edit-note': el => editNote(el.dataset.id),
   'pin-note': el => { const n = data.notes.find(x => x.id === el.dataset.id); if (!n) return; n.pinned = !n.pinned; touch(n); commit({ render: false }); el.innerHTML = icon('pin', 13) + (n.pinned ? 'Pinned' : 'Pin'); el.setAttribute('aria-pressed', n.pinned); },
   'delete-note': el => {
@@ -965,8 +1001,8 @@ document.addEventListener('submit', e => {
 function renderPreview(v) {
   const el = $('#qa-preview');
   if (!v.trim()) { el.innerHTML = document.activeElement?.id === 'quick-input' ? `<div class="qa-hint">Try “Call mom tomorrow 6pm #personal”, “Pay rent every month 1 dec !!” or “note: …”</div>` : ''; return; }
-  const p = parseQuick(v), c = [];
-  if (p.type === 'note') c.push(`<span class="chip accent">${icon('note', 12)}Note</span>`);
+  const p = parseQuick(asNote(v)), c = [];
+  if (p.type === 'note') { c.push(`<span class="chip accent">${icon('note', 12)}Note</span>`); const lid = p.listName ? null : noteListId(); if (lid) c.push(`<span class="chip"><span class="dot" style="--c:${esc(listById(lid).color)}"></span>${esc(listById(lid).name)}</span>`); }
   if (p.listName) { const l = resolveList(p.listName); c.push(`<span class="chip"><span class="dot" style="--c:${l ? esc(l.color) : 'var(--faint)'}"></span>${esc(l ? l.name : p.listName)}${l ? '' : ' (new list)'}</span>`); }
   else if (p.type === 'task') { const l = listById(ui.view === 'lists' && ui.listId ? ui.listId : 'inbox'); c.push(`<span class="chip"><span class="dot" style="--c:${esc(l.color)}"></span>${esc(l.name)}</span>`); }
   if (p.date) c.push(`<span class="chip today">${icon('cal', 12)}${fmtDay(p.date)}${p.time ? ', ' + fmtTime(p.time) : ''}</span>`);
