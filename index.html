@@ -160,6 +160,21 @@ body.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .hist-day{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 0 4px}
 .hist-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
 .hist-sum{font-size:12px}
+.today-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:4px 0 6px}
+.today-card{position:relative;border-radius:16px;padding:14px 16px 16px;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 13%,var(--panel)),var(--panel) 70%);border:1px solid color-mix(in srgb,var(--c) 22%,var(--line));overflow:hidden}
+.today-card::after{content:'';position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:color-mix(in srgb,var(--c) 10%,transparent);pointer-events:none}
+.tc-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.tc-label{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--c)}
+.tc-when{font-size:11.5px;color:var(--muted)} .tc-when.stale{color:var(--warn)}
+.tc-x{margin-left:auto;width:26px;height:26px;position:relative;z-index:1}
+.tc-body{cursor:pointer;position:relative;z-index:1}
+.tc-word{font:italic 600 30px/1.15 var(--serif);letter-spacing:-.01em;margin:2px 0 6px;overflow-wrap:break-word}
+.tc-extra{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin:-2px 0 6px}
+.tc-meaning{font-size:14.5px;line-height:1.5}
+.tc-example{margin:10px 0 0;padding:2px 0 2px 12px;border-left:3px solid color-mix(in srgb,var(--c) 55%,transparent);color:var(--muted);font-style:italic;font-size:13.5px;line-height:1.5}
+.tc-body>div:not(.tc-word){font-size:14px;line-height:1.55}
+.tc-toggle.on{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.tg-bar{display:flex;align-items:center;gap:10px;margin:12px 0 -4px}
 .cal-btn{margin:0 0 12px;color:var(--accent)}
 body.split-view .pane-btn{display:grid !important;margin-left:-6px}
 .tb-title h1.has-dot::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin:0 9px 3px 0;vertical-align:middle}
@@ -606,7 +621,7 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
 
 const STORE_KEY = 'daybook.data.v1', SYNC_KEY = 'daybook.sync.v1', PREF_KEY = 'daybook.prefs.v1', NOTIFIED_KEY = 'daybook.notified.v1';
 const COLORS = ['#3d7a5a','#c2613a','#3f6fb5','#8a5cb8','#c79a2b','#c24f6e','#3f9393','#6b6f76'];
-const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. steps: optional [{id,text,done}] sub-steps of a task. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body (lines like "- [ ] item" / "- [x] item" are checklist items),pinned,listId|null,createdAt,updatedAt}; a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). lists[]: {id,name,area,color,order,updatedAt}. settings: {tidyDays (remove completed tasks after N days, 0 = never), updatedAt}. Never remove the version or deleted fields.';
+const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. steps: optional [{id,text,done}] sub-steps of a task. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body (lines like "- [ ] item" / "- [x] item" are checklist items),pinned,listId|null,createdAt,updatedAt}; a note may have showOnToday:true to appear as a card on the Today page (for a table, the row whose date column is today is shown); a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). lists[]: {id,name,area,color,order,updatedAt}. settings: {tidyDays (remove completed tasks after N days, 0 = never), updatedAt}. Never remove the version or deleted fields.';
 
 /* ---------- tiny helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1084,7 +1099,17 @@ function renderView() {
     const doneToday = data.items.filter(i => i.done && i.completedAt && ymd(new Date(i.completedAt)) === t);
     const total = overdue.length + todays.length + doneToday.length, pct = total ? Math.round(doneToday.length / total * 100) : 0;
     setHeader('Today', `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTHS_LONG[d.getMonth()]}${total ? ` · ${doneToday.length} of ${total} done <span class="mini-bar" role="progressbar" aria-label="Today's progress" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>` : ''}`);
-    html += section('Overdue', overdue, { cls: 'danger', action: '<button class="linkish sh-act" data-action="overdue-today">Move all to today</button>' }) + section('Today', todays, { hideToday: true });
+    html += todayCardsHTML();
+    const ODA = { cls: 'danger', action: '<button class="linkish sh-act" data-action="overdue-today">Move all to today</button>' };
+    if (prefs.todayGroup === 'list' && overdue.length + todays.length) {
+      const due = [...overdue, ...todays], byL = new Map();
+      due.forEach(i => { if (!byL.has(i.listId)) byL.set(i.listId, []); byL.get(i.listId).push(i); });
+      html += `<div class="tg-bar">${tgToggle()}${overdue.length ? `<button class="linkish sh-act" data-action="overdue-today">Move overdue to today</button>` : ''}</div>`;
+      html += sortedLists().filter(l => byL.has(l.id)).map(l => section(`<button class="linkish nt-sec" data-action="open-list" data-id="${l.id}">${l.id === 'inbox' ? '' : `<span class="dot" style="--c:${esc(l.color)}"></span>`}${esc(l.name)}</button>`, byL.get(l.id).sort(byDue), { showList: false, hideToday: true })).join('');
+    } else {
+      if (overdue.length + todays.length) html += `<div class="tg-bar">${tgToggle()}</div>`;
+      html += section('Overdue', overdue, ODA) + section('Today', todays, { hideToday: true });
+    }
     if (!overdue.length && !todays.length) html += `<div class="section">${emptyState(total ? 'All done for today' : 'Nothing due today', total ? 'Nicely done.' : 'Add something above, or give a task a date.')}</div>`;
     if (doneToday.length) html += doneToggle('today', doneToday);
     const pinned = data.notes.filter(n => n.pinned).sort((a, b) => b.updatedAt - a.updatedAt);
@@ -1532,6 +1557,7 @@ function mountNoteViewer(id) {
   return mountView(`<div class="note-pane viewer" aria-label="${esc(n.title || 'Untitled')}">
     <div class="nv-head">
       <h2 class="nv-title">${esc(n.title || 'Untitled')}</h2>
+      <button type="button" class="btn small tc-toggle${showsOnToday(n) ? ' on' : ''}" data-action="today-toggle" data-id="${id}" aria-pressed="${showsOnToday(n)}" title="Show this on the Today page">${icon('sun', 13)}<span class="lbl">On Today</span></button>
       <button type="button" class="btn small" data-action="pin-note" data-id="${id}" aria-pressed="${!!n.pinned}" aria-label="${n.pinned ? 'Unpin' : 'Pin'}">${icon('pin', 13)}<span class="lbl">${n.pinned ? 'Pinned' : 'Pin'}</span></button>
       <button type="button" class="btn small primary" data-action="edit-note" data-id="${id}" aria-label="Edit">${icon('edit', 13)}<span class="lbl">Edit</span></button>
     </div>
@@ -1903,6 +1929,62 @@ window.addEventListener('hashchange', handleHash);
 window.daybook = { add: text => locked ? null : quickAdd(text, { source: 'api' }), data: () => locked ? null : JSON.parse(JSON.stringify(data)), sync: () => syncNow(true), get locked() { return locked; } };
 
 
+
+
+/* ---------- Today cards: any table/note can show on Today (e.g. Word of the Day) ---------- */
+const showsOnToday = n => n.showOnToday ?? /word\s*of\s*the\s*day/i.test(n.title || '');
+const colIdx = (cols, re) => cols.findIndex(c => re.test(String(c).toLowerCase()));
+function todayRow(n) { // -> { row, date, stale } : the row dated today, else the latest one before today, else the last row
+  const cols = n.columns || [], rows = (n.rows || []).filter(r => r.some(v => String(v).trim()));
+  if (!rows.length) return null;
+  const di = colIdx(cols, /date|day|when/), t = todayStr();
+  if (di >= 0) {
+    const dated = rows.map(r => ({ r, d: normDateTime(r[di]).date })).filter(x => x.d);
+    const exact = dated.find(x => x.d === t); if (exact) return { row: exact.r, date: t, stale: false };
+    const past = dated.filter(x => x.d < t).sort((a, b) => b.d.localeCompare(a.d))[0]; if (past) return { row: past.r, date: past.d, stale: true };
+  }
+  return { row: rows[rows.length - 1], date: null, stale: false };
+}
+function todayCardHTML(n) {
+  const l = n.listId && data.lists.some(x => x.id === n.listId) ? listById(n.listId) : null, t = todayStr();
+  const head = (extra = '') => `<div class="tc-head"><span class="tc-label">${esc(n.title || 'Untitled')}</span>${extra}
+      <button class="icon-btn tc-x" data-action="tc-hide" data-id="${n.id}" aria-label="Hide ${esc(n.title)} for today" title="Hide for today">${icon('x', 14)}</button></div>`;
+  if (n.type !== 'table') {
+    const lines = String(n.body || '').split('\n').filter(x => x.trim()).slice(0, 6);
+    if (!lines.length) return '';
+    return `<div class="today-card" style="--c:${l ? esc(l.color) : 'var(--accent)'}">${head()}<div class="tc-body" data-action="view-note" data-id="${n.id}" role="button" tabindex="0">${lines.map(x => `<div>${linkify(x)}</div>`).join('')}</div></div>`;
+  }
+  const pick = todayRow(n); if (!pick) return '';
+  const cols = n.columns || [], r = pick.row, val = i => i >= 0 ? String(r[i] ?? '').trim() : '';
+  const di = colIdx(cols, /date|day|when/);
+  let wi = colIdx(cols, /^(word|term|vocab|phrase|title|name)/); if (wi < 0) wi = cols.findIndex((_, i) => i !== di);
+  const mi = colIdx(cols, /mean|defin|desc/), ei = colIdx(cols, /exampl|sentence|usage|use/);
+  const extra = cols.map((c, i) => i).filter(i => ![di, wi, mi, ei].includes(i) && val(i));
+  const when = pick.stale ? `from ${/^(Yesterday|Today|Tomorrow)$/.test(fmtDay(pick.date)) ? fmtDay(pick.date).toLowerCase() : fmtDay(pick.date)}` : '';
+  return `<div class="today-card" style="--c:${l ? esc(l.color) : 'var(--accent)'}">${head(when ? `<span class="tc-when${pick.stale ? ' stale' : ''}">· ${esc(when)}</span>` : '')}
+    <div class="tc-body" data-action="view-note" data-id="${n.id}" role="button" tabindex="0" aria-label="Open ${esc(n.title)}">
+      <div class="tc-word">${esc(val(wi))}</div>
+      ${extra.length ? `<div class="tc-extra">${extra.map(i => `<span><b>${esc(cols[i])}:</b> ${esc(val(i))}</span>`).join('')}</div>` : ''}
+      ${val(mi) ? `<div class="tc-meaning">${linkify(val(mi))}</div>` : ''}
+      ${val(ei) ? `<blockquote class="tc-example">${linkify(val(ei))}</blockquote>` : ''}
+    </div></div>`;
+}
+function todayCardsHTML() {
+  const hidden = prefs.tcHidden || {}, t = todayStr();
+  const cards = data.notes.filter(n => showsOnToday(n) && hidden[n.id] !== t).sort((a, b) => (a.title || '').localeCompare(b.title || '')).map(todayCardHTML).filter(Boolean);
+  return cards.length ? `<div class="today-cards">${cards.join('')}</div>` : '';
+}
+const tgToggle = () => `<div class="seg seg-sm" role="group" aria-label="Group today's tasks"><button class="${prefs.todayGroup !== 'list' ? 'on' : ''}" data-action="today-group" data-g="time">By time</button><button class="${prefs.todayGroup === 'list' ? 'on' : ''}" data-action="today-group" data-g="list">By list</button></div>`;
+Object.assign(actions, {
+  'today-group': el => { prefs.todayGroup = el.dataset.g; saveJSON(PREF_KEY, prefs); renderView(); },
+  'tc-hide': el => { (prefs.tcHidden ||= {})[el.dataset.id] = todayStr(); saveJSON(PREF_KEY, prefs); renderView(); toast('Hidden for today. It comes back tomorrow.', [{ label: 'Undo', fn: () => { delete prefs.tcHidden[el.dataset.id]; saveJSON(PREF_KEY, prefs); renderView(); } }]); },
+  'today-toggle': el => {
+    const n = data.notes.find(x => x.id === el.dataset.id); if (!n) return;
+    n.showOnToday = !showsOnToday(n); touch(n); commit({ render: false });
+    el.classList.toggle('on', n.showOnToday); el.setAttribute('aria-pressed', n.showOnToday);
+    toast(n.showOnToday ? `“${esc(n.title || 'Untitled')}” will show on Today` : 'Removed from Today');
+  },
+});
 
 /* ---------- Upcoming: week view ---------- */
 function stepRepeat(rep, s) {
