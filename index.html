@@ -160,7 +160,22 @@ body.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .hist-day{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 0 4px}
 .hist-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
 .hist-sum{font-size:12px}
-.today-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:4px 0 6px}
+.today-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin:14px 0 6px}
+.today-card.compact{padding:9px 12px 10px;border-radius:13px}
+.today-card.compact::after{width:70px;height:70px;right:-24px;top:-24px}
+.today-card.compact .tc-head{margin-bottom:2px}
+.today-card.compact .tc-label{font-size:10px}
+.today-card.compact .tc-line{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.today-card.compact .tc-word{font:italic 600 18px/1.2 var(--serif)}
+.today-card.compact .tc-short{color:var(--muted);font-size:13.5px}
+.today-card.compact .tc-extra,.today-card.compact .tc-meaning,.today-card.compact .tc-example{display:none}
+.today-card.compact .tc-body>div:not(.tc-line):nth-child(n+3){display:none}
+.today-card.full .tc-short{display:none}
+.today-card.full .tc-line{margin:2px 0 6px}
+.tc-more{width:26px;height:26px;margin-left:auto;position:relative;z-index:1}
+.tc-more svg{transform:rotate(90deg);transition:transform .15s}
+.today-card.full .tc-more svg{transform:rotate(-90deg)}
+.tc-more+.tc-x{margin-left:0}
 .today-card{position:relative;border-radius:16px;padding:14px 16px 16px;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 13%,var(--panel)),var(--panel) 70%);border:1px solid color-mix(in srgb,var(--c) 22%,var(--line));overflow:hidden}
 .today-card::after{content:'';position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:color-mix(in srgb,var(--c) 10%,transparent);pointer-events:none}
 .tc-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
@@ -168,7 +183,7 @@ body.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .tc-when{font-size:11.5px;color:var(--muted)} .tc-when.stale{color:var(--warn)}
 .tc-x{margin-left:auto;width:26px;height:26px;position:relative;z-index:1}
 .tc-body{cursor:pointer;position:relative;z-index:1}
-.tc-word{font:italic 600 30px/1.15 var(--serif);letter-spacing:-.01em;margin:2px 0 6px;overflow-wrap:break-word}
+.tc-word{font:italic 600 24px/1.15 var(--serif);letter-spacing:-.01em;overflow-wrap:break-word}
 .tc-extra{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin:-2px 0 6px}
 .tc-meaning{font-size:14.5px;line-height:1.5}
 .tc-example{margin:10px 0 0;padding:2px 0 2px 12px;border-left:3px solid color-mix(in srgb,var(--c) 55%,transparent);color:var(--muted);font-style:italic;font-size:13.5px;line-height:1.5}
@@ -1099,7 +1114,7 @@ function renderView() {
     const doneToday = data.items.filter(i => i.done && i.completedAt && ymd(new Date(i.completedAt)) === t);
     const total = overdue.length + todays.length + doneToday.length, pct = total ? Math.round(doneToday.length / total * 100) : 0;
     setHeader('Today', `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTHS_LONG[d.getMonth()]}${total ? ` · ${doneToday.length} of ${total} done <span class="mini-bar" role="progressbar" aria-label="Today's progress" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>` : ''}`);
-    html += todayCardsHTML();
+    const cardsTop = prefs.tcPos === 'top'; if (cardsTop) html += todayCardsHTML();
     const ODA = { cls: 'danger', action: '<button class="linkish sh-act" data-action="overdue-today">Move all to today</button>' };
     if (prefs.todayGroup === 'list' && overdue.length + todays.length) {
       const due = [...overdue, ...todays], byL = new Map();
@@ -1112,6 +1127,7 @@ function renderView() {
     }
     if (!overdue.length && !todays.length) html += `<div class="section">${emptyState(total ? 'All done for today' : 'Nothing due today', total ? 'Nicely done.' : 'Add something above, or give a task a date.')}</div>`;
     if (doneToday.length) html += doneToggle('today', doneToday);
+    if (!cardsTop) html += todayCardsHTML();
     const pinned = data.notes.filter(n => n.pinned).sort((a, b) => b.updatedAt - a.updatedAt);
     if (pinned.length) html += `<div class="section"><div class="section-head">Pinned notes<span class="n">${pinned.length}</span></div><div class="notes-grid">${pinned.map(noteCard).join('')}</div></div>`;
     html += section('Inbox · no date', open.filter(i => i.listId === 'inbox' && !i.date).sort(byPrio));
@@ -1237,6 +1253,15 @@ function settingsHTML() {
     <p class="muted" style="margin-top:12px">Density</p>
     <div class="seg" role="radiogroup" aria-label="Density" style="max-width:320px">
       ${[['compact', 'Compact'], ['comfortable', 'Comfortable']].map(([v, l]) => `<label><input type="radio" name="density" value="${v}" ${(prefs.density || 'compact') === v ? 'checked' : ''} data-action="density">${l}</label>`).join('')}
+    </div>
+    <p class="muted" style="margin-top:12px">Cards on Today (e.g. Word of the Day)</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <div class="seg" role="radiogroup" aria-label="Where Today cards appear" style="min-width:240px">
+        ${[['bottom', 'Below tasks'], ['top', 'At the top']].map(([v, l]) => `<label><input type="radio" name="tcpos" value="${v}" ${(prefs.tcPos || 'bottom') === v ? 'checked' : ''} data-action="tc-pos">${l}</label>`).join('')}
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Today card size" style="min-width:200px">
+        ${[['compact', 'Compact'], ['full', 'Full']].map(([v, l]) => `<label><input type="radio" name="tcsize" value="${v}" ${(prefs.tcSize || 'compact') === v ? 'checked' : ''} data-action="tc-size-set">${l}</label>`).join('')}
+      </div>
     </div>
   </div>
 
@@ -1735,7 +1760,7 @@ const actions = {
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-action]'); if (!el) return;
-  if (el.dataset.action === 'theme' || el.dataset.action === 'density') return; // handled on change
+  if (['theme', 'density', 'tc-pos', 'tc-size-set'].includes(el.dataset.action)) return; // handled on change
   if (el.id === 'modal') return;
   const fn = actions[el.dataset.action]; if (fn) { if (el.tagName === 'BUTTON' && el.type !== 'submit') e.preventDefault(); fn(el, e); }
 });
@@ -1743,6 +1768,8 @@ $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') cl
 document.addEventListener('change', e => {
   if (e.target.dataset.action === 'theme') actions.theme(e.target);
   if (e.target.dataset.action === 'density') actions.density(e.target);
+  if (e.target.dataset.action === 'tc-pos') { prefs.tcPos = e.target.value; saveJSON(PREF_KEY, prefs); toast('Saved'); }
+  if (e.target.dataset.action === 'tc-size-set') { prefs.tcSize = e.target.value; saveJSON(PREF_KEY, prefs); toast('Saved'); }
   if (e.target.dataset.action === 'tidy-days') { data.settings = { ...data.settings, tidyDays: +e.target.value, updatedAt: now() }; const n = tidyCompleted(); commit(); toast(n ? `Saved · removed ${n} old completed task${n === 1 ? '' : 's'}` : 'Saved'); }
   if (e.target.id === 'repeat-sel') $('#repeat-custom').hidden = e.target.value !== 'custom';
   if (false && e.target.dataset.action === 'note-filter-select') { ui.noteFilter = e.target.value; prefs.noteFilter = ui.noteFilter; saveJSON(PREF_KEY, prefs); ui.noteId = null; ui.noteEdit = false; replaceNav(); render(); }
@@ -1947,12 +1974,14 @@ function todayRow(n) { // -> { row, date, stale } : the row dated today, else th
 }
 function todayCardHTML(n) {
   const l = n.listId && data.lists.some(x => x.id === n.listId) ? listById(n.listId) : null, t = todayStr();
+  const full = prefs.tcSize === 'full', cls = `today-card ${full ? 'full' : 'compact'}`;
   const head = (extra = '') => `<div class="tc-head"><span class="tc-label">${esc(n.title || 'Untitled')}</span>${extra}
+      <button class="icon-btn tc-more" data-action="tc-size" aria-expanded="${full}" aria-label="${full ? 'Show less' : 'Show more'}" title="${full ? 'Show less' : 'Show more'}">${icon('chev', 14)}</button>
       <button class="icon-btn tc-x" data-action="tc-hide" data-id="${n.id}" aria-label="Hide ${esc(n.title)} for today" title="Hide for today">${icon('x', 14)}</button></div>`;
   if (n.type !== 'table') {
     const lines = String(n.body || '').split('\n').filter(x => x.trim()).slice(0, 6);
     if (!lines.length) return '';
-    return `<div class="today-card" style="--c:${l ? esc(l.color) : 'var(--accent)'}">${head()}<div class="tc-body" data-action="view-note" data-id="${n.id}" role="button" tabindex="0">${lines.map(x => `<div>${linkify(x)}</div>`).join('')}</div></div>`;
+    return `<div class="${cls}" style="--c:${l ? esc(l.color) : 'var(--accent)'}">${head()}<div class="tc-body" data-action="view-note" data-id="${n.id}" role="button" tabindex="0">${lines.map(x => `<div>${linkify(x)}</div>`).join('')}</div></div>`;
   }
   const pick = todayRow(n); if (!pick) return '';
   const cols = n.columns || [], r = pick.row, val = i => i >= 0 ? String(r[i] ?? '').trim() : '';
@@ -1961,9 +1990,9 @@ function todayCardHTML(n) {
   const mi = colIdx(cols, /mean|defin|desc/), ei = colIdx(cols, /exampl|sentence|usage|use/);
   const extra = cols.map((c, i) => i).filter(i => ![di, wi, mi, ei].includes(i) && val(i));
   const when = pick.stale ? `from ${/^(Yesterday|Today|Tomorrow)$/.test(fmtDay(pick.date)) ? fmtDay(pick.date).toLowerCase() : fmtDay(pick.date)}` : '';
-  return `<div class="today-card" style="--c:${l ? esc(l.color) : 'var(--accent)'}">${head(when ? `<span class="tc-when${pick.stale ? ' stale' : ''}">· ${esc(when)}</span>` : '')}
+  return `<div class="${cls}" style="--c:${l ? esc(l.color) : 'var(--accent)'}">${head(when ? `<span class="tc-when${pick.stale ? ' stale' : ''}">· ${esc(when)}</span>` : '')}
     <div class="tc-body" data-action="view-note" data-id="${n.id}" role="button" tabindex="0" aria-label="Open ${esc(n.title)}">
-      <div class="tc-word">${esc(val(wi))}</div>
+      <div class="tc-line"><span class="tc-word">${esc(val(wi))}</span>${val(mi) ? `<span class="tc-short"> — ${esc(val(mi))}</span>` : ''}</div>
       ${extra.length ? `<div class="tc-extra">${extra.map(i => `<span><b>${esc(cols[i])}:</b> ${esc(val(i))}</span>`).join('')}</div>` : ''}
       ${val(mi) ? `<div class="tc-meaning">${linkify(val(mi))}</div>` : ''}
       ${val(ei) ? `<blockquote class="tc-example">${linkify(val(ei))}</blockquote>` : ''}
@@ -1976,6 +2005,7 @@ function todayCardsHTML() {
 }
 const tgToggle = () => `<div class="seg seg-sm" role="group" aria-label="Group today's tasks"><button class="${prefs.todayGroup !== 'list' ? 'on' : ''}" data-action="today-group" data-g="time">By time</button><button class="${prefs.todayGroup === 'list' ? 'on' : ''}" data-action="today-group" data-g="list">By list</button></div>`;
 Object.assign(actions, {
+  'tc-size': () => { prefs.tcSize = prefs.tcSize === 'full' ? 'compact' : 'full'; saveJSON(PREF_KEY, prefs); renderView(); },
   'today-group': el => { prefs.todayGroup = el.dataset.g; saveJSON(PREF_KEY, prefs); renderView(); },
   'tc-hide': el => { (prefs.tcHidden ||= {})[el.dataset.id] = todayStr(); saveJSON(PREF_KEY, prefs); renderView(); toast('Hidden for today. It comes back tomorrow.', [{ label: 'Undo', fn: () => { delete prefs.tcHidden[el.dataset.id]; saveJSON(PREF_KEY, prefs); renderView(); } }]); },
   'today-toggle': el => {
