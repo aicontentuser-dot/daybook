@@ -103,7 +103,26 @@ body.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .lp-btn .lp-drag{width:22px;height:22px;margin:0 -4px 0 0;opacity:0}
 .lp-btn:hover .lp-drag{opacity:1}
 .sh-act{margin-left:auto;font-size:12px;text-transform:none;letter-spacing:0;font-weight:500}
-.snooze-row{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+.snooze-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-4px 0 12px}
+.snz-l{font-size:12px;margin-right:2px}
+.nt-row{display:flex;align-items:center}
+.nt-row .lp-btn{flex:1;min-width:0;padding-left:4px}
+.nt-caret{border:0;background:none;width:22px;height:30px;flex:none;display:grid;place-items:center;color:var(--faint);border-radius:6px;padding:0}
+.nt-caret:hover{color:var(--ink);background:var(--hover)}
+.nt-caret svg{transition:transform .15s}
+.nt-group.open>.nt-row .nt-caret svg{transform:rotate(90deg)}
+.nt-notes{display:flex;flex-direction:column;margin:0 0 6px 22px;border-left:1px solid var(--line);padding-left:4px}
+.nt-note{display:flex;align-items:center;gap:7px;border:0;background:none;text-align:left;padding:5px 8px;border-radius:7px;font-size:13px;color:var(--muted);min-width:0;width:100%}
+.nt-note span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.nt-note svg{flex:none;color:var(--faint)}
+.nt-note:hover{background:var(--hover);color:var(--ink)}
+.nt-note.active{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
+.nt-note.active svg{color:var(--accent)}
+.lp-btn.sel{font-weight:600}
+.nt-sec{display:inline-flex;align-items:center;gap:7px;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;text-decoration:none}
+.nt-sec:hover{color:var(--accent)}
+.nt-sec .dot{width:8px;height:8px;margin:0}
+.lp-toggle{font-size:12.5px}
 .chip-btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap;color:var(--muted)}
 .chip-btn.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
 .qm-card{width:min(360px,100%)}
@@ -439,6 +458,7 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
   .topbar{min-height:44px}
   .tb-title{flex-direction:column;gap:0;align-items:flex-start}
   .tb-title h1{font-size:22px;max-width:100%}
+  .tb-title .sub{max-width:100%}
   .main.split .tb-title h1{font-size:19px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15;overflow-wrap:break-word}
   .main.split .actions .btn{padding:5px 8px}
   .tb-title .sub{font-size:12px}
@@ -464,6 +484,14 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
   .modal{place-items:end stretch;padding:0}
   .modal-card,.modal-card.wide{width:100%;border-radius:18px 18px 0 0;max-height:92vh;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
   .notes-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .main.split:not(.collapsed) .notes-grid{grid-template-columns:1fr}
+  .main.split .nt-caret{width:18px}
+  .main.split .nt-notes{margin-left:8px;padding-left:2px}
+  .main.split .nt-note svg{display:none}
+  .main.split .nt-note{font-size:12px;padding:7px 5px;align-items:flex-start}
+  .main.split .nt-note span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:break-word}
+  .main.split .nt-note svg{margin-top:2px}
+  .main.split .lp-toggle span{font-size:11.5px}
   .wk-grid{display:none}
   .wk-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 10px}
   .wk-daylist{display:block}
@@ -561,6 +589,9 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
     <symbol id="i-checkbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12 3 3 5-6"/></symbol>
     <symbol id="i-grip" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></symbol>
     <symbol id="i-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11M4 12h8M4 17h5M17 9V20M14 17l3 3 3-3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
   </defs>
 </svg>
@@ -877,7 +908,6 @@ function render() {
   if (ui.view === 'notes') {
     if (!['all', 'pinned', 'none'].includes(ui.noteFilter) && !data.lists.some(l => l.id === ui.noteFilter)) ui.noteFilter = 'all';
     if (ui.noteId && !data.notes.some(n => n.id === ui.noteId)) { ui.noteId = null; ui.noteEdit = false; replaceNav(); }
-    if (!ui.noteId && (!isPhone() || !paneHidden())) { const first = notesSorted(ui.noteFilter)[0]; if (first) { ui.noteId = first.id; replaceNav(); } }
   }
   main.classList.toggle('split', split);
   main.classList.toggle('collapsed', split && paneHidden());
@@ -937,7 +967,9 @@ function renderListPane() {
   if (ui.view === 'notes') return renderNotePane();
   if (ui.view !== 'lists') { $('#listpane').innerHTML = ''; return; }
   const c = counts(), groups = new Map();
-  sortedLists().filter(l => l.id !== 'inbox').forEach(l => { const a = l.area || 'Other lists'; if (!groups.has(a)) groups.set(a, []); groups.get(a).push(l); });
+  const noteOnly = l => l.id !== 'inbox' && !data.items.some(i => i.listId === l.id) && data.notes.some(n => n.listId === l.id);
+  const nOnly = data.lists.filter(noteOnly).length, hideNO = !!prefs.hideNoteOnly;
+  sortedLists().filter(l => l.id !== 'inbox' && !(hideNO && noteOnly(l) && l.id !== ui.listId)).forEach(l => { const a = l.area || 'Other lists'; if (!groups.has(a)) groups.set(a, []); groups.get(a).push(l); });
   const row = l => `<button class="lp-btn${ui.listId === l.id ? ' active' : ''}" style="--c:${esc(l.color)}" data-action="open-list" data-id="${l.id}" aria-label="Open list ${esc(l.name)}" aria-current="${ui.listId === l.id}">
       ${l.id === 'inbox' ? icon('inbox', 17) : `<span class="dot" style="--c:${esc(l.color)}"></span>`}<span>${esc(l.name)}</span><span class="count">${c.list(l.id) || ''}</span>${l.id === 'inbox' ? '' : `<span class="drag-h lp-drag" title="Drag to reorder">${icon('grip', 14)}</span>`}</button>`;
   $('#listpane').innerHTML = `
@@ -945,6 +977,7 @@ function renderListPane() {
     ${row(listById('inbox'))}
     ${[...groups].map(([area, ls]) => `<div class="lp-label">${esc(area)}</div><div class="lp-group">${ls.map(row).join('')}</div>`).join('')}
     <button class="lp-btn lp-new" data-action="new-list" aria-label="New list">${icon('plus', 16)}<span>New list</span></button>
+    ${nOnly ? `<button class="lp-btn lp-new lp-toggle" data-action="toggle-note-only" aria-pressed="${hideNO}">${icon('eye', 15)}<span>${hideNO ? `Show ${nOnly} list${nOnly === 1 ? '' : 's'} with only notes` : 'Hide lists with only notes'}</span></button>` : ''}
     <button class="lp-btn lp-new lp-settings" data-action="nav" data-view="settings" aria-label="Settings">${icon('gear', 16)}<span>Settings</span></button>`;
 }
 function noteFilterTargets() {
@@ -959,26 +992,46 @@ function noteSnippet(n) {
   const p = ckProgress(n.body); const text = (n.body || '').split('\n').map(x => x.replace(CK_RE, '$3').trim()).filter(Boolean).slice(0, 2).join(' · ');
   return (p ? `☑ ${p} · ` : '') + (text || 'No text yet');
 }
-function notesListHTML() {
-  const f = ui.noteFilter, ns = notesSorted(f), showList = ['all', 'pinned', 'none'].includes(f) && f !== 'none';
-  const opt = (v, l, n) => `<option value="${esc(v)}" ${f === v ? 'selected' : ''}>${esc(l)} (${n})</option>`;
-  const sel = `<select class="np-cat" data-action="note-filter-select" aria-label="Show notes from">
-      ${opt('all', 'All notes', data.notes.length)}${opt('pinned', 'Pinned', notesIn('pinned').length)}${opt('none', 'Unfiled', notesIn('none').length)}
-      ${noteFilterTargets().length ? `<optgroup label="By list">${noteFilterTargets().map(l => opt(l.id, (l.area ? l.area + ' › ' : '') + l.name, notesIn(l.id).length)).join('')}</optgroup>` : ''}
-    </select>`;
-  const item = n => { const l = n.listId && data.lists.some(x => x.id === n.listId) ? listById(n.listId) : null;
-    return `<button class="np-item${ui.noteId === n.id ? ' active' : ''}" style="--c:${l ? esc(l.color) : 'var(--accent)'}" data-action="view-note" data-id="${n.id}" aria-label="Open ${esc(n.title || 'Untitled')}" aria-current="${ui.noteId === n.id}">
-      <span class="np-title">${n.pinned ? icon('pin', 11) : ''}${n.type === 'table' ? icon('table', 12) : ''}<span>${esc(n.title || 'Untitled')}</span></span>
-      <span class="np-snip">${esc(noteSnippet(n))}</span>
-      <span class="np-meta">${[showList && l ? `<span class="dot"></span>${esc(l.name)}` : '', n.updatedAt > 1e12 ? ago(n.updatedAt) : ''].filter(Boolean).join(' · ')}</span></button>`; };
-  return `${sel}<div class="np-list">${ns.length ? ns.map(item).join('') : `<p class="muted np-empty">No notes here yet. Use + to add one.</p>`}</div>`;
+const isListFilter = f => !['all', 'pinned', 'none'].includes(f);
+const filterLabel = f => f === 'all' ? 'All notes' : f === 'pinned' ? 'Pinned' : f === 'none' ? 'Unfiled' : listById(f).name;
+function notesTreeHTML() {
+  const f = ui.noteFilter, cur = ui.noteId ? data.notes.find(n => n.id === ui.noteId) : null, open = prefs.ntOpen || {};
+  const fixed = (id, label, ic, n) => `<button class="lp-btn${f === id ? (ui.noteId ? ' sel' : ' active') : ''}" data-action="note-filter" data-id="${id}" aria-current="${f === id}">${ic}<span>${label}</span><span class="count">${n || ''}</span></button>`;
+  const noteRow = n => `<button class="nt-note${ui.noteId === n.id ? ' active' : ''}" data-action="view-note" data-id="${n.id}" aria-label="Open ${esc(n.title || 'Untitled')}">${n.type === 'table' ? icon('table', 12) : ckProgress(n.body) ? icon('checkbox', 12) : icon('note', 12)}<span>${esc(n.title || 'Untitled')}</span>${n.pinned ? icon('pin', 10) : ''}</button>`;
+  const group = (id, label, lead, color) => {
+    const ns = notesSorted(id); if (!ns.length) return '';
+    const isOpen = open[id] ?? (cur && (cur.listId || 'none') === id) ?? false;
+    return `<div class="nt-group${isOpen ? ' open' : ''}"><div class="nt-row">
+        <button class="nt-caret" data-action="nt-toggle" data-id="${id}" aria-expanded="${!!isOpen}" aria-label="${isOpen ? 'Hide' : 'Show'} notes in ${esc(label)}">${icon('chev', 13)}</button>
+        <button class="lp-btn${f === id ? (ui.noteId ? ' sel' : ' active') : ''}" style="--c:${esc(color || 'var(--accent)')}" data-action="note-filter" data-id="${id}" aria-current="${f === id}">${lead}<span>${esc(label)}</span><span class="count">${ns.length}</span></button></div>
+      ${isOpen ? `<div class="nt-notes">${ns.map(noteRow).join('')}</div>` : ''}</div>`;
+  };
+  const groups = new Map();
+  sortedLists().filter(l => l.id !== 'inbox' && notesIn(l.id).length).forEach(l => { const a = l.area || 'Other lists'; if (!groups.has(a)) groups.set(a, []); groups.get(a).push(l); });
+  return `${fixed('all', 'All notes', icon('note', 16), data.notes.length)}${fixed('pinned', 'Pinned', icon('pin', 14), notesIn('pinned').length)}
+    ${group('inbox', 'Inbox', icon('inbox', 16))}
+    ${[...groups].map(([area, ls]) => `<div class="lp-label">${esc(area)}</div>${ls.map(l => group(l.id, l.name, `<span class="dot" style="--c:${esc(l.color)}"></span>`, l.color)).join('')}`).join('')}
+    ${notesIn('none').length ? `<div class="lp-label">Not in a list</div>${group('none', 'Unfiled', icon('inbox', 16))}` : ''}`;
+}
+function notesOverviewHTML(f) {
+  const grid = (ns, opts) => `<div class="notes-grid">${ns.map(n => noteCard(n, opts)).join('')}</div>`;
+  if (!data.notes.length) return emptyState('No notes yet', 'Add one with <b>Note</b> or <b>Table</b>, or type “note: …”, “checklist: …” or “table: …” in the quick-add box.');
+  if (f !== 'all') {
+    const ns = notesSorted(f);
+    return ns.length ? grid(ns, { hideList: f !== 'pinned' }) : emptyState(`No notes in ${esc(filterLabel(f))} yet`, 'Use <b>Note</b> or <b>Table</b> above to add one here.');
+  }
+  const sec = (id, label, ns, color) => ns.length ? `<div class="section"><div class="section-head"><button class="linkish nt-sec" data-action="note-filter" data-id="${id}">${color ? `<span class="dot" style="--c:${esc(color)}"></span>` : ''}${esc(label)}</button><span class="n">${ns.length}</span></div>${grid(ns, { hideList: true })}</div>` : '';
+  const unpinned = id => notesSorted(id).filter(n => !n.pinned);
+  return sec('pinned', 'Pinned', notesSorted('pinned'))
+    + sortedLists().map(l => sec(l.id, l.name, unpinned(l.id), l.id === 'inbox' ? '' : l.color)).join('')
+    + sec('none', 'Unfiled', unpinned('none'));
 }
 function renderNotePane() {
   $('#listpane').innerHTML = `
     <div class="lp-head"><h2>Notes</h2>
       <button class="icon-btn" data-action="new-table" aria-label="New table" title="New table">${icon('table', 18)}</button>
       <button class="icon-btn" data-action="new-note" aria-label="New note" title="New note">${icon('plus', 19)}</button></div>
-    ${notesListHTML()}
+    ${notesTreeHTML()}
     <button class="lp-btn lp-new lp-settings" data-action="nav" data-view="settings" aria-label="Settings">${icon('gear', 16)}<span>Settings</span></button>`;
 }
 function itemRow(it, { showList = true, hideToday = false, showSteps = false, drag = false } = {}) {
@@ -1016,7 +1069,7 @@ function noteCard(n, { hideList = false } = {}) {
   return `<button class="note-card" style="${l ? `--c:${esc(l.color)}` : ''}" data-action="view-note" data-id="${n.id}" aria-label="Open ${esc(n.title || 'Untitled')}">
     <div class="note-title">${n.pinned ? icon('pin', 12) : ''}${n.type === 'table' ? icon('table', 13) : ''}<span>${esc(n.title || 'Untitled')}</span></div>
     ${n.type === 'table' ? tablePreview(n) : `<div class="note-body">${esc(n.body)}</div>`}
-    <div class="note-date">${[n.type === 'table' ? `${(n.rows || []).length} rows` : '', l && !hideList ? esc(l.name) : '', n.updatedAt > 1e12 ? ago(n.updatedAt) : ''].filter(Boolean).join(' · ')}</div></button>`;
+    <div class="note-date">${[n.type === 'table' ? `${(n.rows || []).length} row${(n.rows || []).length === 1 ? '' : 's'}` : '', l && !hideList ? esc(l.name) : '', n.updatedAt > 1e12 ? ago(n.updatedAt) : ''].filter(Boolean).join(' · ')}</div></button>`;
 }
 function setHeader(title, sub = '', actions = '', color = '') { const h = $('#title'); h.textContent = title; h.classList.toggle('has-dot', !!color); h.style.setProperty('--c', color || 'transparent'); $('#subtitle').innerHTML = sub; $('#actions').innerHTML = actions; document.title = title + ' · Daybook'; }
 const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -1073,8 +1126,9 @@ function renderView() {
   }
   else if (v === 'notes') {
     const f = ui.noteFilter, label = f === 'all' ? 'Notes' : f === 'pinned' ? 'Pinned notes' : f === 'none' ? 'Unfiled notes' : listById(f).name;
-    const cnt = notesIn(f).length;
-    setHeader(label, `${cnt} note${cnt === 1 ? '' : 's'}${!['all', 'pinned', 'none'].includes(f) ? ` · <button class="linkish" data-action="open-list" data-id="${f}">open list</button>` : ''}`,
+    const inF = notesIn(f), tCnt = inF.filter(n => n.type === 'table').length, nCnt = inF.length - tCnt;
+    const counts2 = [nCnt ? `${nCnt} note${nCnt === 1 ? '' : 's'}` : '', tCnt ? `${tCnt} table${tCnt === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') || 'Empty';
+    setHeader(label, ui.noteId ? `<button class="linkish" data-action="note-filter" data-id="${f}">‹ All in ${esc(filterLabel(f))}</button>` : `${counts2}${isListFilter(f) && f !== 'inbox' ? ` · <button class="linkish" data-action="open-list" data-id="${f}">open tasks</button>` : ''}`,
       `<button class="btn small" data-action="new-table" aria-label="New table">${icon('table', 13)}<span class="lbl">Table</span></button><button class="btn small primary" data-action="new-note" aria-label="New note">${icon('plus', 13)}<span class="lbl">Note</span></button>`,
       !['all', 'pinned', 'none'].includes(f) ? listById(f).color : '');
     if (ui.noteId) {
@@ -1087,7 +1141,7 @@ function renderView() {
       ui.noteFocusBody = false;
       return;
     }
-    html += isPhone() ? `<div class="notes-index">${notesListHTML()}</div>` : emptyState('No notes yet', 'Add one with <b>Note</b> or <b>Table</b>, or type in the box above.');
+    html += notesOverviewHTML(f);
   }
   else if (v === 'search') {
     const q = ui.query.toLowerCase().trim();
@@ -1184,8 +1238,8 @@ function openModal(html, onMount) {
 }
 function closeModal(fromPop) { const m = $('#modal'); if (m.hidden) return; modalCleanup?.(); modalCleanup = null; m.hidden = true; m.innerHTML = ''; if (fromPop !== true && history.state?.m) replaceNav(); }
 /* ---- screen history: the phone's back gesture steps back through screens instead of leaving the app ---- */
-const curNav = () => ({ v: ui.view, l: ui.listId || null, n: ui.noteId || null, e: !!ui.noteEdit });
-const navKey = st => JSON.stringify([st?.v, st?.l || null, st?.n || null, !!st?.e]);
+const curNav = () => ({ v: ui.view, l: ui.listId || null, n: ui.noteId || null, e: !!ui.noteEdit, f: ui.view === 'notes' ? ui.noteFilter : null });
+const navKey = st => JSON.stringify([st?.v, st?.l || null, st?.n || null, !!st?.e, st?.v === 'notes' ? st?.f || null : null]);
 function pushNav() { const h = history.state; if (h && !h.m && !h.d && navKey(h) === navKey(curNav())) return; history.pushState(curNav(), ''); }
 function replaceNav() { history.replaceState(curNav(), ''); }
 const drawerOpen = () => document.body.classList.contains('drawer-open');
@@ -1197,7 +1251,7 @@ window.addEventListener('popstate', e => {
   if (!$('#modal').hidden && !st?.m) { closeModal(true); changed = true; }
   if (drawerOpen() && !st?.d) { closeDrawer(true); changed = true; }
   if (st && navKey(st) !== navKey(curNav())) {
-    ui.view = st.v === 'search' && !ui.query.trim() ? 'today' : st.v; ui.listId = st.l; ui.noteId = st.n; ui.noteEdit = !!st.e;
+    ui.view = st.v === 'search' && !ui.query.trim() ? 'today' : st.v; ui.listId = st.l; ui.noteId = st.n; ui.noteEdit = !!st.e; if (st.f) ui.noteFilter = st.f;
     if (ui.view !== 'search') { ui.query = ''; $('#search-input').value = ''; document.body.classList.remove('searching'); }
     render(); window.scrollTo({ top: 0 }); changed = true;
   }
@@ -1214,7 +1268,7 @@ function editItem(id) {
       <label class="field"><span>Date</span><input type="date" name="date" value="${esc(it.date || '')}"></label>
       <label class="field"><span>Time (makes it a reminder)</span><input type="time" name="time" value="${esc(it.time || '')}"></label>
     </div>
-    <div class="snooze-row" role="group" aria-label="Quick dates">${[['Today', 0], ['Tomorrow', 1], ['Next week', 7], ['No date', null]].map(([l2, d]) => `<button type="button" class="chip-btn" data-snz="${d === null ? '' : d}">${l2}</button>`).join('')}</div>
+    <div class="snooze-row" role="group" aria-label="Snooze"><span class="muted snz-l">Snooze</span>${SNOOZES.map(([k, l2]) => `<button type="button" class="chip-btn" data-snz="${k}">${l2}</button>`).join('')}</div>
     <div class="row2">
       <label class="field"><span>List</span><select name="listId">${listOptions(it.listId)}</select></label>
       <label class="field"><span>Repeat</span><select name="repeat" id="repeat-sel"><option value="">Never</option>${Object.entries(REPEAT_LABEL).map(([k, v]) => `<option value="${k}" ${it.repeat === k ? 'selected' : ''}>${v}</option>`).join('')}<option value="custom" ${it.repeat && !REPEAT_LABEL[it.repeat] ? 'selected' : ''}>Custom…</option></select></label>
@@ -1573,8 +1627,7 @@ function armed(el, label) {
   return false;
 }
 function nav(view, listId) {
-  ui.view = view;
-  if (view !== 'notes') { ui.noteId = null; ui.noteEdit = false; }
+  ui.view = view; ui.noteId = null; ui.noteEdit = false;
   if (view === 'lists') {
     ui.listId = listId || (data.lists.some(l => l.id === prefs.lastList) ? prefs.lastList : 'inbox');
     prefs.lastList = ui.listId; saveJSON(PREF_KEY, prefs);
@@ -1584,7 +1637,7 @@ function nav(view, listId) {
 }
 function openNote(id, edit = false) {
   const n = data.notes.find(x => x.id === id); if (!n) return;
-  if (!notesIn(ui.noteFilter).some(x => x.id === id)) { ui.noteFilter = 'all'; prefs.noteFilter = 'all'; saveJSON(PREF_KEY, prefs); }
+  if (!notesIn(ui.noteFilter).some(x => x.id === id)) { ui.noteFilter = n.listId && data.lists.some(l => l.id === n.listId) ? n.listId : 'none'; prefs.noteFilter = ui.noteFilter; saveJSON(PREF_KEY, prefs); }
   ui.view = 'notes'; ui.listId = null; ui.noteId = id; ui.noteEdit = !!edit;
   ui.query = ''; $('#search-input').value = ''; document.body.classList.remove('searching');
   closeDrawer(); pushNav(); render(); window.scrollTo({ top: 0 });
@@ -1626,7 +1679,11 @@ const actions = {
   },
   'new-table': () => { const n = newNote('', noteListId(), 'table'); if (ui.noteFilter === 'pinned' && ui.view === 'notes') { n.pinned = true; touch(n); } },
   'new-note': () => { const n = newNote('', noteListId()); if (ui.noteFilter === 'pinned' && ui.view === 'notes') { n.pinned = true; touch(n); } },
-  'note-filter': el => { ui.noteFilter = el.dataset.id; prefs.noteFilter = ui.noteFilter; saveJSON(PREF_KEY, prefs); render(); window.scrollTo({ top: 0 }); },
+  'note-filter': el => { const id = el.dataset.id; ui.noteFilter = id; prefs.noteFilter = id; if (isListFilter(id) || id === 'none') (prefs.ntOpen ||= {})[id] = true; saveJSON(PREF_KEY, prefs);
+    if (ui.view !== 'notes') ui.view = 'notes'; ui.listId = null; ui.noteId = null; ui.noteEdit = false; pushNav(); render(); window.scrollTo({ top: 0 }); },
+  'nt-toggle': el => { const id = el.dataset.id, o = (prefs.ntOpen ||= {}); const cur = ui.noteId ? data.notes.find(n => n.id === ui.noteId) : null;
+    const isOpen = o[id] ?? (cur && (cur.listId || 'none') === id) ?? false; o[id] = !isOpen; saveJSON(PREF_KEY, prefs); renderListPane(); },
+  'toggle-note-only': () => { prefs.hideNoteOnly = !prefs.hideNoteOnly; saveJSON(PREF_KEY, prefs); renderListPane(); },
   'edit-note': el => { const id = el.dataset.id || ui.noteId; if (ui.view !== 'notes' || ui.noteId !== id) return openNote(id, true); ui.noteEdit = true; pushNav(); render(); },
   'view-note': el => openNote(el.dataset.id),
   'pin-set': () => pinModal('set'), 'pin-change': () => pinModal('change'), 'pin-off': () => pinModal('off'), 'lock-now': () => lockNow(),
@@ -1662,7 +1719,7 @@ document.addEventListener('change', e => {
   if (e.target.dataset.action === 'density') actions.density(e.target);
   if (e.target.dataset.action === 'tidy-days') { data.settings = { ...data.settings, tidyDays: +e.target.value, updatedAt: now() }; const n = tidyCompleted(); commit(); toast(n ? `Saved · removed ${n} old completed task${n === 1 ? '' : 's'}` : 'Saved'); }
   if (e.target.id === 'repeat-sel') $('#repeat-custom').hidden = e.target.value !== 'custom';
-  if (e.target.dataset.action === 'note-filter-select') { ui.noteFilter = e.target.value; prefs.noteFilter = ui.noteFilter; saveJSON(PREF_KEY, prefs); ui.noteId = null; ui.noteEdit = false; replaceNav(); render(); }
+  if (false && e.target.dataset.action === 'note-filter-select') { ui.noteFilter = e.target.value; prefs.noteFilter = ui.noteFilter; saveJSON(PREF_KEY, prefs); ui.noteId = null; ui.noteEdit = false; replaceNav(); render(); }
   if (e.target.id === 'import-file') importFile(e.target.files[0]);
   if (e.target.dataset.action === 'lock-after' && lockCfg) { lockCfg.after = +e.target.value; saveJSON(LOCK_KEY, lockCfg); toast('Saved'); }
 });
@@ -1738,8 +1795,7 @@ function checkReminders() {
     if (at > t || notified[it.id] === key) return;
     notified[it.id] = key;
     if (t - at > 2 * 36e5) return; // too old, don't nag
-    const snooze = () => { const d = new Date(now() + 10 * 6e4); it.date = ymd(d); it.time = pad(d.getHours()) + ':' + pad(d.getMinutes()); touch(it); commit(); };
-    toast(`⏰ ${esc(it.text)}`, [{ label: 'Done', fn: () => toggleItem(it.id) }, { label: 'Snooze 10m', fn: snooze }], 0);
+    toast(`⏰ ${esc(it.text)}`, [{ label: 'Done', fn: () => toggleItem(it.id) }, { label: '30 mins', fn: () => snoozeItem(it.id, '30m') }, { label: '2 hrs', fn: () => snoozeItem(it.id, '2h') }], 0);
     if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
       try { new Notification('Daybook reminder', { body: it.text, tag: it.id }); } catch {}
     }
@@ -1904,6 +1960,19 @@ function setDay(it, days) { // days: number of days from today, or null to clear
   touch(it);
 }
 const snoozeLabel = d => d === null ? 'no date' : d === 0 ? 'today' : d === 1 ? 'tomorrow' : fmtDay(addDays(todayStr(), d));
+const SNOOZES = [['30m', '30 mins'], ['2h', '2 hours'], ['1d', 'Tomorrow'], ['7d', 'Next week']];
+function snoozeTarget(it, spec) { // -> {date, time}
+  const n = parseInt(spec, 10), u = spec.slice(-1);
+  if (u === 'm' || u === 'h') { const d = new Date(now() + n * (u === 'm' ? 6e4 : 36e5)); return { date: ymd(d), time: pad(d.getHours()) + ':' + pad(d.getMinutes()) }; }
+  return { date: addDays(todayStr(), n), time: it.time || null };
+}
+function snoozeItem(id, spec) {
+  const it = data.items.find(i => i.id === id); if (!it) return;
+  const prev = { date: it.date, time: it.time }, t = snoozeTarget(it, spec);
+  it.date = t.date; it.time = t.time; touch(it); commit();
+  const label = /[mh]$/.test(spec) ? `Snoozed until ${fmtTime(t.time)}${t.date !== todayStr() ? ' ' + fmtDay(t.date).toLowerCase() : ''}` : `Moved to ${fmtDay(t.date).toLowerCase() === 'tomorrow' ? 'tomorrow' : fmtDay(t.date)}`;
+  toast(label, [{ label: 'Undo', fn: () => { Object.assign(it, prev); touch(it); commit(); } }]);
+}
 function snooze(id, days) {
   const it = data.items.find(i => i.id === id); if (!it) return;
   const prev = { date: it.date, time: it.time }; setDay(it, days); commit();
@@ -1932,13 +2001,14 @@ Object.assign(actions, {
     else if (a === 'edit') editItem(id);
     else if (a === 'cal') actions['add-calendar'](el);
     else if (a === 'del') { const removed = removeEntities('items', x => x.id === id); commit(); toast('Deleted', [{ label: 'Undo', fn: () => { restoreEntities('items', removed); commit(); } }]); }
+    else if (/^\d+[mhd]$/.test(a)) snoozeItem(id, a);
     else snooze(id, a === 'none' ? null : +a);
   },
 });
 // quick-date chips inside the task sheet
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-snz]'); if (!b) return; const f = b.closest('form'); if (!f) return;
-  const v = b.dataset.snz; f.elements.date.value = v === '' ? '' : addDays(todayStr(), +v); if (v === '') f.elements.time.value = '';
+  const t = snoozeTarget({ time: f.elements.time.value || null }, b.dataset.snz); f.elements.date.value = t.date; f.elements.time.value = t.time || '';
   f.querySelectorAll('[data-snz]').forEach(x => x.classList.toggle('active', x === b));
 });
 // press-and-hold (phones) or right-click (computers) on a task: quick actions
@@ -1949,8 +2019,8 @@ function quickMenu(id) {
     <div class="qm-title">${esc(it.text)}</div>
     <div class="qm-grid">
       ${b('done', 'check', it.done ? 'Not done' : (it.repeat ? 'Done (next)' : 'Complete'))}
-      ${b('0', 'sun', 'Today')}${b('1', 'cal', 'Tomorrow')}${b('7', 'cal', 'Next week')}
-      ${b('edit', 'edit', 'Edit')}${it.date ? b('cal', 'cal', 'To calendar') : b('none', 'x', 'No date')}${b('del', 'trash', 'Delete', 'danger')}
+      ${b('30m', 'clock', '30 mins')}${b('2h', 'clock', '2 hours')}${b('1d', 'sun', 'Tomorrow')}
+      ${b('7d', 'cal', 'Next week')}${b('edit', 'edit', 'Edit')}${it.date ? b('cal', 'cal', 'To calendar') : ''}${b('del', 'trash', 'Delete', 'danger')}
     </div></div>`);
 }
 document.addEventListener('contextmenu', e => { const row = e.target.closest('.item[data-item]'); if (!row || e.target.closest('a,input,textarea')) return; e.preventDefault(); quickMenu(row.dataset.item); });
