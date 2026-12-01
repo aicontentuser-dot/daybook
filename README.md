@@ -41,7 +41,7 @@ Other ways Instinct can add things:
 | Type | What it does |
 |---|---|
 | `#groceries` | puts it in a list (the list is created if it doesn't exist) |
-| `tomorrow 6pm`, `fri`, `12 dec`, `5/12`, `in 2 hours`, `tonight` | sets a date and time, which makes it a reminder |
+| `tomorrow 6pm`, `fri`, `12 dec`, `5/12`, `on the 5th`, `in 2 hours`, `tonight` | sets a date and time, which makes it a reminder |
 | `every day`, `every monday`, `weekdays`, `monthly`, `quarterly` | repeats it |
 | `every 3 days`, `every 6 weeks`, `every other week` | custom repeat |
 | `!` `!!` `!!!` | sets priority: low / medium / high |
@@ -52,5 +52,11 @@ Other ways Instinct can add things:
 Press and hold a task (right-click on a computer) for quick actions: complete, move to today / tomorrow / next week, edit or delete. In a list, tap **Smart** to switch to **My order** and drag the ⠿ handle to arrange tasks. On a phone: swipe a task right to complete it, left to delete it (with Undo). Tap Lists or Notes again to hide or show the sidebar.
 
 **Cards on Today:** open any table or note and switch on **On Today** to show it as a card on the Today page. A table called “Word of the Day” shows automatically: Daybook picks the row whose date column is today (or the latest earlier one) and shows the word, meaning and example. Tap × to hide a card for the day.
+
+**Pinned lists:** open a list and tap **Pin** to show its open tasks on Today as a small board you can tick off. One pinned list spans the full width, two sit side by side, three share a row (stacked on a phone).
+
+**Calendar:** switch it on under **Settings → Today layout**. Dots mark days with tasks (repeats included). Tap a day to see its tasks and add one straight to that day; with today selected it shows what's coming up.
+
+**Today layout:** in Settings (or the **Customise Today** link at the bottom of Today), reorder the blocks on Today with the arrows and switch the optional ones on or off.
 
 Keyboard: `n` jumps to quick add, `/` searches, `Esc` closes.
