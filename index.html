@@ -160,7 +160,7 @@ body.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .hist-day{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 0 4px}
 .hist-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
 .hist-sum{font-size:12px}
-.today-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin:14px 0 6px}
+.today-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin:14px 0 6px;align-items:start}
 .today-card.compact{padding:9px 12px 10px;border-radius:13px}
 .today-card.compact::after{width:70px;height:70px;right:-24px;top:-24px}
 .today-card.compact .tc-head{margin-bottom:2px}
@@ -172,6 +172,25 @@ body.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .today-card.compact .tc-body>div:not(.tc-line):nth-child(n+3){display:none}
 .today-card.full .tc-short{display:none}
 .today-card.full .tc-line{margin:2px 0 6px}
+.tc-label{border:0;background:none;padding:0;cursor:pointer}
+.tc-label:hover{text-decoration:underline}
+.tc-count{font-size:10.5px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:999px;padding:0 7px;line-height:17px}
+.today-card.multi.compact .tc-line{-webkit-line-clamp:2}
+.tc-h{font-weight:600;font-size:14.5px}
+.today-card.multi.compact .tc-h{font-size:14px}
+.today-card.multi.compact .tc-body{padding-right:72px}
+.tc-pager{position:absolute;right:6px;bottom:4px;display:flex;align-items:center;gap:0;font-size:11.5px;color:var(--muted);z-index:2;font-variant-numeric:tabular-nums}
+.tc-pager .icon-btn{width:26px;height:26px}
+.tc-nextb svg{transform:scaleX(-1)}
+.tc-list{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;position:relative;z-index:1}
+.tc-item{padding:8px 0;border-top:1px solid color-mix(in srgb,var(--c) 15%,var(--line));cursor:pointer;counter-increment:tc}
+.tc-item:first-child{border-top:0;padding-top:2px}
+.tc-item .tc-h{display:flex;gap:8px}
+.tc-item .tc-h::before{content:counter(tc);color:var(--c);font-weight:700;font-size:12px;min-width:12px;padding-top:2px}
+.tc-c{font-size:13.5px;color:var(--muted);line-height:1.5;margin:2px 0 0 20px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tc-item.open .tc-c{display:block;-webkit-line-clamp:unset;color:var(--ink)}
+.tc-ex{font-style:italic}
+.tc-item .tc-extra{margin:4px 0 0 20px}
 .tc-more{width:26px;height:26px;margin-left:auto;position:relative;z-index:1}
 .tc-more svg{transform:rotate(90deg);transition:transform .15s}
 .today-card.full .tc-more svg{transform:rotate(-90deg)}
@@ -1769,7 +1788,7 @@ document.addEventListener('change', e => {
   if (e.target.dataset.action === 'theme') actions.theme(e.target);
   if (e.target.dataset.action === 'density') actions.density(e.target);
   if (e.target.dataset.action === 'tc-pos') { prefs.tcPos = e.target.value; saveJSON(PREF_KEY, prefs); toast('Saved'); }
-  if (e.target.dataset.action === 'tc-size-set') { prefs.tcSize = e.target.value; saveJSON(PREF_KEY, prefs); toast('Saved'); }
+  if (e.target.dataset.action === 'tc-size-set') { prefs.tcSize = e.target.value; prefs.tcSizes = {}; saveJSON(PREF_KEY, prefs); toast('Saved'); }
   if (e.target.dataset.action === 'tidy-days') { data.settings = { ...data.settings, tidyDays: +e.target.value, updatedAt: now() }; const n = tidyCompleted(); commit(); toast(n ? `Saved · removed ${n} old completed task${n === 1 ? '' : 's'}` : 'Saved'); }
   if (e.target.id === 'repeat-sel') $('#repeat-custom').hidden = e.target.value !== 'custom';
   if (false && e.target.dataset.action === 'note-filter-select') { ui.noteFilter = e.target.value; prefs.noteFilter = ui.noteFilter; saveJSON(PREF_KEY, prefs); ui.noteId = null; ui.noteEdit = false; replaceNav(); render(); }
@@ -1967,16 +1986,17 @@ function todayRow(n) { // -> { row, date, stale } : the row dated today, else th
   const di = colIdx(cols, /date|day|when/), t = todayStr();
   if (di >= 0) {
     const dated = rows.map(r => ({ r, d: normDateTime(r[di]).date })).filter(x => x.d);
-    const exact = dated.find(x => x.d === t); if (exact) return { row: exact.r, date: t, stale: false };
-    const past = dated.filter(x => x.d < t).sort((a, b) => b.d.localeCompare(a.d))[0]; if (past) return { row: past.r, date: past.d, stale: true };
+    const exact = dated.filter(x => x.d === t); if (exact.length) return { row: exact[0].r, rows: exact.map(x => x.r), date: t, stale: false };
+    const last = dated.filter(x => x.d < t).map(x => x.d).sort().pop();
+    if (last) { const ps = dated.filter(x => x.d === last); return { row: ps[0].r, rows: ps.map(x => x.r), date: last, stale: true }; }
   }
-  return { row: rows[rows.length - 1], date: null, stale: false };
+  return { row: rows[rows.length - 1], rows: [rows[rows.length - 1]], date: null, stale: false };
 }
 function todayCardHTML(n) {
   const l = n.listId && data.lists.some(x => x.id === n.listId) ? listById(n.listId) : null, t = todayStr();
-  const full = prefs.tcSize === 'full', cls = `today-card ${full ? 'full' : 'compact'}`;
-  const head = (extra = '') => `<div class="tc-head"><span class="tc-label">${esc(n.title || 'Untitled')}</span>${extra}
-      <button class="icon-btn tc-more" data-action="tc-size" aria-expanded="${full}" aria-label="${full ? 'Show less' : 'Show more'}" title="${full ? 'Show less' : 'Show more'}">${icon('chev', 14)}</button>
+  const full = (prefs.tcSizes || {})[n.id] ?? prefs.tcSize === 'full', cls = `today-card ${full ? 'full' : 'compact'}`;
+  const head = (extra = '') => `<div class="tc-head"><button class="tc-label" data-action="view-note" data-id="${n.id}" title="Open ${esc(n.title || 'Untitled')}">${esc(n.title || 'Untitled')}</button>${extra}
+      <button class="icon-btn tc-more" data-action="tc-size" data-id="${n.id}" aria-expanded="${full}" aria-label="${full ? 'Show less' : 'Show more'}" title="${full ? 'Show less' : 'Show more'}">${icon('chev', 14)}</button>
       <button class="icon-btn tc-x" data-action="tc-hide" data-id="${n.id}" aria-label="Hide ${esc(n.title)} for today" title="Hide for today">${icon('x', 14)}</button></div>`;
   if (n.type !== 'table') {
     const lines = String(n.body || '').split('\n').filter(x => x.trim()).slice(0, 6);
@@ -1986,8 +2006,9 @@ function todayCardHTML(n) {
   const pick = todayRow(n); if (!pick) return '';
   const cols = n.columns || [], r = pick.row, val = i => i >= 0 ? String(r[i] ?? '').trim() : '';
   const di = colIdx(cols, /date|day|when/);
-  let wi = colIdx(cols, /^(word|term|vocab|phrase|title|name)/); if (wi < 0) wi = cols.findIndex((_, i) => i !== di);
-  const mi = colIdx(cols, /mean|defin|desc/), ei = colIdx(cols, /exampl|sentence|usage|use/);
+  let wi = colIdx(cols, /^(word|term|vocab|phrase|title|name|headline|heading|quote|item)/); if (wi < 0) wi = cols.findIndex((_, i) => i !== di);
+  const mi = colIdx(cols, /mean|defin|desc|context|summary|detail|about|note|body|text/), ei = colIdx(cols, /exampl|sentence|usage|use/);
+  if (pick.rows.length > 1) return multiCardHTML(n, cls, head, pick, { wi, mi, ei, di });
   const extra = cols.map((c, i) => i).filter(i => ![di, wi, mi, ei].includes(i) && val(i));
   const when = pick.stale ? `from ${/^(Yesterday|Today|Tomorrow)$/.test(fmtDay(pick.date)) ? fmtDay(pick.date).toLowerCase() : fmtDay(pick.date)}` : '';
   return `<div class="${cls}" style="--c:${l ? esc(l.color) : 'var(--accent)'}">${head(when ? `<span class="tc-when${pick.stale ? ' stale' : ''}">· ${esc(when)}</span>` : '')}
@@ -2005,7 +2026,9 @@ function todayCardsHTML() {
 }
 const tgToggle = () => `<div class="seg seg-sm" role="group" aria-label="Group today's tasks"><button class="${prefs.todayGroup !== 'list' ? 'on' : ''}" data-action="today-group" data-g="time">By time</button><button class="${prefs.todayGroup === 'list' ? 'on' : ''}" data-action="today-group" data-g="list">By list</button></div>`;
 Object.assign(actions, {
-  'tc-size': () => { prefs.tcSize = prefs.tcSize === 'full' ? 'compact' : 'full'; saveJSON(PREF_KEY, prefs); renderView(); },
+  'tc-step': el => tcStep(el.dataset.id, +el.dataset.d),
+  'tc-item': el => el.classList.toggle('open'),
+  'tc-size': el => { const id = el.dataset.id, cur = (prefs.tcSizes || {})[id] ?? prefs.tcSize === 'full'; (prefs.tcSizes ||= {})[id] = !cur; saveJSON(PREF_KEY, prefs); renderView(); },
   'today-group': el => { prefs.todayGroup = el.dataset.g; saveJSON(PREF_KEY, prefs); renderView(); },
   'tc-hide': el => { (prefs.tcHidden ||= {})[el.dataset.id] = todayStr(); saveJSON(PREF_KEY, prefs); renderView(); toast('Hidden for today. It comes back tomorrow.', [{ label: 'Undo', fn: () => { delete prefs.tcHidden[el.dataset.id]; saveJSON(PREF_KEY, prefs); renderView(); } }]); },
   'today-toggle': el => {
@@ -2015,6 +2038,38 @@ Object.assign(actions, {
     toast(n.showOnToday ? `“${esc(n.title || 'Untitled')}” will show on Today` : 'Removed from Today');
   },
 });
+
+
+/* several rows for today (e.g. 5 news items): one at a time when compact, a tidy list when full */
+function multiCardHTML(n, cls, head, pick, { wi, mi, ei, di }) {
+  const cols = n.columns || [], rows = pick.rows, k = Math.min((ui.tcIdx ||= {})[n.id] || 0, rows.length - 1), full = cls.includes('full');
+  const v = (r, i) => i >= 0 ? String(r[i] ?? '').trim() : '';
+  const rest = r => cols.map((c, i) => i).filter(i => ![di, wi, mi, ei].includes(i) && v(r, i)).map(i => `<span><b>${esc(cols[i])}:</b> ${esc(v(r, i))}</span>`).join('');
+  const when = pick.stale ? `<span class="tc-when stale">· from ${esc(/^(Yesterday|Today|Tomorrow)$/.test(fmtDay(pick.date)) ? fmtDay(pick.date).toLowerCase() : fmtDay(pick.date))}</span>` : '';
+  const label = `<span class="tc-count">${rows.length}</span>${when}`;
+  if (full) return `<div class="${cls} multi" style="--c:${esc(cardColor(n))}">${head(label)}
+    <ol class="tc-list">${rows.map((r, j) => `<li class="tc-item" data-action="tc-item">
+        <div class="tc-h">${esc(v(r, wi))}</div>${v(r, mi) ? `<div class="tc-c">${linkify(v(r, mi))}</div>` : ''}${v(r, ei) ? `<div class="tc-c tc-ex">${linkify(v(r, ei))}</div>` : ''}${rest(r) ? `<div class="tc-extra">${rest(r)}</div>` : ''}</li>`).join('')}</ol></div>`;
+  const r = rows[k];
+  return `<div class="${cls} multi" style="--c:${esc(cardColor(n))}" data-tc="${n.id}">${head(label)}
+    <div class="tc-body tc-swipe" data-action="tc-size" data-id="${n.id}" role="button" tabindex="0" aria-label="Show all ${rows.length}">
+      <div class="tc-line"><span class="tc-h">${esc(v(r, wi))}</span>${v(r, mi) ? `<span class="tc-short"> — ${esc(v(r, mi))}</span>` : ''}</div></div>
+    <div class="tc-pager"><button class="icon-btn" data-action="tc-step" data-id="${n.id}" data-d="-1" aria-label="Previous">${icon('back', 14)}</button>
+      <span>${k + 1} / ${rows.length}</span>
+      <button class="icon-btn tc-nextb" data-action="tc-step" data-id="${n.id}" data-d="1" aria-label="Next">${icon('back', 14)}</button></div></div>`;
+}
+const cardColor = n => { const l = n.listId && data.lists.some(x => x.id === n.listId) ? listById(n.listId) : null; return l ? l.color : 'var(--accent)'; };
+function tcStep(id, d) {
+  const n = data.notes.find(x => x.id === id); const p = n && todayRow(n); if (!p) return;
+  const len = p.rows.length; (ui.tcIdx ||= {})[id] = (((ui.tcIdx[id] || 0) + d) % len + len) % len; renderView();
+}
+let tcTouch = null;
+document.addEventListener('touchstart', e => { const c = e.target.closest('.today-card[data-tc]'); tcTouch = c ? { id: c.dataset.tc, x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!tcTouch) return; const t = e.changedTouches[0], dx = t.clientX - tcTouch.x, dy = t.clientY - tcTouch.y, id = tcTouch.id; tcTouch = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { swipedAt = now(); tcStep(id, dx < 0 ? 1 : -1); }
+});
+document.addEventListener('click', e => { if (now() - swipedAt < 400 && e.target.closest('.today-card[data-tc]')) { e.stopPropagation(); e.preventDefault(); } }, true);
 
 /* ---------- Upcoming: week view ---------- */
 function stepRepeat(rep, s) {
