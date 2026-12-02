@@ -72,6 +72,25 @@ body.wide-view .content{max-width:1500px}
 .lp-btn .count{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .lp-btn svg{color:var(--muted)}
 .lp-new{color:var(--muted);margin-top:8px}
+/* sub-lists: indented under their main list, hollow ring, lighter text */
+.lp-subs{display:flex;flex-direction:column;margin:0 0 4px 15px;padding-left:5px;border-left:1px solid var(--line)}
+.lp-btn.lp-sub{padding:5px 10px 5px 8px;font-size:13.5px;color:var(--muted);gap:8px}
+.lp-btn.lp-sub:hover,.lp-btn.lp-sub.active{color:var(--ink)}
+.dot.ring{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
+.chip .dot.ring{box-shadow:inset 0 0 0 1.5px var(--c)}
+.lp-caret{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;color:var(--faint);flex:none;margin-left:-2px}
+.lp-caret:hover{background:var(--hover);color:var(--ink)}
+.lp-caret svg{transition:transform .15s}
+.lp-caret.open svg{transform:rotate(90deg)}
+.sub-chips{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
+.sub-chips .chip-btn{display:inline-flex;align-items:center;gap:6px;padding:4px 11px}
+.sub-chips .chip-btn .dot{width:8px;height:8px;margin:0}
+.sub-chips .chip-btn.active .dot{box-shadow:inset 0 0 0 2px var(--accent-ink)}
+.sub-chips .chip-btn.active .dot:not(.ring){background:var(--accent-ink)}
+.sub-chips .n{font-size:11.5px;opacity:.7;font-variant-numeric:tabular-nums}
+.sub-chips .sc-add{border-style:dashed}
+.sw-same{position:relative}
+.swatches label.sw-same{background:transparent;box-shadow:inset 0 0 0 3px var(--c)}
 .note-filters{display:none}
 .linkish{border:0;background:none;color:var(--accent);padding:0;font:inherit;cursor:pointer}
 .chip-btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap;color:var(--muted)}
@@ -490,6 +509,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 
 /* ---- forms ---- */
 .field{display:flex;flex-direction:column;gap:4px;margin-bottom:11px;border:0;padding:0;min-width:0}
+.field[hidden]{display:none}
 .field>span,.field legend{font-size:12px;font-weight:500;color:var(--muted);padding:0}
 .field input,.field select,.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 10px;outline:none;width:100%}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
@@ -637,6 +657,11 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
   .main.split .nt-note span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:break-word}
   .main.split .nt-note svg{margin-top:2px}
   .main.split .lp-toggle span{font-size:11.5px}
+  .main.split:not(.collapsed) .actions .lv-extra{display:none}
+  .main.split .lp-subs{margin-left:7px;padding-left:2px}
+  .main.split .lp-btn.lp-sub{padding:8px 4px 8px 5px;font-size:12.5px;min-height:36px}
+  .sub-chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 10px;padding:0 12px;scrollbar-width:none}
+  .sub-chips::-webkit-scrollbar{display:none}
   .wk-grid{display:none}
   .wk-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 10px}
   .wk-daylist{display:block}
@@ -751,7 +776,7 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
 
 const STORE_KEY = 'daybook.data.v1', SYNC_KEY = 'daybook.sync.v1', PREF_KEY = 'daybook.prefs.v1', NOTIFIED_KEY = 'daybook.notified.v1';
 const COLORS = ['#3d7a5a','#c2613a','#3f6fb5','#8a5cb8','#c79a2b','#c24f6e','#3f9393','#6b6f76'];
-const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. steps: optional [{id,text,done}] sub-steps of a task. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body (lines like "- [ ] item" / "- [x] item" are checklist items),pinned,listId|null,createdAt,updatedAt}; a note may have showOnToday:true (and an optional cardColor like \"#3f6fb5\") to appear as a card on the Today page (for a table, the row whose date column is today is shown); a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). lists[]: {id,name,area,color,order,updatedAt}; set pinToday:true on a list to show its open tasks as a board on the Today page. settings: {tidyDays (remove completed tasks after N days, 0 = never), updatedAt}. Never remove the version or deleted fields.';
+const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. steps: optional [{id,text,done}] sub-steps of a task. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body (lines like "- [ ] item" / "- [x] item" are checklist items),pinned,listId|null,createdAt,updatedAt}; a note may have showOnToday:true (and an optional cardColor like \"#3f6fb5\") to appear as a card on the Today page (for a table, the row whose date column is today is shown); a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). lists[]: {id,name,area,color,order,updatedAt}; set pinToday:true on a list to show its open tasks as a board on the Today page. A list may have parentId (the id of a main list) to make it a sub-list, one level only; a sub-list uses the colour of its main list unless colorOwn:true. settings: {tidyDays (remove completed tasks after N days, 0 = never), updatedAt}. Never remove the version or deleted fields.';
 
 /* ---------- tiny helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -800,7 +825,7 @@ function parseQuick(input) {
   let s = ' ' + raw + ' ';
   const take = (re, fn) => { const m = s.match(re); if (m) { s = s.replace(re, ' '); fn(m); return true; } return false; };
   const T = '(?=[\\s,.!?]|$)';
-  take(/\s#([\p{L}\p{N}_-]+)/u, m => out.listName = m[1]);
+  take(/\s#([\p{L}\p{N}_-]+(?:\/[\p{L}\p{N}_-]+)?)/u, m => out.listName = m[1]);
   take(new RegExp('\\s(!{1,3})' + T), m => out.priority = m[1].length);
   if (out.type !== 'task') { out.text = s.replace(/\s+/g, ' ').trim(); return out; }
   let defaultTime = null;
@@ -983,9 +1008,20 @@ function normalize(d) {
     return { ...l, id: String(l.id ?? hashId('l-', name)), name, area: String(l.area ?? l.category ?? ''), color: /^#[0-9a-f]{3,8}$/i.test(l.color || '') ? l.color : COLORS[n % COLORS.length], order: Number.isFinite(+l.order) ? +l.order : n, updatedAt: toMs(l.updatedAt, 1) };
   });
   if (!d.lists.find(l => l.id === 'inbox')) d.lists.unshift({ id: 'inbox', name: 'Inbox', area: '', color: '#6b6f76', order: 0, updatedAt: 1 });
+  // sub-lists: parentId (or "parent" as an id or a name) must point at a main list; one level only
+  const lById = new Map(d.lists.map(l => [l.id, l]));
+  d.lists.forEach(l => {
+    const p = l.parentId ?? l.parent; delete l.parent; delete l.parentId;
+    if (p == null || p === '' || l.id === 'inbox') return;
+    const par = lById.get(String(p)) || d.lists.find(x => slug(x.name) === slug(String(p)));
+    if (par && par.id !== l.id && par.id !== 'inbox') l.parentId = par.id;
+  });
+  d.lists.forEach(l => { if (l.parentId && lById.get(l.parentId)?.parentId) delete l.parentId; });
+  d.lists.forEach(l => { if (!l.parentId) return; const par = lById.get(l.parentId); l.area = par.area; if (!l.colorOwn) l.color = par.color; });
   const findList = v => {
     if (v == null || v === '') return 'inbox'; const s = String(v);
     const byId = d.lists.find(l => l.id === s); if (byId) return byId.id;
+    if (s.includes('/')) { const [a, b] = s.replace(/^#/, '').split('/'); const pa = d.lists.find(l => !l.parentId && slug(l.name) === slug(a)); const su = pa && d.lists.find(l => l.parentId === pa.id && slug(l.name) === slug(b)); if (su) return su.id; }
     const sl = slug(s.replace(/^#/, '')), byName = d.lists.find(l => slug(l.name) === sl); return byName ? byName.id : 'inbox';
   };
   // items
@@ -1017,7 +1053,13 @@ function normalize(d) {
 }
 let data = normalize(loadJSON(STORE_KEY, null) || seed());
 const listById = id => data.lists.find(l => l.id === id) || data.lists.find(l => l.id === 'inbox');
-const sortedLists = () => [...data.lists].sort((a, b) => (a.id === 'inbox' ? -1 : b.id === 'inbox' ? 1 : (a.order ?? 0) - (b.order ?? 0)));
+const byListOrder = (a, b) => (a.id === 'inbox' ? -1 : b.id === 'inbox' ? 1 : (a.order ?? 0) - (b.order ?? 0));
+const subsOf = id => data.lists.filter(l => l.parentId === id).sort(byListOrder);
+const familyIds = id => [id, ...data.lists.filter(l => l.parentId === id).map(l => l.id)];
+/* main lists in order, each followed by its sub-lists */
+const sortedLists = () => data.lists.filter(l => !l.parentId || !data.lists.some(p => p.id === l.parentId)).sort(byListOrder).flatMap(l => [l, ...subsOf(l.id)]);
+const listPath = l => l.parentId ? `${listById(l.parentId).name} › ${l.name}` : l.name;
+const listDot = (l, size) => `<span class="dot${l.parentId ? ' ring' : ''}" style="--c:${esc(l.color)}${size ? `;width:${size}px;height:${size}px` : ''}"></span>`;
 const touch = o => { o.updatedAt = now(); return o; };
 
 function commit({ render: r = true } = {}) {
@@ -1113,15 +1155,18 @@ function renderListPane() {
   if (ui.view === 'notes') return renderNotePane();
   if (ui.view !== 'lists') { $('#listpane').innerHTML = ''; return; }
   const c = counts(), groups = new Map();
-  const noteOnly = l => l.id !== 'inbox' && !data.items.some(i => i.listId === l.id) && data.notes.some(n => n.listId === l.id);
+  const noteOnly = l => { const f = familyIds(l.id); return l.id !== 'inbox' && !data.items.some(i => f.includes(i.listId)) && data.notes.some(n => f.includes(n.listId)); };
+  const famCount = l => familyIds(l.id).reduce((a, id) => a + c.list(id), 0), fold = prefs.lpFold || {};
   const nOnly = data.lists.filter(noteOnly).length, hideNO = !!prefs.hideNoteOnly;
-  sortedLists().filter(l => l.id !== 'inbox' && !(hideNO && noteOnly(l) && l.id !== ui.listId)).forEach(l => { const a = l.area || 'Other lists'; if (!groups.has(a)) groups.set(a, []); groups.get(a).push(l); });
-  const row = l => `<button class="lp-btn${ui.listId === l.id ? ' active' : ''}" style="--c:${esc(l.color)}" data-action="open-list" data-id="${l.id}" aria-label="Open list ${esc(l.name)}" aria-current="${ui.listId === l.id}">
-      ${l.id === 'inbox' ? icon('inbox', 17) : `<span class="dot" style="--c:${esc(l.color)}"></span>`}<span>${esc(l.name)}</span><span class="count">${c.list(l.id) || ''}</span>${l.id === 'inbox' ? '' : `<span class="drag-h lp-drag" title="Drag to reorder">${icon('grip', 14)}</span>`}</button>`;
+  sortedLists().filter(l => l.id !== 'inbox' && !l.parentId && !(hideNO && noteOnly(l) && !familyIds(l.id).includes(ui.listId))).forEach(l => { const a = l.area || 'Other lists'; if (!groups.has(a)) groups.set(a, []); groups.get(a).push(l); });
+  const row = (l, sub) => { const kids = sub ? [] : subsOf(l.id), open = kids.length && (!fold[l.id] || kids.some(k => k.id === ui.listId));
+    return `<button class="lp-btn${sub ? ' lp-sub' : ''}${ui.listId === l.id ? ' active' : ''}" style="--c:${esc(l.color)}" data-action="open-list" data-id="${l.id}" aria-label="Open list ${esc(listPath(l))}" aria-current="${ui.listId === l.id}">
+      ${l.id === 'inbox' ? icon('inbox', 17) : listDot(l)}<span>${esc(l.name)}</span>${kids.length ? `<span class="lp-caret${open ? ' open' : ''}" data-action="lp-fold" data-id="${l.id}" role="button" aria-expanded="${!!open}" aria-label="${open ? 'Hide' : 'Show'} sub-lists of ${esc(l.name)}" title="${open ? 'Hide' : 'Show'} sub-lists">${icon('chev', 12)}</span>` : ''}<span class="count">${(sub ? c.list(l.id) : famCount(l)) || ''}</span>${l.id === 'inbox' ? '' : `<span class="drag-h lp-drag" title="Drag to reorder">${icon('grip', 14)}</span>`}</button>`
+      + (open ? `<div class="lp-subs">${kids.filter(k => !(hideNO && noteOnly(k) && k.id !== ui.listId)).map(k => row(k, true)).join('')}</div>` : ''); };
   $('#listpane').innerHTML = `
     <div class="lp-head"><h2>Lists</h2><button class="icon-btn" data-action="new-list" aria-label="New list" title="New list">${icon('plus', 19)}</button></div>
     ${row(listById('inbox'))}
-    ${[...groups].map(([area, ls]) => `<div class="lp-label">${esc(area)}</div><div class="lp-group">${ls.map(row).join('')}</div>`).join('')}
+    ${[...groups].map(([area, ls]) => `<div class="lp-label">${esc(area)}</div><div class="lp-group">${ls.map(l => row(l)).join('')}</div>`).join('')}
     <button class="lp-btn lp-new" data-action="new-list" aria-label="New list">${icon('plus', 16)}<span>New list</span></button>
     ${nOnly ? `<button class="lp-btn lp-new lp-toggle" data-action="toggle-note-only" aria-pressed="${hideNO}">${icon('eye', 15)}<span>${hideNO ? `Show ${nOnly} list${nOnly === 1 ? '' : 's'} with only notes` : 'Hide lists with only notes'}</span></button>` : ''}
     <button class="lp-btn lp-new lp-settings" data-action="nav" data-view="settings" aria-label="Settings">${icon('gear', 16)}<span>Settings</span></button>`;
@@ -1156,7 +1201,7 @@ function notesTreeHTML() {
   sortedLists().filter(l => l.id !== 'inbox' && notesIn(l.id).length).forEach(l => { const a = l.area || 'Other lists'; if (!groups.has(a)) groups.set(a, []); groups.get(a).push(l); });
   return `${fixed('all', 'All notes', icon('note', 16), data.notes.length)}${fixed('pinned', 'Pinned', icon('pin', 14), notesIn('pinned').length)}
     ${group('inbox', 'Inbox', icon('inbox', 16))}
-    ${[...groups].map(([area, ls]) => `<div class="lp-label">${esc(area)}</div>${ls.map(l => group(l.id, l.name, `<span class="dot" style="--c:${esc(l.color)}"></span>`, l.color)).join('')}`).join('')}
+    ${[...groups].map(([area, ls]) => `<div class="lp-label">${esc(area)}</div>${ls.map(l => group(l.id, l.name, listDot(l), l.color)).join('')}`).join('')}
     ${notesIn('none').length ? `<div class="lp-label">Not in a list</div>${group('none', 'Unfiled', icon('inbox', 16))}` : ''}`;
 }
 function notesOverviewHTML(f) {
@@ -1182,7 +1227,7 @@ function renderNotePane() {
 }
 function itemRow(it, { showList = true, hideToday = false, showSteps = false, drag = false } = {}) {
   const l = listById(it.listId), chips = [];
-  if (showList && l.id !== 'inbox') chips.push(`<span class="chip"><span class="dot" style="--c:${esc(l.color)}"></span>${esc(l.name)}</span>`);
+  if (showList && l.id !== 'inbox') chips.push(`<span class="chip" title="${esc(listPath(l))}">${listDot(l)}${esc(l.name)}</span>`);
   if (it.date && !(hideToday && it.date === todayStr() && !it.time)) {
     const od = isOverdue(it), cls = od ? 'overdue' : it.date === todayStr() ? 'today' : '';
     chips.push(`<span class="chip ${cls}">${it.date === todayStr() && it.time && !od ? '' : fmtDay(it.date)}${it.time ? (it.date === todayStr() && !od ? '' : ', ') + fmtTime(it.time) : ''}</span>`);
@@ -1237,7 +1282,7 @@ function renderView() {
           const due = [...overdue, ...todays], byL = new Map();
           due.forEach(i => { if (!byL.has(i.listId)) byL.set(i.listId, []); byL.get(i.listId).push(i); });
           if (overdue.length) h += `<div class="tg-bar"><button class="linkish sh-act" data-action="overdue-today">Move overdue to today</button></div>`;
-          h += sortedLists().filter(l => byL.has(l.id)).map(l => section(`<button class="linkish nt-sec" data-action="open-list" data-id="${l.id}">${l.id === 'inbox' ? '' : `<span class="dot" style="--c:${esc(l.color)}"></span>`}${esc(l.name)}</button>`, byL.get(l.id).sort(byDue), { showList: false, hideToday: true })).join('');
+          h += sortedLists().filter(l => byL.has(l.id)).map(l => section(`<button class="linkish nt-sec" data-action="open-list" data-id="${l.id}">${l.id === 'inbox' ? '' : listDot(l)}${esc(listPath(l))}</button>`, byL.get(l.id).sort(byDue), { showList: false, hideToday: true })).join('');
         } else {
           h += section('Overdue', overdue, ODA) + section('Today', todays, { hideToday: true });
         }
@@ -1274,21 +1319,29 @@ function renderView() {
     {
       const l = listById(ui.listId); ui.listId = l.id;
       const manual = l.sort === 'manual';
-      const items = data.items.filter(i => i.listId === l.id), o = items.filter(i => !i.done).sort(manual ? byOrder : byPrio), dn = items.filter(i => i.done).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
-      setHeader(l.name, `${l.area ? esc(l.area) + ' · ' : ''}${o.length} open${dn.length ? ` · ${dn.length} done` : ''}`,
+      const kids = subsOf(l.id), fam = familyIds(l.id), par = l.parentId ? listById(l.parentId) : null;
+      const items = data.items.filter(i => fam.includes(i.listId)), o = items.filter(i => !i.done).sort(manual ? byOrder : byPrio), dn = items.filter(i => i.done).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+      setHeader(l.name, `${par ? `<button class="linkish" data-action="open-list" data-id="${par.id}">‹ ${esc(par.name)}</button> · ` : l.area ? esc(l.area) + ' · ' : ''}${o.length} open${dn.length ? ` · ${dn.length} done` : ''}${kids.length ? ` · ${kids.length} sub-list${kids.length === 1 ? '' : 's'}` : ''}`,
         `<button class="btn small" data-action="list-sort" data-id="${l.id}" aria-label="${manual ? 'Using your own order. Switch to smart order' : 'Using smart order. Switch to your own order'}" title="${manual ? 'My order (drag to arrange)' : 'Smart order (dates & priority)'}">${icon(manual ? 'grip' : 'sort', 13)}<span class="lbl">${manual ? 'My order' : 'Smart'}</span></button>` +
         `<button class="btn small tc-toggle${l.pinToday ? ' on' : ''}" data-action="list-pin" data-id="${l.id}" aria-pressed="${!!l.pinToday}" aria-label="${l.pinToday ? 'Pinned to Today. Unpin' : 'Pin this list to Today'}" title="${l.pinToday ? 'Pinned to Today' : 'Pin to Today'}">${icon('pin', 13)}<span class="lbl">${l.pinToday ? 'Pinned' : 'Pin'}</span></button>` +
-        `<button class="btn small" data-action="new-note" aria-label="New note in ${esc(l.name)}">${icon('note', 13)}<span class="lbl">Note</span></button>` +
-        `<button class="btn small" data-action="new-table" aria-label="New table in ${esc(l.name)}">${icon('table', 13)}<span class="lbl">Table</span></button>` +
+        `<button class="btn small lv-extra" data-action="new-note" aria-label="New note in ${esc(l.name)}">${icon('note', 13)}<span class="lbl">Note</span></button>` +
+        `<button class="btn small lv-extra" data-action="new-table" aria-label="New table in ${esc(l.name)}">${icon('table', 13)}<span class="lbl">Table</span></button>` +
         (l.id === 'inbox' ? '' : `<button class="btn small" data-action="edit-list" data-id="${l.id}" aria-label="Edit list ${esc(l.name)}">${icon('edit', 13)}<span class="lbl">Edit</span></button>`), l.id === 'inbox' ? '' : l.color);
-      const sched = o.filter(i => i.date), someday = o.filter(i => !i.date);
-      html += !o.length ? '' : manual ? `<div class="card-list sortable" data-sort-list="${l.id}">${o.map(i => itemRow(i, { showList: false, showSteps: true, drag: true })).join('')}</div>`
+      const sched = o.filter(i => i.date), someday = o.filter(i => !i.date), top = par || l, sibs = subsOf(top.id);
+      if (sibs.length) {
+        const openIn = id => data.items.filter(i => familyIds(id).includes(i.listId) && !i.done).length, n1 = id => data.items.filter(i => i.listId === id && !i.done).length;
+        html += `<div class="sub-chips" role="group" aria-label="Sub-lists of ${esc(top.name)}"><button class="chip-btn${l.id === top.id ? ' active' : ''}" data-action="open-list" data-id="${top.id}" style="--c:${esc(top.color)}">${listDot(top)}All<span class="n">${openIn(top.id)}</span></button>${sibs.map(k => `<button class="chip-btn${l.id === k.id ? ' active' : ''}" data-action="open-list" data-id="${k.id}" style="--c:${esc(k.color)}">${listDot(k)}${esc(k.name)}<span class="n">${n1(k.id) || ''}</span></button>`).join('')}<button class="chip-btn sc-add" data-action="new-sublist" data-id="${top.id}" aria-label="New sub-list in ${esc(top.name)}">${icon('plus', 12)}Sub-list</button></div>`;
+      }
+      if (kids.length) {
+        const opt = { showList: false, showSteps: true, drag: manual };
+        html += section(esc(l.name), o.filter(i => i.listId === l.id), opt) + kids.map(k => section(`<button class="linkish nt-sec" data-action="open-list" data-id="${k.id}">${listDot(k)}${esc(k.name)}</button>`, o.filter(i => i.listId === k.id), opt)).join('');
+      } else html += !o.length ? '' : manual ? `<div class="card-list sortable" data-sort-list="${l.id}">${o.map(i => itemRow(i, { showList: false, showSteps: true, drag: true })).join('')}</div>`
         : (sched.length && someday.length) ? section('Scheduled', sched, { showList: false, showSteps: true }) + section('No date', someday, { showList: false, showSteps: true })
         : `<div class="card-list">${o.map(i => itemRow(i, { showList: false, showSteps: true })).join('')}</div>`;
       if (!o.length) html += emptyState(dn.length ? 'All clear' : 'Empty list', `Anything you add while ${esc(l.name)} is open goes here.`);
       if (dn.length) html += doneToggle(l.id, dn, true);
-      const ln = notesIn(l.id).sort((a, b) => (b.pinned - a.pinned) || b.updatedAt - a.updatedAt);
-      if (ln.length) html += `<div class="section"><div class="section-head">Notes<span class="n">${ln.length}</span></div><div class="notes-grid">${ln.map(n => noteCard(n, { hideList: true })).join('')}</div></div>`;
+      const ln = data.notes.filter(n => fam.includes(n.listId)).sort((a, b) => (b.pinned - a.pinned) || b.updatedAt - a.updatedAt);
+      if (ln.length) html += `<div class="section"><div class="section-head">Notes<span class="n">${ln.length}</span></div><div class="notes-grid">${ln.map(n => noteCard(n, { hideList: n.listId === l.id })).join('')}</div></div>`;
     }
   }
   else if (v === 'notes') {
@@ -1352,6 +1405,7 @@ function settingsHTML() {
     <h3>Quick-add cheat sheet</h3>
     <table class="cheat">
       <tr><td><code>#groceries</code></td><td class="muted">put it in a list (the list is created if it doesn't exist)</td></tr>
+      <tr><td><code>#house/lift</code></td><td class="muted">put it in the sub-list Lift inside House (created if needed)</td></tr>
       <tr><td><code>tomorrow 6pm</code>, <code>fri</code>, <code>12 dec</code>, <code>on the 5th</code>, <code>in 2 hours</code>, <code>tonight</code></td><td class="muted">set a date and time, which makes it a reminder</td></tr>
       <tr><td><code>every day</code>, <code>every monday</code>, <code>weekdays</code>, <code>monthly</code>, <code>quarterly</code></td><td class="muted">repeat it. Completing it moves it to the next date</td></tr>
       <tr><td><code>every 3 days</code>, <code>every 6 weeks</code>, <code>every other week</code>, <code>every 2 years</code></td><td class="muted">custom repeat</td></tr>
@@ -1438,7 +1492,7 @@ window.addEventListener('popstate', e => {
   }
   if (!changed && st) history.back(); // a leftover duplicate entry from closing a sheet: skip it
 });
-const listOptions = (sel, allowNone) => (allowNone ? `<option value="">No list</option>` : '') + sortedLists().map(l => `<option value="${l.id}" ${l.id === sel ? 'selected' : ''}>${esc(l.area ? l.area + ' › ' : '')}${esc(l.name)}</option>`).join('');
+const listOptions = (sel, allowNone) => (allowNone ? `<option value="">No list</option>` : '') + sortedLists().map(l => `<option value="${l.id}" ${l.id === sel ? 'selected' : ''}>${l.parentId ? esc(listPath(l)) : esc(l.area ? l.area + ' › ' : '') + esc(l.name)}</option>`).join('');
 
 function editItem(id) {
   const it = data.items.find(i => i.id === id); if (!it) return;
@@ -1484,18 +1538,24 @@ function editItem(id) {
   });
 }
 
-function editList(id) {
+function editList(id, preset = {}) {
   const l = id ? data.lists.find(x => x.id === id) : null;
   const areas = [...new Set(data.lists.map(x => x.area).filter(Boolean))];
-  const color = l?.color || COLORS[data.lists.length % COLORS.length];
-  openModal(`<form class="modal-card" id="f-list" data-id="${id || ''}" aria-label="${l ? 'Edit list' : 'New list'}">
-    <div class="modal-head"><h2>${l ? 'Edit list' : 'New list'}</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="Close">${icon('x', 18)}</button></div>
-    <label class="field"><span>Name</span><input name="name" value="${esc(l?.name || '')}" placeholder="e.g. Groceries, Travel, Gym" required autofocus></label>
-    <label class="field"><span>Area (groups your lists)</span><input name="area" list="areas" value="${esc(l?.area || '')}" placeholder="e.g. Personal, Work, Home"><datalist id="areas">${areas.map(a => `<option value="${esc(a)}">`).join('')}</datalist></label>
-    <fieldset class="field"><legend>Colour</legend><div class="swatches">${COLORS.map(c => `<label style="--c:${c}" aria-label="Colour ${c}"><input type="radio" name="color" value="${c}" ${c === color ? 'checked' : ''}></label>`).join('')}</div></fieldset>
+  const kids = l ? subsOf(l.id) : [], pid = l ? (l.parentId || '') : (preset.parentId || ''), par = pid ? listById(pid) : null;
+  const parents = sortedLists().filter(x => !x.parentId && x.id !== 'inbox' && x.id !== id);
+  const color = l?.color || par?.color || COLORS[data.lists.length % COLORS.length], same = !!par && !(l && l.colorOwn);
+  openModal(`<form class="modal-card" id="f-list" data-id="${id || ''}" aria-label="${l ? 'Edit list' : par ? 'New sub-list' : 'New list'}">
+    <div class="modal-head"><h2>${l ? 'Edit list' : par ? 'New sub-list' : 'New list'}</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="Close">${icon('x', 18)}</button></div>
+    <label class="field"><span>Name</span><input name="name" value="${esc(l?.name || '')}" placeholder="${par ? 'e.g. Lift, Electrical, Plumbing' : 'e.g. Groceries, Travel, Gym'}" required autofocus></label>
+    <label class="field"><span>Inside (makes it a sub-list)</span><select name="parentId" id="list-parent" ${kids.length ? 'disabled' : ''}><option value="">Nothing: it's a main list</option>${parents.map(p => `<option value="${p.id}" data-c="${esc(p.color)}" ${p.id === pid ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+      ${kids.length ? `<small class="muted">It has ${kids.length} sub-list${kids.length === 1 ? '' : 's'} of its own, so it stays a main list.</small>` : ''}</label>
+    <label class="field" id="list-area-f" ${par ? 'hidden' : ''}><span>Area (groups your lists)</span><input name="area" list="areas" value="${esc(l?.area || '')}" placeholder="e.g. Personal, Work, Home"><datalist id="areas">${areas.map(a => `<option value="${esc(a)}">`).join('')}</datalist></label>
+    <fieldset class="field"><legend>Colour</legend><div class="swatches"><label class="sw-same" style="--c:${esc(par?.color || color)}" title="Same as the main list" aria-label="Same as the main list" ${par ? '' : 'hidden'}><input type="radio" name="color" value="" ${same ? 'checked' : ''}></label>${COLORS.map(c => `<label style="--c:${c}" aria-label="Colour ${c}"><input type="radio" name="color" value="${c}" ${!same && c === color ? 'checked' : ''}></label>`).join('')}</div>
+      <small class="muted" id="list-same-hint" ${par ? '' : 'hidden'}>The ring keeps the main list's colour.</small></fieldset>
+    ${l && !l.parentId ? `<div class="field" id="list-subs-f"><span>Sub-lists</span><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${kids.map(k => `<span class="chip">${listDot(k)}${esc(k.name)}</span>`).join('')}<button type="button" class="btn small" data-action="new-sublist" data-id="${l.id}">${icon('plus', 12)}Add a sub-list</button></div></div>` : ''}
     ${l ? `<div class="field"><span>Position in the sidebar</span><div style="display:flex;gap:8px"><button type="button" class="btn small" data-action="list-move" data-id="${l.id}" data-dir="-1">↑ Move up</button><button type="button" class="btn small" data-action="list-move" data-id="${l.id}" data-dir="1">↓ Move down</button></div></div>` : ''}
     <div class="modal-foot">${l ? `<button type="button" class="btn danger" data-action="delete-list" data-id="${l.id}">Delete list</button>` : ''}<span class="grow"></span>
-      <button type="button" class="btn" data-action="close-modal">Cancel</button><button type="submit" class="btn primary">${l ? 'Save' : 'Create list'}</button></div>
+      <button type="button" class="btn" data-action="close-modal">Cancel</button><button type="submit" class="btn primary">${l ? 'Save' : par ? 'Create sub-list' : 'Create list'}</button></div>
   </form>`);
 }
 
@@ -1770,6 +1830,14 @@ function toast(msg, actions = [], ms = 5000) {
 }
 
 /* ---------- actions ---------- */
+/* "#house/lift": the sub-list Lift inside House. Returns { list, parent, a, b } */
+function findListPath(name) {
+  const [a, b] = String(name || '').split('/').filter(Boolean);
+  if (!b) return { list: resolveList(a), a };
+  const pick = (ls, n) => { const s = slug(n); return ls.find(x => slug(x.name) === s) || (ls.filter(x => slug(x.name).startsWith(s)).length === 1 ? ls.find(x => slug(x.name).startsWith(s)) : null); };
+  const parent = pick(data.lists.filter(x => !x.parentId && x.id !== 'inbox'), a);
+  return { parent, list: parent ? pick(subsOf(parent.id), b) : null, a, b };
+}
 function resolveList(name) {
   if (!name) return null; const s = slug(name);
   let l = data.lists.find(x => slug(x.name) === s);
@@ -1780,17 +1848,19 @@ const asNote = text => ui.view === 'notes' && !/^(note|n|table|checklist)\s*:/i.
 const defaultDate = () => ui.forceDate ? ui.forceDate : ui.view === 'today' ? todayStr() : (ui.view === 'upcoming' && ui.upMode === 'week' && isPhone() && ui.weekDay) ? ui.weekDay : null;
 function quickAdd(text, { source } = {}) {
   const p = parseQuick(source ? text : asNote(text)); if (!p.text) return null;
-  let list = resolveList(p.listName), created = false;
+  const path = p.listName ? findListPath(p.listName) : {};
+  let list = path.list || null, created = false;
   if (p.listName && !list) {
-    const name = p.listName.replace(/[-_]/g, ' '); list = { id: uid(), name: name[0].toUpperCase() + name.slice(1), area: '', color: COLORS[data.lists.length % COLORS.length], order: data.lists.length, updatedAt: now() };
-    data.lists.push(list); created = true;
+    const mk = (raw, parent) => { const name = raw.replace(/[-_]/g, ' '), l = { id: uid(), name: name[0].toUpperCase() + name.slice(1), area: parent?.area || '', color: parent ? parent.color : COLORS[data.lists.length % COLORS.length], order: parent ? subsOf(parent.id).length + 1 : data.lists.length, updatedAt: now() }; if (parent) l.parentId = parent.id; data.lists.push(l); return l; };
+    const parent = path.b ? (path.parent || mk(path.a)) : null;
+    list = mk(path.b || path.a, parent); created = true;
   }
   if (p.type === 'note' || p.type === 'table' || p.type === 'checklist') { const lid = list?.id || noteListId(); const n = newNote(p.text, lid, p.type === 'table' ? 'table' : p.type === 'checklist' ? 'checklist' : 'text'); if (ui.view === 'notes' && ui.noteFilter === 'pinned') { n.pinned = true; touch(n); } toast(`${p.type === 'table' ? 'Table' : 'Note'} created${lid ? ' in ' + esc(listById(lid).name) : ''}${source ? ' via link' : ''}`); return n; }
   const listId = list?.id || (ui.view === 'lists' && ui.listId ? ui.listId : 'inbox');
   if (!p.date && !source) p.date = defaultDate();
   const it = { id: uid(), listId, text: p.text, note: '', done: false, date: p.date, time: p.time, repeat: p.repeat, priority: p.priority, createdAt: now(), updatedAt: now(), completedAt: null };
   data.items.push(it); commit();
-  const where = listById(listId).name + (it.date ? ` · ${fmtDay(it.date)}${it.time ? ' ' + fmtTime(it.time) : ''}` : '');
+  const where = listPath(listById(listId)) + (it.date ? ` · ${fmtDay(it.date)}${it.time ? ' ' + fmtTime(it.time) : ''}` : '');
   toast(`Added${source ? ' via link' : ''} to ${esc(where)}${created ? ' (new list)' : ''}`, [{ label: 'Undo', fn: () => { removeEntities('items', x => x.id === it.id); commit(); } }]);
   return it;
 }
@@ -1849,14 +1919,17 @@ const actions = {
     toast('Deleted', [{ label: 'Undo', fn: () => { restoreEntities('items', removed); commit(); } }]);
   },
   'new-list': () => editList(null),
+  'new-sublist': el => editList(null, { parentId: el.dataset.id }),
+  'lp-fold': el => { const id = el.dataset.id, f = (prefs.lpFold ||= {}); f[id] = !(el.getAttribute('aria-expanded') !== 'true'); if (!f[id]) delete f[id]; saveJSON(PREF_KEY, prefs); renderListPane(); },
   'edit-list': el => editList(el.dataset.id),
   'delete-list': el => {
     const id = el.dataset.id, n = data.items.filter(i => i.listId === id).length;
     if (!armed(el, n ? `Delete list and ${n} item${n > 1 ? 's' : ''}?` : 'Click again to delete')) return;
+    const kids = subsOf(id); kids.forEach(k => { delete k.parentId; delete k.colorOwn; touch(k); });
     const ls = removeEntities('lists', l => l.id === id), its = removeEntities('items', i => i.listId === id);
     data.notes.forEach(x => { if (x.listId === id) { x.listId = null; touch(x); } });
     closeModal(); ui.listId = null; nav('lists');
-    toast(`Deleted list “${esc(ls[0]?.name)}”`, [{ label: 'Undo', fn: () => { restoreEntities('lists', ls); restoreEntities('items', its); commit(); } }], 8000);
+    toast(`Deleted list “${esc(ls[0]?.name)}”${kids.length ? `. Its sub-list${kids.length === 1 ? ' is' : 's are'} now main list${kids.length === 1 ? '' : 's'}` : ''}`, [{ label: 'Undo', fn: () => { restoreEntities('lists', ls); restoreEntities('items', its); kids.forEach(k => { k.parentId = id; touch(k); }); data = normalize(data); commit(); } }], 8000);
   },
   'toggle-done-section': el => { ui.showDone[el.dataset.key] = !ui.showDone[el.dataset.key]; prefs.showDone = ui.showDone; saveJSON(PREF_KEY, prefs); renderView(); },
   'clear-done': el => {
@@ -1909,6 +1982,12 @@ document.addEventListener('change', e => {
   if (e.target.dataset.action === 'tc-size-set') { prefs.tcSize = e.target.value; prefs.tcSizes = {}; saveJSON(PREF_KEY, prefs); toast('Saved'); }
   if (e.target.dataset.action === 'tidy-days') { data.settings = { ...data.settings, tidyDays: +e.target.value, updatedAt: now() }; const n = tidyCompleted(); commit(); toast(n ? `Saved · removed ${n} old completed task${n === 1 ? '' : 's'}` : 'Saved'); }
   if (e.target.id === 'repeat-sel') $('#repeat-custom').hidden = e.target.value !== 'custom';
+  if (e.target.id === 'list-parent') {
+    const f = e.target.form, has = !!e.target.value, same = f.querySelector('.sw-same'), sameIn = same.querySelector('input');
+    f.querySelector('#list-area-f').hidden = has; same.hidden = !has; const sf = f.querySelector('#list-subs-f'); if (sf) sf.hidden = has; f.querySelector('#list-same-hint').hidden = !has;
+    if (has) { same.style.setProperty('--c', e.target.selectedOptions[0].dataset.c); sameIn.checked = true; }
+    else if (sameIn.checked) (f.querySelector(`input[name=color][value="${getComputedStyle(same).getPropertyValue('--c').trim()}"]`) || f.querySelector('input[name=color]:not([value=""])')).checked = true;
+  }
   if (false && e.target.dataset.action === 'note-filter-select') { ui.noteFilter = e.target.value; prefs.noteFilter = ui.noteFilter; saveJSON(PREF_KEY, prefs); ui.noteId = null; ui.noteEdit = false; replaceNav(); render(); }
   if (e.target.id === 'import-file') importFile(e.target.files[0]);
   if (e.target.dataset.action === 'lock-after' && lockCfg) { lockCfg.after = +e.target.value; saveJSON(LOCK_KEY, lockCfg); toast('Saved'); }
@@ -1946,9 +2025,13 @@ document.addEventListener('submit', e => {
   }
   if (f.id === 'f-list') {
     const id = f.dataset.id; let l = id && data.lists.find(x => x.id === id);
-    const vals = { name: fd.get('name').trim(), area: fd.get('area').trim(), color: fd.get('color') || COLORS[0] };
+    const pSel = f.elements.parentId, pid = pSel && !pSel.disabled ? (fd.get('parentId') || null) : (l?.parentId || null), par = pid ? data.lists.find(x => x.id === pid) : null, col = fd.get('color');
+    const vals = { name: fd.get('name').trim(), area: par ? par.area : fd.get('area').trim(), color: par && !col ? par.color : (col || COLORS[0]) };
     if (!vals.name) return;
+    const moved = (l?.parentId || null) !== (par?.id || null);
     if (l) Object.assign(l, vals); else { l = { id: uid(), ...vals, order: data.lists.length }; data.lists.push(l); }
+    if (par) { if (moved) l.order = subsOf(par.id).filter(x => x.id !== l.id).length + 1; l.parentId = par.id; l.colorOwn = !!col; } else { delete l.parentId; delete l.colorOwn; }
+    if (!par) data.lists.filter(x => x.parentId === l.id && !x.colorOwn).forEach(x => { if (x.color !== l.color || x.area !== l.area) { x.color = l.color; x.area = l.area; touch(x); } });
     touch(l); closeModal(); commit(); nav('lists', l.id);
   }
   if (f.id === 'f-sync') {
@@ -1963,7 +2046,7 @@ function renderPreview(v) {
   const p = parseQuick(asNote(v)), c = [];
   if (p.type === 'checklist') c.push(`<span class="chip accent">${icon('checkbox', 12)}Checklist note</span>`);
   if (p.type === 'note' || p.type === 'table') { c.push(`<span class="chip accent">${icon(p.type === 'table' ? 'table' : 'note', 12)}${p.type === 'table' ? 'Table' : 'Note'}</span>`); const lid = p.listName ? null : noteListId(); if (lid) c.push(`<span class="chip"><span class="dot" style="--c:${esc(listById(lid).color)}"></span>${esc(listById(lid).name)}</span>`); }
-  if (p.listName) { const l = resolveList(p.listName); c.push(`<span class="chip"><span class="dot" style="--c:${l ? esc(l.color) : 'var(--faint)'}"></span>${esc(l ? l.name : p.listName)}${l ? '' : ' (new list)'}</span>`); }
+  if (p.listName) { const path = findListPath(p.listName), l = path.list; c.push(`<span class="chip">${l ? listDot(l) : `<span class="dot${path.b ? ' ring' : ''}" style="--c:${path.parent ? esc(path.parent.color) : 'var(--faint)'}"></span>`}${esc(l ? listPath(l) : path.b ? `${path.parent ? path.parent.name : path.a} › ${path.b}` : p.listName)}${l ? '' : path.b ? ' (new sub-list)' : ' (new list)'}</span>`); }
   else if (p.type === 'task') { const l = listById(ui.view === 'lists' && ui.listId ? ui.listId : 'inbox'); c.push(`<span class="chip"><span class="dot" style="--c:${esc(l.color)}"></span>${esc(l.name)}</span>`); }
   if (p.type === 'task' && !p.date) p.date = defaultDate();
   if (p.date) c.push(`<span class="chip today">${icon('cal', 12)}${fmtDay(p.date)}${p.time ? ', ' + fmtTime(p.time) : ''}</span>`);
@@ -2153,11 +2236,11 @@ function pinnedListsHTML() {
   const ls = sortedLists().filter(l => l.pinToday); if (!ls.length) return '';
   const n = ls.length === 4 ? 2 : Math.min(ls.length, 3);
   return `<div class="pl-grid" style="--n:${n}">${ls.map(l => {
-    const o = data.items.filter(i => i.listId === l.id && !i.done).sort(l.sort === 'manual' ? byOrder : byPrio), show = o.slice(0, PL_MAX), more = o.length - show.length;
+    const fam = familyIds(l.id), o = data.items.filter(i => fam.includes(i.listId) && !i.done).sort(l.sort === 'manual' ? byOrder : byPrio), show = o.slice(0, PL_MAX), more = o.length - show.length;
     return `<section class="pl-board" style="--c:${esc(l.color || 'var(--accent)')}" aria-label="${esc(l.name)}">
       <div class="pl-head"><span class="dot"></span><button class="linkish pl-name" data-action="open-list" data-id="${l.id}" title="Open ${esc(l.name)}">${esc(l.name)}</button>${o.length ? `<span class="n">${o.length}</span>` : ''}
         <button class="icon-btn pl-x" data-action="list-pin" data-id="${l.id}" aria-label="Unpin ${esc(l.name)} from Today" title="Unpin from Today">${icon('x', 14)}</button></div>
-      ${show.length ? `<div class="pl-items">${show.map(i => itemRow(i, { showList: false })).join('')}</div>` : `<div class="pl-empty">${icon('check', 13)}All clear</div>`}
+      ${show.length ? `<div class="pl-items">${show.map(i => itemRow(i, { showList: i.listId !== l.id })).join('')}</div>` : `<div class="pl-empty">${icon('check', 13)}All clear</div>`}
       ${more ? `<button class="linkish pl-more" data-action="open-list" data-id="${l.id}">+${more} more</button>` : ''}
     </section>`; }).join('')}</div>`;
 }
@@ -2366,7 +2449,7 @@ Object.assign(actions, {
     toast(l.sort === 'manual' ? 'My order: drag the ⠿ handle to arrange tasks' : 'Smart order: by date and priority');
   },
   'list-move': el => {
-    const ls = sortedLists().filter(x => x.id !== 'inbox'), k = ls.findIndex(x => x.id === el.dataset.id), j = k + (+el.dataset.dir);
+    const me = data.lists.find(x => x.id === el.dataset.id), ls = sortedLists().filter(x => x.id !== 'inbox' && (x.parentId || null) === (me?.parentId || null)), k = ls.findIndex(x => x.id === el.dataset.id), j = k + (+el.dataset.dir);
     if (k < 0 || j < 0 || j >= ls.length) return;
     [ls[k], ls[j]] = [ls[j], ls[k]]; ls.forEach((x, n) => { if (x.order !== n + 1) { x.order = n + 1; touch(x); } }); commit();
   },
@@ -2434,7 +2517,7 @@ document.addEventListener('pointerdown', e => {
     if (sel === '.item') {
       [...box.querySelectorAll(':scope > .item')].forEach((r, k) => { const it = data.items.find(i => i.id === r.dataset.item); if (it && it.order !== k + 1) { it.order = k + 1; touch(it); } });
     } else {
-      [...document.querySelectorAll('#listpane .lp-group > .lp-btn')].forEach((r, k) => { const l = data.lists.find(x => x.id === r.dataset.id); if (l && l.order !== k + 1) { l.order = k + 1; touch(l); } });
+      [...(box.classList.contains('lp-subs') ? box.querySelectorAll(':scope > .lp-btn') : document.querySelectorAll('#listpane .lp-group > .lp-btn'))].forEach((r, k) => { const l = data.lists.find(x => x.id === r.dataset.id); if (l && l.order !== k + 1) { l.order = k + 1; touch(l); } });
     }
     commit();
   };
