@@ -345,6 +345,33 @@ td.cf{background:color-mix(in srgb,var(--k) 20%,transparent) !important}
 .vc.fx{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
 .cell.fx-err,.vc.fx-err{color:var(--danger)}
 .tbl-tip{font-size:12px;margin:8px 0 0;line-height:1.6}
+.tbl-wrap{position:relative}
+.fill-h{position:absolute;width:11px;height:11px;background:var(--accent);border:2px solid var(--panel);border-radius:3px;cursor:crosshair;z-index:3;touch-action:none}
+.fill-h:hover{transform:scale(1.3)}
+.tbl td.fill-pv{box-shadow:inset 0 0 0 9999px color-mix(in srgb,var(--accent) 10%,transparent);outline:1.5px dashed var(--accent);outline-offset:-2px}
+.tbl td.ref-hl{outline:1.5px dashed var(--k-blue);outline-offset:-2px}
+.tbl td.pt-sel{box-shadow:inset 0 0 0 9999px color-mix(in srgb,var(--k-blue) 18%,transparent)}
+.tt-ico{min-width:30px;justify-content:center;padding-left:6px !important;padding-right:6px !important}
+.tt-ico:disabled{opacity:.35;cursor:default}
+.tt-ico[data-tact=redo] svg{transform:scaleX(-1)}
+.tt-sum{font-weight:700;font-size:15px;line-height:1}
+.tbl-count{font-size:12px;font-variant-numeric:tabular-nums}
+.tbl-count b{color:var(--ink);font-weight:600}
+.tbl-help{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.tbl-help summary{cursor:pointer;width:max-content}
+.tbl-help .tbl-tip{margin:6px 0 0}
+.ed-count{font-size:12px}
+.btn[data-action=full-toggle][aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+/* full page: just the note or table, edge to edge */
+body.fullpage .rail,body.fullpage .listpane,body.fullpage .topbar,body.fullpage .quickadd,body.fullpage .bottomnav,body.fullpage .fab{display:none !important}
+body.fullpage .app,body.fullpage .main,body.fullpage .main.split{grid-template-columns:minmax(0,1fr) !important}
+body.fullpage .content{max-width:none !important;margin:0;padding:12px clamp(10px,2.4vw,28px) 16px !important}
+body.fullpage .note-pane{min-height:calc(100vh - 28px);display:flex;flex-direction:column;margin:0}
+body.fullpage .note-editor textarea{flex:1;min-height:60vh}
+body.fullpage .tbl-wrap{max-height:calc(100vh - 230px)}
+body.fullpage .viewer .nv-scroll:has(.vtbl){max-height:calc(100vh - 150px)}
+body.fullpage .nv-body{max-width:100ch}
+body.fullpage .note-editor .modal-foot{margin-top:auto}
 .ed-tools{gap:6px}
 .ed-tools .fmt{min-width:30px;justify-content:center;font-weight:600}
 .nv-body .nol{padding-left:1.7em;position:relative}
@@ -708,6 +735,8 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
   .col-rs{width:18px}
   .fdot{width:22px;height:22px}
   .tt-sep{display:none}
+  .fill-h{width:16px;height:16px}
+  body.fullpage .note-editor .modal-foot{bottom:0}
   .ed-tools .fmt{min-width:34px;height:32px}
   .vtbl{font-size:13.5px}
   .note-filters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0 -12px;padding-left:12px;padding-right:12px;scrollbar-width:none}
@@ -793,6 +822,9 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
     <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
   </defs>
 </svg>
 
@@ -1135,6 +1167,7 @@ function render() {
   document.body.classList.toggle('wide-view', ui.view === 'upcoming' && ui.upMode === 'week');
   document.body.classList.toggle('note-open', ui.view === 'notes' && !!ui.noteId);
   document.body.classList.toggle('notes-index', ui.view === 'notes' && !ui.noteId);
+  document.body.classList.toggle('fullpage', ui.view === 'notes' && !!ui.noteId && !!prefs.fullPage);
   $('#quick-input').placeholder = ui.view === 'notes' ? 'Add a note…' : ui.view === 'lists' ? `Add to ${listById(ui.listId).name}…` : 'Add a task, reminder or note…';
   renderView(); renderRail(); renderListPane(); renderBottomNav();
 }
@@ -1595,9 +1628,11 @@ const isFormula = v => String(v ?? '').trim().startsWith('=');
 const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
 const colIndex = s => [...s].reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1;
 const fmtCalc = v => { const x = Math.round(v * 100) / 100; return x === 0 ? '0' : x.toLocaleString('en-IN', { maximumFractionDigits: 2 }); };
+const cellNum = v => { const s = String(v ?? '').trim().replace(/[,\s₹$]/g, ''); if (!s) return NaN; const pct = s.endsWith('%'), n = Number(pct ? s.slice(0, -1) : s); return Number.isFinite(n) ? (pct ? n / 100 : n) : NaN; };
+const REF_RE = /(\$?)\b([A-Za-z]{1,3})(\$?)(\d+)\b/g;
 function tableCalc(rows) { // -> (r, c) => the shown result of the formula in that cell
   const memo = new Map(), busy = new Set();
-  const num = v => { const s = String(v ?? '').trim().replace(/[,\s₹$]/g, ''); if (!s) return 0; const pct = s.endsWith('%'), n = Number(pct ? s.slice(0, -1) : s); return Number.isFinite(n) ? (pct ? n / 100 : n) : NaN; };
+  const num = v => String(v ?? '').trim() === '' ? 0 : cellNum(v);
   const fail = code => { throw new Error(code); };
   const fn = (name, a) => {
     if (name === 'SUM') return a.reduce((x, y) => x + y, 0);
@@ -1611,7 +1646,7 @@ function tableCalc(rows) { // -> (r, c) => the shown result of the formula in th
   };
   const evalF = src => {
     if (src.includes('#REF')) fail('#REF');
-    const toks = src.toUpperCase().match(/\d+(?:\.\d+)?%?|[A-Z]+\d+(?::[A-Z]+\d+)?|[A-Z]+|[-+*/(),]|\S/g) || []; let i = 0;
+    const toks = src.replace(/\$/g, '').toUpperCase().match(/\d+(?:\.\d+)?%?|[A-Z]+\d+(?::[A-Z]+\d+)?|[A-Z]+|[-+*/(),]|\S/g) || []; let i = 0;
     const peek = () => toks[i], next = () => toks[i++];
     const ref = s => { const m = s.match(/^([A-Z]+)(\d+)$/); return [+m[2] - 1, colIndex(m[1])]; };
     const range = s => { const [a, b] = s.split(':').map(ref), out = []; for (let r = Math.min(a[0], b[0]); r <= Math.max(a[0], b[0]); r++) for (let c = Math.min(a[1], b[1]); c <= Math.max(a[1], b[1]); c++) out.push([r, c]); return out; };
@@ -1648,14 +1683,20 @@ function tableCalc(rows) { // -> (r, c) => the shown result of the formula in th
   return (r, c) => { try { return fmtCalc(cell(r, c)); } catch (e) { return e.message; } };
 }
 /* keep sums pointing at the same cells when a row or column is inserted or deleted ("axis" is 'r' or 'c') */
-const shiftRefs = (rows, axis, at, delta) => rows.map(r => r.map(v => !isFormula(v) ? v : String(v).replace(/\b([A-Za-z]{1,3})(\d+)\b/g, (m, L, N) => {
+const shiftRefs = (rows, axis, at, delta) => rows.map(r => r.map(v => !isFormula(v) ? v : String(v).replace(REF_RE, (m, d1, L, d2, N) => {
   let c = colIndex(L.toUpperCase()), rr = +N - 1, k = axis === 'r' ? rr : c;
   if (k >= at) { if (delta < 0 && k < at - delta) return '#REF'; k += delta; }
-  return axis === 'r' ? colName(c) + (k + 1) : colName(k) + (rr + 1);
+  return axis === 'r' ? d1 + colName(c) + d2 + (k + 1) : d1 + colName(k) + d2 + (rr + 1);
 })));
+/* a formula copied dr rows down and dc columns across: B1 becomes B2, but $B$1 stays put */
+const moveRefs = (v, dr, dc) => !isFormula(v) ? v : String(v).replace(REF_RE, (m, d1, L, d2, N) => {
+  const c = d1 ? colIndex(L.toUpperCase()) : colIndex(L.toUpperCase()) + dc, r = d2 ? +N - 1 : +N - 1 + dr;
+  return c < 0 || r < 0 ? '#REF' : d1 + colName(c) + d2 + (r + 1);
+});
 const tableValues = rows => { const calc = tableCalc(rows || []); return (rows || []).map((r, ri) => r.map((v, ci) => isFormula(v) ? calc(ri, ci) : v)); };
 const FILLS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
 const TEXT_COLORS = ['red', 'orange', 'green', 'blue', 'purple', 'grey'];
+const fullBtn = () => `<button type="button" class="btn small" data-action="full-toggle" aria-pressed="${!!prefs.fullPage}" title="${prefs.fullPage ? 'Exit full page (Esc)' : 'Full page'}">${icon(prefs.fullPage ? 'shrink' : 'expand', 13)}<span class="lbl">${prefs.fullPage ? 'Exit full page' : 'Full page'}</span></button>`;
 
 function mountNoteEditor(id, focusBody) {
   const n = data.notes.find(x => x.id === id); if (!n) return;
@@ -1665,6 +1706,7 @@ function mountNoteEditor(id, focusBody) {
     <div class="modal-head">
       <select class="btn small" id="note-list" aria-label="List for this ${isTable ? 'table' : 'note'}" style="max-width:180px">${listOptions(n.listId, true)}</select>
       <span class="grow"></span>
+      ${fullBtn()}
       ${isTable ? `<button type="button" class="btn small" data-tact="csv" aria-label="Download as CSV">${icon('download', 13)}<span class="lbl">CSV</span></button>` : ''}
       <button type="button" class="btn small" data-action="pin-note" data-id="${id}" aria-pressed="${!!n.pinned}" aria-label="${n.pinned ? 'Unpin' : 'Pin'}">${icon('pin', 13)}<span class="lbl">${n.pinned ? 'Pinned' : 'Pin'}</span></button>
       <button type="button" class="btn small danger" data-action="delete-note" data-id="${id}" aria-label="Delete">${icon('trash', 13)}<span class="lbl">Delete</span></button>
@@ -1673,16 +1715,20 @@ function mountNoteEditor(id, focusBody) {
     <input class="title-input" id="note-title" aria-label="${isTable ? 'Table' : 'Note'} title" placeholder="${isTable ? 'Table name' : 'Title'}" value="${esc(n.title)}" ${focusBody ? '' : 'autofocus'}>
     ${isTable ? `
       <div class="tbl-tools" id="tbl-tools">
-        <button type="button" class="btn small" data-tact="addrow">${icon('plus', 13)}Row</button>
+        <button type="button" class="btn small" data-tact="addrow" title="Add a row at the end">${icon('plus', 13)}Row</button>
         <button type="button" class="btn small" data-tact="insrow" title="Insert a row above the selected row">${icon('plus', 13)}Insert row</button>
-        <button type="button" class="btn small" data-tact="addcol">${icon('plus', 13)}Column</button>
+        <button type="button" class="btn small" data-tact="addcol" title="Add a column">${icon('plus', 13)}Column</button>
+        <span class="tt-sep"></span>
+        <button type="button" class="btn small tt-ico" data-tact="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${icon('undo', 14)}</button>
+        <button type="button" class="btn small tt-ico" data-tact="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${icon('undo', 14)}</button>
+        <button type="button" class="btn small tt-ico tt-sum" data-tact="autosum" title="AutoSum: adds up the selected cells, or the numbers above the current cell" aria-label="AutoSum">Σ</button>
         <span class="tt-sep"></span>
         <span class="fill-dots" role="group" aria-label="Cell colour">${['', ...FILLS].map(c => `<button type="button" class="fdot${c ? ' cf-' + c : ' fnone'}" data-tact="fill" data-c="${c}" aria-label="${c ? `Colour the selected cells ${c}` : 'Remove cell colour'}" title="${c ? `Colour the selected cells ${c}` : 'Remove colour'}"></button>`).join('')}</span>
         <button type="button" class="btn small" data-tact="clear" title="Empty the selected cells">${icon('x', 12)}Clear</button>
-        <span class="grow"></span><span class="muted" style="font-size:12px" id="tbl-count"></span>
+        <span class="grow"></span><span class="muted tbl-count" id="tbl-count"></span>
       </div>
-      <div class="tbl-wrap"><table class="tbl" id="tbl" tabindex="-1"></table></div>
-      <p class="muted tbl-tip"><b>Sums:</b> start a cell with <b>=</b>, like <code>=B1+B2</code>, <code>=B2*C2</code>, <code>=B5/2</code> or <code>=SUM(B1:B9)</code> (also AVERAGE, MIN, MAX, COUNT). Columns are A, B, C… and rows are the numbers on the left.<br><b>Select:</b> drag across cells or Shift-click, or tap a row number or column letter. Delete clears them, Ctrl+C copies them. Paste from Excel or Google Sheets works too.</p>`
+      <div class="tbl-wrap" id="tbl-wrap"><table class="tbl" id="tbl" tabindex="-1"></table><div class="fill-h" id="fill-h" title="Drag to copy into the next cells. Double-click to fill to the last row" hidden></div></div>
+      <details class="tbl-help"><summary>How sums and selecting work</summary><p class="muted tbl-tip"><b>Sums:</b> start a cell with <b>=</b>, like <code>=B1+B2</code>, <code>=B2*C2</code>, <code>=B5/2</code> or <code>=SUM(B1:B9)</code> (also AVERAGE, MIN, MAX, COUNT). While typing a sum, click or drag over cells to put them in. <b>Σ</b> adds up a column for you.<br><b>Copy a sum down:</b> drag the small square at the corner of a cell. B1 becomes B2, B3…; write <code>$B$1</code> to keep pointing at one cell.<br><b>Select:</b> drag across cells or Shift-click, or tap a row number or column letter. Delete clears, Ctrl+C copies, Ctrl+Z undoes. Paste from Excel or Google Sheets works too.</p></details>`
     : `<div class="ed-tools" id="ed-tools" role="toolbar" aria-label="Formatting">
         <button type="button" class="btn small fmt" data-fmt="h" title="Heading" aria-label="Heading">H</button>
         <button type="button" class="btn small fmt" data-fmt="b" title="Bold (**text**)" aria-label="Bold"><b>B</b></button>
@@ -1692,26 +1738,66 @@ function mountNoteEditor(id, focusBody) {
         <button type="button" class="btn small fmt" data-fmt="ck" title="Tick boxes" aria-label="Tick boxes">${icon('checkbox', 14)}</button>
         <span class="tt-sep"></span>
         <span class="fill-dots" role="group" aria-label="Text colour">${TEXT_COLORS.map(c => `<button type="button" class="fdot fc-${c}" data-fmt="c:${c}" aria-label="Colour the selected text ${c}" title="Colour the selected text ${c}"></button>`).join('')}</span>
+        <span class="grow"></span><span class="muted ed-count" id="ed-count"></span>
       </div>
        <textarea id="note-body" aria-label="Note text" placeholder="Start writing…" ${focusBody ? 'autofocus' : ''}>${esc(n.body)}</textarea>`}
     <div class="modal-foot"><span class="muted" style="font-size:12.5px" id="note-saved">Saves automatically</span><span class="grow"></span><button class="btn primary" data-action="note-done" data-id="${id}">Done</button></div>
   </div>`, m => {
-    let timer, sel = null, drag = null, lastCell = null;
-    const tbl = m.querySelector('#tbl');
+    let timer, sel = null, drag = null, lastCell = null, point = null, pointDrag = null, fillDrag = null, noMouseDown = false, pending = null;
+    const hist = [], fut = [];
+    const tbl = m.querySelector('#tbl'), wrap = m.querySelector('#tbl-wrap'), handle = m.querySelector('#fill-h');
     const blank = () => t.columns.map(() => '');
     const fitColors = () => { t.colors = t.rows.map((r, i) => t.columns.map((_, c) => (t.colors[i] || [])[c] || '')); };
     const cellEl = (r, c) => tbl.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
-    const selBox = () => [Math.min(sel.r0, sel.r1), Math.max(sel.r0, sel.r1), Math.min(sel.c0, sel.c1), Math.max(sel.c0, sel.c1)];
+    const box = s => [Math.min(s.r0, s.r1), Math.max(s.r0, s.r1), Math.min(s.c0, s.c1), Math.max(s.c0, s.c1)];
+    const selBox = () => box(sel);
     const multi = () => !!sel && (sel.r0 !== sel.r1 || sel.c0 !== sel.c1);
+    const each = ([r0, r1, c0, c1], fn) => { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) fn(r, c); };
     const targets = () => {
-      if (sel) { const [r0, r1, c0, c1] = selBox(), out = []; for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) out.push([r, c]); return out; }
+      if (sel) { const out = []; each(selBox(), (r, c) => out.push([r, c])); return out; }
       return lastCell && lastCell[0] < t.rows.length ? [lastCell] : [];
+    };
+    /* ----- undo / redo (whole-table snapshots) ----- */
+    const snap = () => JSON.stringify([t.columns, t.rows, t.colors, t.colWidths]);
+    const updUndo = () => { const u = m.querySelector('[data-tact=undo]'), r = m.querySelector('[data-tact=redo]'); if (u) u.disabled = !hist.length; if (r) r.disabled = !fut.length; };
+    const remember = (s = snap()) => { if (hist[hist.length - 1] !== s) { hist.push(s); if (hist.length > 80) hist.shift(); } fut.length = 0; updUndo(); };
+    const restore = s => { [t.columns, t.rows, t.colors, t.colWidths] = JSON.parse(s); setSel(null); drawTable(); later(); updUndo(); };
+    const undo = () => { if (!hist.length) return; fut.push(snap()); restore(hist.pop()); };
+    const redo = () => { if (!fut.length) return; hist.push(snap()); restore(fut.pop()); };
+    /* ----- painting: selection, fill handle, sum of selected cells ----- */
+    const placeHandle = () => {
+      if (!handle) return;
+      const src = sel ? selBox() : (lastCell && document.activeElement?.classList?.contains('cell')) ? [lastCell[0], lastCell[0], lastCell[1], lastCell[1]] : null;
+      const td = src && cellEl(src[1], src[3])?.parentElement;
+      if (!td || fillDrag) { handle.hidden = !fillDrag ? true : handle.hidden; return; }
+      const a = td.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+      handle.hidden = false; handle.style.left = (a.right - w.left + wrap.scrollLeft - handle.offsetWidth - 1) + 'px'; handle.style.top = (a.bottom - w.top + wrap.scrollTop - handle.offsetHeight - 1) + 'px';
+    };
+    const showCount = () => {
+      const el = m.querySelector('#tbl-count'); if (!el) return;
+      if (multi()) {
+        const vals = tableValues(t.rows), nums = []; let cnt = 0;
+        each(selBox(), (r, c) => { const v = vals[r]?.[c]; if (String(v ?? '').trim()) cnt++; const x = cellNum(v); if (!Number.isNaN(x)) nums.push(x); });
+        const sum = nums.reduce((a, b) => a + b, 0);
+        el.innerHTML = nums.length ? `Sum <b>${fmtCalc(sum)}</b> · Avg <b>${fmtCalc(sum / nums.length)}</b> · ${cnt} filled` : `${cnt} filled`;
+      } else el.textContent = `${t.rows.length} row${t.rows.length === 1 ? '' : 's'} · ${t.columns.length} column${t.columns.length === 1 ? '' : 's'}`;
     };
     const paintSel = () => {
       tbl.querySelectorAll('td.in-sel').forEach(td => td.classList.remove('in-sel'));
       if (sel) targets().forEach(([r, c]) => cellEl(r, c)?.parentElement.classList.add('in-sel'));
+      placeHandle(); showCount();
     };
     const setSel = s => { sel = s; paintSel(); };
+    const markCells = (cls, b) => { tbl.querySelectorAll('td.' + cls).forEach(td => td.classList.remove(cls)); if (b) each(b, (r, c) => cellEl(r, c)?.parentElement.classList.add(cls)); };
+    const hlRefs = el => { // while writing a sum, outline the cells it uses
+      tbl.querySelectorAll('td.ref-hl').forEach(td => td.classList.remove('ref-hl'));
+      if (!el || !isFormula(el.value)) return;
+      (el.value.replace(/\$/g, '').toUpperCase().match(/[A-Z]{1,3}\d+(?::[A-Z]{1,3}\d+)?/g) || []).forEach(s => {
+        const [a, b] = s.split(':').map(x => { const mm = x.match(/^([A-Z]+)(\d+)$/); return [+mm[2] - 1, colIndex(mm[1])]; }); const z = b || a;
+        if (Math.abs(z[0] - a[0]) * Math.abs(z[1] - a[1]) > 4000) return;
+        each(box({ r0: a[0], r1: z[0], c0: a[1], c1: z[1] }), (r, c) => cellEl(r, c)?.parentElement.classList.add('ref-hl'));
+      });
+    };
     const showCell = (el, calc) => { // a formula cell shows its result, except while you're typing in it
       const r = +el.dataset.r, c = +el.dataset.c, raw = t.rows[r]?.[c] ?? '', f = isFormula(raw);
       el.classList.toggle('fx', f); el.title = f ? raw : '';
@@ -1731,7 +1817,6 @@ function mountNoteEditor(id, focusBody) {
         <tbody>${t.rows.map((r, ri) => `<tr><td class="rn" data-rowsel="${ri}" title="Select row ${ri + 1}">${ri + 1}</td>${cols.map((c, ci) => { const k = t.colors[ri][ci]; return `<td${k ? ` class="cf cf-${k}"` : ''}><input class="cell" data-r="${ri}" data-c="${ci}" value="${esc(r[ci] ?? '')}" aria-label="Row ${ri + 1}, ${esc(c || 'column ' + (ci + 1))} (cell ${colName(ci)}${ri + 1})"></td>`; }).join('')}
           <td class="rx"><button type="button" class="tbtn" data-tact="delrow" data-r="${ri}" title="Delete row" aria-label="Delete row ${ri + 1}">×</button></td></tr>`).join('')}</tbody>`;
       applyColWidths(tbl, t.colWidths, 60);
-      m.querySelector('#tbl-count').textContent = `${t.rows.length} row${t.rows.length === 1 ? '' : 's'} · ${cols.length} column${cols.length === 1 ? '' : 's'}`;
       if (sel && (selBox()[1] >= t.rows.length || selBox()[3] >= cols.length)) sel = null;
       refreshCalc(); paintSel();
       if (focus) tbl.querySelector(focus)?.focus();
@@ -1747,7 +1832,7 @@ function mountNoteEditor(id, focusBody) {
       touch(x); commit({ render: false }); const s = m.querySelector('#note-saved'); if (s) s.textContent = 'Saved';
     };
     const later = () => { clearTimeout(timer); timer = setTimeout(saveNote, 400); };
-    const clearCells = () => { const ts = targets(); if (!ts.length) return; ts.forEach(([r, c]) => { t.rows[r][c] = ''; const el = cellEl(r, c); if (el) el.value = ''; }); refreshCalc(); later(); };
+    const clearCells = () => { const ts = targets(); if (!ts.length) return; remember(); ts.forEach(([r, c]) => { t.rows[r][c] = ''; const el = cellEl(r, c); if (el) el.value = ''; }); refreshCalc(); showCount(); later(); };
     const copySel = cut => {
       const [r0, r1, c0, c1] = selBox(), vals = tableValues(t.rows), tsv = [];
       for (let r = r0; r <= r1; r++) { const line = []; for (let c = c0; c <= c1; c++) line.push(String(vals[r]?.[c] ?? '').replace(/[\t\n]/g, ' ')); tsv.push(line.join('\t')); }
@@ -1756,18 +1841,72 @@ function mountNoteEditor(id, focusBody) {
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(tsv.join('\n')).then(ok, fallback); else fallback();
       if (cut) clearCells();
     };
+    /* ----- fill handle: copy cells down / across; formulas move with them; 1, 2 → 3, 4… ----- */
+    const doFill = (src, to) => {
+      const [r0, r1, c0, c1] = src, [tr, tc] = to, h = r1 - r0 + 1, w = c1 - c0 + 1;
+      let dest = null;
+      if (tr > r1) dest = [r1 + 1, tr, c0, c1]; else if (tr < r0) dest = [tr, r0 - 1, c0, c1];
+      else if (tc > c1) dest = [r0, r1, c1 + 1, tc]; else if (tc < c0) dest = [r0, r1, tc, c0 - 1];
+      if (!dest) return;
+      remember();
+      const vertical = tr > r1 || tr < r0, series = (fixed, len, get) => { // numbers with a steady step carry on
+        if (len < 2) return null; const xs = []; for (let k = 0; k < len; k++) { const v = String(get(k) ?? '').trim(); if (!/^-?\d+(\.\d+)?$/.test(v)) return null; xs.push(+v); }
+        const step = xs[1] - xs[0]; for (let k = 2; k < len; k++) if (Math.abs(xs[k] - xs[k - 1] - step) > 1e-9) return null; return { first: xs[0], last: xs[len - 1], step };
+      };
+      each(dest, (r, c) => {
+        let sr, sc, srs;
+        if (vertical) { sc = c; const k = r > r1 ? r - r0 : r1 - r; sr = r > r1 ? r0 + (k % h) : r1 - ((r0 - r - 1) % h); srs = series(c, h, i => t.rows[r0 + i][c]); if (srs) { t.rows[r][c] = String(+(srs.last + srs.step * (r - r1)).toFixed(10)); t.colors[r][c] = t.colors[sr][sc]; return; } }
+        else { sr = r; sc = c > c1 ? c0 + ((c - c0) % w) : c1 - ((c0 - c - 1) % w); srs = series(r, w, i => t.rows[r][c0 + i]); if (srs) { t.rows[r][c] = String(+(srs.last + srs.step * (c - c1)).toFixed(10)); t.colors[r][c] = t.colors[sr][sc]; return; } }
+        t.rows[r][c] = moveRefs(t.rows[sr][sc] ?? '', r - sr, c - sc); t.colors[r][c] = t.colors[sr][sc];
+      });
+      sel = { r0: Math.min(r0, dest[0]), r1: Math.max(r1, dest[1]), c0: Math.min(c0, dest[2]), c1: Math.max(c1, dest[3]) };
+      drawTable(); later();
+    };
+    /* ----- point mode: while typing a sum, clicking a cell puts its name in; dragging puts a range ----- */
+    const editingFormula = () => { const a = document.activeElement; return a?.classList?.contains('cell') && isFormula(a.value) ? a : null; };
+    const canPoint = ed => (point && point.el === ed && ed.selectionStart === point.e) || /[=+\-*/(,:]\s*$/.test(ed.value.slice(0, ed.selectionStart));
+    const putRef = (ed, text) => {
+      const reuse = point && point.el === ed && ed.selectionStart === point.e && ed.selectionEnd === point.e;
+      const s = reuse ? point.s : ed.selectionStart, e2 = reuse ? point.e : ed.selectionEnd;
+      ed.value = ed.value.slice(0, s) + text + ed.value.slice(e2); point = { el: ed, s, e: s + text.length };
+      ed.setSelectionRange(point.e, point.e); ed.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const refText = (a, b) => { const [r0, r1, c0, c1] = box({ r0: a[0], r1: b[0], c0: a[1], c1: b[1] }); const one = colName(c0) + (r0 + 1); return r0 === r1 && c0 === c1 ? one : `${one}:${colName(c1)}${r1 + 1}`; };
     const onInput = e => {
       const el = e.target;
-      if (el.classList.contains('cell')) { t.rows[+el.dataset.r][+el.dataset.c] = el.value; el.classList.toggle('fx', isFormula(el.value)); const calc = tableCalc(t.rows); tbl.querySelectorAll('.cell.fx').forEach(c => c !== el && showCell(c, calc)); }
+      if ((el.classList.contains('cell') || el.classList.contains('th-in')) && pending) { remember(pending); pending = null; }
+      if (el.classList.contains('cell')) {
+        if (e.isTrusted) point = null;
+        t.rows[+el.dataset.r][+el.dataset.c] = el.value; el.classList.toggle('fx', isFormula(el.value)); hlRefs(el);
+        const calc = tableCalc(t.rows); tbl.querySelectorAll('.cell.fx').forEach(c => c !== el && showCell(c, calc));
+      }
       if (el.classList.contains('th-in')) t.columns[+el.dataset.c] = el.value;
+      if (el.id === 'note-body') countWords();
       later();
     };
     const onFocusIn = e => {
-      const el = e.target; if (!el.classList?.contains('cell')) return;
+      const el = e.target;
+      if (el.classList?.contains('cell') || el.classList?.contains('th-in')) pending = snap();
+      if (!el.classList?.contains('cell')) return;
       const r = +el.dataset.r, c = +el.dataset.c, raw = t.rows[r]?.[c] ?? ''; lastCell = [r, c];
       if (isFormula(raw) && el.value !== raw) { el.value = raw; el.classList.remove('fx-err'); }
+      hlRefs(el); placeHandle();
     };
-    const onFocusOut = e => { if (e.target.classList?.contains('cell')) setTimeout(refreshCalc, 0); };
+    const onFocusOut = e => { if (e.target.classList?.contains('cell')) setTimeout(() => { refreshCalc(); if (!editingFormula()) { hlRefs(null); point = null; } placeHandle(); }, 0); };
+    const autoSum = () => {
+      if (sel) {
+        const [r0, r1, c0, c1] = selBox(); remember();
+        const free = r1 + 1 < t.rows.length && t.rows[r1 + 1].slice(c0, c1 + 1).every(v => !String(v ?? '').trim());
+        if (!free) { t.rows = shiftRefs(t.rows, 'r', r1 + 1, 1); t.rows.splice(r1 + 1, 0, blank()); t.colors.splice(r1 + 1, 0, blank()); }
+        for (let c = c0; c <= c1; c++) t.rows[r1 + 1][c] = `=SUM(${colName(c)}${r0 + 1}:${colName(c)}${r1 + 1})`;
+        sel = { r0: r1 + 1, r1: r1 + 1, c0, c1 }; drawTable(); later(); return;
+      }
+      if (!lastCell) return toast('Pick the cell under the numbers, or select the numbers first');
+      const [r, c] = lastCell; let top = r - 1;
+      while (top >= 0 && String(t.rows[top][c] ?? '').trim() && !Number.isNaN(cellNum(tableValues(t.rows)[top][c]))) top--;
+      if (top === r - 1) return toast('No numbers right above this cell');
+      remember(); t.rows[r][c] = `=SUM(${colName(c)}${top + 2}:${colName(c)}${r})`; drawTable(); cellEl(r, c)?.focus(); later();
+    };
     const onClick = e => {
       const cs = e.target.closest('[data-colsel]'), rs = e.target.closest('[data-rowsel]');
       if (cs || rs) {
@@ -1778,20 +1917,23 @@ function mountNoteEditor(id, focusBody) {
       }
       const b = e.target.closest('[data-tact]'); if (!b) return;
       const a = b.dataset.tact, c = +b.dataset.c, r = +b.dataset.r;
-      if (a === 'addrow') { t.rows.push(blank()); t.colors.push(blank()); setSel(null); drawTable(`.cell[data-r="${t.rows.length - 1}"][data-c="0"]`); }
-      if (a === 'insrow') { const at = sel ? selBox()[0] : lastCell ? Math.min(lastCell[0], t.rows.length) : 0; t.rows = shiftRefs(t.rows, 'r', at, 1); t.rows.splice(at, 0, blank()); t.colors.splice(at, 0, blank()); setSel(null); drawTable(`.cell[data-r="${at}"][data-c="0"]`); }
-      if (a === 'addcol') { t.columns.push(''); t.rows.forEach(row => row.push('')); drawTable(`.th-in[data-c="${t.columns.length - 1}"]`); }
-      if (a === 'delrow') { t.rows = shiftRefs(t.rows, 'r', r, -1); t.rows.splice(r, 1); t.colors.splice(r, 1); setSel(null); lastCell = null; drawTable(); }
-      if (a === 'delcol') { if (t.columns.length <= 1) return; t.columns.splice(c, 1); t.colWidths?.splice(c, 1); t.rows = shiftRefs(t.rows, 'c', c, -1); t.rows.forEach(row => row.splice(c, 1)); t.colors.forEach(row => row.splice(c, 1)); t.sort = -1; setSel(null); lastCell = null; drawTable(); }
+      if (a === 'undo') return undo();
+      if (a === 'redo') return redo();
+      if (a === 'autosum') return autoSum();
+      if (a === 'addrow') { remember(); t.rows.push(blank()); t.colors.push(blank()); setSel(null); drawTable(`.cell[data-r="${t.rows.length - 1}"][data-c="0"]`); }
+      if (a === 'insrow') { remember(); const at = sel ? selBox()[0] : lastCell ? Math.min(lastCell[0], t.rows.length) : 0; t.rows = shiftRefs(t.rows, 'r', at, 1); t.rows.splice(at, 0, blank()); t.colors.splice(at, 0, blank()); setSel(null); drawTable(`.cell[data-r="${at}"][data-c="0"]`); }
+      if (a === 'addcol') { remember(); t.columns.push(''); t.rows.forEach(row => row.push('')); drawTable(`.th-in[data-c="${t.columns.length - 1}"]`); }
+      if (a === 'delrow') { remember(); t.rows = shiftRefs(t.rows, 'r', r, -1); t.rows.splice(r, 1); t.colors.splice(r, 1); setSel(null); lastCell = null; drawTable(); }
+      if (a === 'delcol') { if (t.columns.length <= 1) return; remember(); t.columns.splice(c, 1); t.colWidths?.splice(c, 1); t.rows = shiftRefs(t.rows, 'c', c, -1); t.rows.forEach(row => row.splice(c, 1)); t.colors.forEach(row => row.splice(c, 1)); t.sort = -1; setSel(null); lastCell = null; drawTable(); }
       if (a === 'sort') {
-        t.dir = t.sort === c ? -(t.dir || 1) : 1; t.sort = c;
+        remember(); t.dir = t.sort === c ? -(t.dir || 1) : 1; t.sort = c;
         const vals = tableValues(t.rows), idx = t.rows.map((_, i) => i).sort((p, q) => { const A = vals[p][c] ?? '', B = vals[q][c] ?? ''; if (!A && B) return 1; if (A && !B) return -1; return t.dir * String(A).localeCompare(String(B), undefined, { numeric: true, sensitivity: 'base' }); });
         t.rows = idx.map(i => t.rows[i]); t.colors = idx.map(i => t.colors[i]); setSel(null);
         drawTable();
       }
       if (a === 'fill') {
         const k = b.dataset.c, ts = targets(); if (!ts.length) return toast('Select some cells first');
-        ts.forEach(([r2, c2]) => { t.colors[r2][c2] = k; const td = cellEl(r2, c2)?.parentElement; if (td) td.className = k ? `cf cf-${k}` : ''; });
+        remember(); ts.forEach(([r2, c2]) => { t.colors[r2][c2] = k; const td = cellEl(r2, c2)?.parentElement; if (td) td.className = k ? `cf cf-${k}` : ''; });
         paintSel();
       }
       if (a === 'clear') { if (!targets().length) return toast('Select some cells first'); clearCells(); return; }
@@ -1804,17 +1946,19 @@ function mountNoteEditor(id, focusBody) {
       later();
     };
     const onKey = e => {
-      const el = e.target, isCell = el.classList?.contains('cell');
+      if (!isTable) return;
+      const el = e.target, isCell = el.classList?.contains('cell'), inText = isCell || el.classList?.contains('th-in'), k = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'y') && (!inText || pending)) { e.preventDefault(); (k === 'y' || e.shiftKey) ? redo() : undo(); return; }
       if (e.key === 'Escape' && sel) { setSel(null); e.stopPropagation(); return; }
       if (sel && (multi() || el === tbl)) {
         if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); clearCells(); return; }
-        if ((e.ctrlKey || e.metaKey) && /^[cx]$/i.test(e.key)) { e.preventDefault(); copySel(e.key.toLowerCase() === 'x'); return; }
+        if ((e.ctrlKey || e.metaKey) && (k === 'c' || k === 'x')) { e.preventDefault(); copySel(k === 'x'); return; }
       }
       if (!isCell) return;
       const r = +el.dataset.r, c = +el.dataset.c;
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { const to = cellEl(r + (e.key === 'ArrowUp' ? -1 : 1), c); if (to) { e.preventDefault(); setSel(null); to.focus(); } return; }
       if (e.key !== 'Enter') return;
-      e.preventDefault(); setSel(null);
+      e.preventDefault(); setSel(null); point = null;
       if (r === t.rows.length - 1) { t.rows.push(blank()); t.colors.push(blank()); drawTable(); later(); }
       cellEl(r + 1, c)?.focus();
     };
@@ -1823,7 +1967,7 @@ function mountNoteEditor(id, focusBody) {
       if (!onCell && !onHead && !(sel && el === tbl)) return;
       const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
       if (!/[\t\n]/.test(text.trim()) && !(sel && el === tbl)) return;
-      e.preventDefault();
+      e.preventDefault(); remember();
       const grid = text.replace(/\r/g, '').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
       let r0 = onHead ? -1 : sel ? selBox()[0] : +el.dataset.r, c0 = sel && !onHead ? selBox()[2] : +el.dataset.c;
       grid.forEach((cells, gi) => cells.forEach((v, gj) => {
@@ -1837,31 +1981,60 @@ function mountNoteEditor(id, focusBody) {
     };
     const cellAt = (x, y) => document.elementFromPoint(x, y)?.closest?.('#tbl .cell');
     const onDown = e => {
-      if (startColResize(e, tbl, { get: () => t.colWidths, extra: 60, done: w => { t.colWidths = w; later(); } })) return;
-      if (e.target.closest('#tbl-tools')) { if (e.target.closest('[data-tact=fill],[data-tact=clear],[data-tact=insrow]')) e.preventDefault(); return; }
-      const el = e.target.closest('.cell');
+      if (!isTable) return;
+      if (e.target === handle) { e.preventDefault(); e.stopPropagation(); const src = sel ? selBox() : lastCell ? [lastCell[0], lastCell[0], lastCell[1], lastCell[1]] : null; if (src) { fillDrag = { src, to: null }; tbl.classList.add('selecting'); try { handle.setPointerCapture(e.pointerId); } catch {} } return; }
+      if (startColResize(e, tbl, { get: () => t.colWidths, extra: 60, done: w => { remember(); t.colWidths = w; later(); placeHandle(); } })) return;
+      if (e.target.closest('#tbl-tools')) { if (e.target.closest('[data-tact=fill],[data-tact=clear],[data-tact=insrow],[data-tact=autosum],[data-tact=undo],[data-tact=redo]')) e.preventDefault(); return; }
+      const el = e.target.closest('.cell'), ed = editingFormula();
+      if (el && ed && el !== ed && canPoint(ed)) { // picking cells for the sum being typed
+        e.preventDefault(); const r = +el.dataset.r, c = +el.dataset.c; // cancelling pointerdown also keeps the cursor in the sum
+        putRef(ed, refText([r, c], [r, c])); pointDrag = { ed, a: [r, c] }; markCells('pt-sel', [r, r, c, c]); return;
+      }
       if (!el) { if (!e.target.closest('[data-rowsel],[data-colsel]')) setSel(null); return; }
       const r = +el.dataset.r, c = +el.dataset.c;
       if (e.shiftKey && (sel || lastCell)) { const a = sel ? [sel.r0, sel.c0] : lastCell; setSel({ r0: a[0], c0: a[1], r1: r, c1: c }); e.preventDefault(); return; }
       setSel(null);
       if (e.pointerType === 'mouse') drag = { r, c, moved: false };
     };
+    const onMouseDown = e => { if (noMouseDown) { e.preventDefault(); noMouseDown = false; } };
     const onMove = e => {
+      if (fillDrag) {
+        const el = cellAt(e.clientX, e.clientY); if (!el) return;
+        const [r0, r1, c0, c1] = fillDrag.src, r = +el.dataset.r, c = +el.dataset.c;
+        const down = r > r1 ? r - r1 : r < r0 ? r0 - r : 0, side = c > c1 ? c - c1 : c < c0 ? c0 - c : 0;
+        fillDrag.to = down >= side && down ? [r, (c0 + c1) >> 1] : side ? [(r0 + r1) >> 1, c] : null;
+        const to = fillDrag.to;
+        markCells('fill-pv', to ? box({ r0: Math.min(r0, to[0]), r1: Math.max(r1, to[0]), c0: Math.min(c0, to[1]), c1: Math.max(c1, to[1]) }) : null);
+        return;
+      }
+      if (pointDrag) {
+        const el = cellAt(e.clientX, e.clientY); if (!el) return; const b = [+el.dataset.r, +el.dataset.c];
+        putRef(pointDrag.ed, refText(pointDrag.a, b)); markCells('pt-sel', box({ r0: pointDrag.a[0], r1: b[0], c0: pointDrag.a[1], c1: b[1] })); return;
+      }
       if (!drag) return; const el = cellAt(e.clientX, e.clientY); if (!el) return;
       const r = +el.dataset.r, c = +el.dataset.c; if (!drag.moved && r === drag.r && c === drag.c) return;
       drag.moved = true; tbl.classList.add('selecting'); setSel({ r0: drag.r, c0: drag.c, r1: r, c1: c });
     };
-    const onUp = () => { if (drag?.moved) { tbl.classList.remove('selecting'); window.getSelection?.().removeAllRanges(); tbl.focus({ preventScroll: true }); } drag = null; };
-    if (!isTable) wireChecklistEditor(m.querySelector('#note-body'), m.querySelector('#ed-tools'));
+    const onUp = () => {
+      if (fillDrag) { const f = fillDrag; fillDrag = null; tbl.classList.remove('selecting'); markCells('fill-pv', null); if (f.to) doFill(f.src, f.to); else placeHandle(); return; }
+      if (pointDrag) { pointDrag = null; setTimeout(() => markCells('pt-sel', null), 600); return; }
+      if (drag?.moved) { tbl.classList.remove('selecting'); window.getSelection?.().removeAllRanges(); tbl.focus({ preventScroll: true }); } drag = null;
+    };
+    const onDbl = e => { if (e.target !== handle) return; const src = sel ? selBox() : lastCell ? [lastCell[0], lastCell[0], lastCell[1], lastCell[1]] : null; if (src && src[1] < t.rows.length - 1) doFill(src, [t.rows.length - 1, src[2]]); };
+    const countWords = () => { const ta = m.querySelector('#note-body'), el = m.querySelector('#ed-count'); if (!ta || !el) return; const w = (stripFmt(ta.value).match(/\S+/g) || []).length; el.textContent = w ? `${w} word${w === 1 ? '' : 's'}` : ''; };
+    if (!isTable) { wireChecklistEditor(m.querySelector('#note-body'), m.querySelector('#ed-tools')); countWords(); }
     if (isTable) {
       drawTable();
-      m.addEventListener('click', onClick); m.addEventListener('keydown', onKey); m.addEventListener('paste', onPaste); m.addEventListener('pointerdown', onDown);
+      m.addEventListener('click', onClick); m.addEventListener('paste', onPaste); m.addEventListener('mousedown', onMouseDown); m.addEventListener('dblclick', onDbl);
       m.addEventListener('focusin', onFocusIn); m.addEventListener('focusout', onFocusOut); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+      wrap.addEventListener('scroll', placeHandle, { passive: true }); window.addEventListener('resize', placeHandle);
     }
+    m.addEventListener('keydown', onKey); m.addEventListener('pointerdown', onDown);
     m.addEventListener('input', onInput); m.querySelector('#note-list').addEventListener('change', saveNote);
     return () => {
       clearTimeout(timer); m.removeEventListener('input', onInput); m.removeEventListener('click', onClick); m.removeEventListener('keydown', onKey); m.removeEventListener('paste', onPaste); m.removeEventListener('pointerdown', onDown);
-      m.removeEventListener('focusin', onFocusIn); m.removeEventListener('focusout', onFocusOut); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
+      m.removeEventListener('focusin', onFocusIn); m.removeEventListener('focusout', onFocusOut); m.removeEventListener('mousedown', onMouseDown); m.removeEventListener('dblclick', onDbl);
+      window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('resize', placeHandle);
       const x = data.notes.find(y => y.id === id);
       if (x) {
         const ti = m.querySelector('#note-title')?.value;
@@ -2019,6 +2192,7 @@ function mountNoteViewer(id) {
   return mountView(`<div class="note-pane viewer" aria-label="${esc(n.title || 'Untitled')}">
     <div class="nv-head">
       <h2 class="nv-title">${esc(n.title || 'Untitled')}</h2>
+      ${fullBtn()}
       <button type="button" class="btn small tc-toggle${showsOnToday(n) ? ' on' : ''}" data-action="today-toggle" data-id="${id}" aria-pressed="${showsOnToday(n)}" title="Show this on the Today page">${icon('sun', 13)}<span class="lbl">On Today</span></button>
       <button type="button" class="btn small" data-action="pin-note" data-id="${id}" aria-pressed="${!!n.pinned}" aria-label="${n.pinned ? 'Unpin' : 'Pin'}">${icon('pin', 13)}<span class="lbl">${n.pinned ? 'Pinned' : 'Pin'}</span></button>
       <button type="button" class="btn small primary" data-action="edit-note" data-id="${id}" aria-label="Edit">${icon('edit', 13)}<span class="lbl">Edit</span></button>
@@ -2162,6 +2336,7 @@ const actions = {
     toast('Deleted', [{ label: 'Undo', fn: () => { restoreEntities('items', removed); commit(); } }]);
   },
   'new-list': () => editList(null),
+  'full-toggle': () => { prefs.fullPage = !prefs.fullPage; saveJSON(PREF_KEY, prefs); document.body.classList.toggle('fullpage', ui.view === 'notes' && !!ui.noteId && prefs.fullPage); document.querySelectorAll('[data-action=full-toggle]').forEach(b => { b.outerHTML = fullBtn(); }); window.scrollTo({ top: 0 }); window.dispatchEvent(new Event('resize')); },
   'new-sublist': el => editList(null, { parentId: el.dataset.id }),
   'lp-fold': el => { const id = el.dataset.id, f = (prefs.lpFold ||= {}); f[id] = !(el.getAttribute('aria-expanded') !== 'true'); if (!f[id]) delete f[id]; saveJSON(PREF_KEY, prefs); renderListPane(); },
   'edit-list': el => editList(el.dataset.id),
@@ -2237,7 +2412,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => {
   if (locked) { if (/^\d$/.test(e.key)) { e.preventDefault(); pinKey(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); pinKey('back'); } return; }
-  if (e.key === 'Escape') { if (!$('#modal').hidden) closeModal(); else if (drawerOpen()) closeDrawer(); else if (ui.noteEdit) actions['note-done'](); else if (document.body.classList.contains('searching') || ui.view === 'search') closeSearch(); }
+  if (e.key === 'Escape') { if (!$('#modal').hidden) closeModal(); else if (drawerOpen()) closeDrawer(); else if (document.body.classList.contains('fullpage')) actions['full-toggle'](); else if (ui.noteEdit) actions['note-done'](); else if (document.body.classList.contains('searching') || ui.view === 'search') closeSearch(); }
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
   if (!typing && $('#modal').hidden) {
     if (e.key === 'n' || e.key === 'q') { e.preventDefault(); $('#quick-input').focus(); }
