@@ -355,6 +355,14 @@ td.cf{background:color-mix(in srgb,var(--k) 20%,transparent) !important}
 .tt-ico:disabled{opacity:.35;cursor:default}
 .tt-ico[data-tact=redo] svg{transform:scaleX(-1)}
 .tt-sum{font-weight:700;font-size:15px;line-height:1}
+.al-btns{display:inline-flex;gap:3px}
+.tt-ico.on{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.tbl td.al-l .cell,.vtbl td.al-l,.vtbl td.al-l .vc{text-align:left}
+.tbl td.al-c .cell,.vtbl td.al-c,.vtbl td.al-c .vc{text-align:center}
+.tbl td.al-r .cell,.vtbl td.al-r,.vtbl td.al-r .vc{text-align:right}
+.vtbl td.al-c .vc{margin:0 auto} .vtbl td.al-r .vc{margin-left:auto}
+.nv-body .aln-center{text-align:center} .nv-body .aln-right{text-align:right}
+.nv-body .aln-center .ck{justify-content:center} .nv-body .aln-right .ck{justify-content:flex-end}
 .tbl-count{font-size:12px;font-variant-numeric:tabular-nums}
 .tbl-count b{color:var(--ink);font-weight:600}
 .tbl-help{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
@@ -825,6 +833,9 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
     <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
     <symbol id="i-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+    <symbol id="i-al-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></symbol>
+    <symbol id="i-al-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></symbol>
+    <symbol id="i-al-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></symbol>
   </defs>
 </svg>
 
@@ -838,7 +849,7 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
 
 const STORE_KEY = 'daybook.data.v1', SYNC_KEY = 'daybook.sync.v1', PREF_KEY = 'daybook.prefs.v1', NOTIFIED_KEY = 'daybook.notified.v1';
 const COLORS = ['#3d7a5a','#c2613a','#3f6fb5','#8a5cb8','#c79a2b','#c24f6e','#3f9393','#6b6f76'];
-const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. steps: optional [{id,text,done}] sub-steps of a task. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body (lines like "- [ ] item" / "- [x] item" are checklist items),pinned,listId|null,createdAt,updatedAt}; a note may have showOnToday:true (and an optional cardColor like \"#3f6fb5\") to appear as a card on the Today page (for a table, the row whose date column is today is shown); a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). In a table, a cell starting with = is a sum, e.g. =B2*C2, =B1+B2-B3, =SUM(B1:B9), AVERAGE, MIN, MAX, COUNT (columns are A, B, C…, rows 1, 2, 3… are data rows, not the header); a table may have cellColors, the same shape as rows, each cell empty or red|orange|yellow|green|blue|purple. In a text note, [red]text[/] colours text (red, orange, green, blue, purple, grey), ==text== highlights, **text** is bold, and lines starting with 1. are numbered. lists[]: {id,name,area,color,order,updatedAt}; set pinToday:true on a list to show its open tasks as a board on the Today page. A list may have parentId (the id of a main list) to make it a sub-list, one level only; a sub-list uses the colour of its main list unless colorOwn:true. settings: {tidyDays (remove completed tasks after N days, 0 = never), updatedAt}. Never remove the version or deleted fields.';
+const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. steps: optional [{id,text,done}] sub-steps of a task. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body (lines like "- [ ] item" / "- [x] item" are checklist items),pinned,listId|null,createdAt,updatedAt}; a note may have showOnToday:true (and an optional cardColor like \"#3f6fb5\") to appear as a card on the Today page (for a table, the row whose date column is today is shown); a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). In a table, a cell starting with = is a sum, e.g. =B2*C2, =B1+B2-B3, =SUM(B1:B9), AVERAGE, MIN, MAX, COUNT (columns are A, B, C…, rows 1, 2, 3… are data rows, not the header); a table may have cellColors, the same shape as rows, each cell empty or red|orange|yellow|green|blue|purple, and cellAlign, same shape, each cell empty or l|c|r (left, centre, right). In a text note, [red]text[/] colours text (red, orange, green, blue, purple, grey), ==text== highlights, **text** is bold, lines starting with 1. are numbered, and a whole line written as [center]text[/] or [right]text[/] is centred or right-aligned. lists[]: {id,name,area,color,order,updatedAt}; set pinToday:true on a list to show its open tasks as a board on the Today page. A list may have parentId (the id of a main list) to make it a sub-list, one level only; a sub-list uses the colour of its main list unless colorOwn:true. settings: {tidyDays (remove completed tasks after N days, 0 = never), updatedAt}. Never remove the version or deleted fields.';
 
 /* ---------- tiny helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1108,9 +1119,10 @@ function normalize(d) {
     const title = String(n.title ?? n.name ?? '').trim(), body = String(n.body ?? n.text ?? n.content ?? n.note ?? '');
     const lid = n.listId ?? n.list ?? n.category; const created = toMs(n.createdAt ?? n.created, 1);
     const tbl = Array.isArray(n.columns) || Array.isArray(n.rows) || n.type === 'table' ? normTable(n.columns, n.rows) : null;
+    if (tbl) { const okA = /^[lcr]$/, ca = Array.isArray(n.cellAlign) ? tbl.rows.map((r, i) => tbl.columns.map((_, c) => okA.test(n.cellAlign[i]?.[c] || '') ? n.cellAlign[i][c] : '')) : null; tbl.cellAlign = ca && ca.some(r => r.some(Boolean)) ? ca : undefined; }
     if (tbl) { const ok = /^(red|orange|yellow|green|blue|purple)$/, cc = Array.isArray(n.cellColors) ? tbl.rows.map((r, i) => tbl.columns.map((_, c) => ok.test(n.cellColors[i]?.[c] || '') ? n.cellColors[i][c] : '')) : null; tbl.cellColors = cc && cc.some(r => r.some(Boolean)) ? cc : undefined; }
     if (tbl) tbl.colWidths = Array.isArray(n.colWidths) && n.colWidths.length === tbl.columns.length ? n.colWidths.map(v => Math.max(60, Math.round(+v) || 160)) : null;
-    return { ...omit(n, NOTE_ALIASES), ...(tbl ? { type: 'table', ...tbl } : { type: 'text', colWidths: undefined, cellColors: undefined }), id: String(n.id ?? hashId('n-', { title, body })), title, body, pinned: toBool(n.pinned), listId: lid ? (findList(lid) === 'inbox' && String(lid) !== 'inbox' ? null : findList(lid)) : null, createdAt: created, updatedAt: toMs(n.updatedAt ?? n.updated, created) };
+    return { ...omit(n, NOTE_ALIASES), ...(tbl ? { type: 'table', ...tbl } : { type: 'text', colWidths: undefined, cellColors: undefined, cellAlign: undefined }), id: String(n.id ?? hashId('n-', { title, body })), title, body, pinned: toBool(n.pinned), listId: lid ? (findList(lid) === 'inbox' && String(lid) !== 'inbox' ? null : findList(lid)) : null, createdAt: created, updatedAt: toMs(n.updatedAt ?? n.updated, created) };
   });
   return d;
 }
@@ -1693,6 +1705,11 @@ const moveRefs = (v, dr, dc) => !isFormula(v) ? v : String(v).replace(REF_RE, (m
   const c = d1 ? colIndex(L.toUpperCase()) : colIndex(L.toUpperCase()) + dc, r = d2 ? +N - 1 : +N - 1 + dr;
   return c < 0 || r < 0 ? '#REF' : d1 + colName(c) + d2 + (r + 1);
 });
+/* cell look in the editor is kept as "fill|align", e.g. "blue|c"; saved as cellColors + cellAlign */
+const fmtOf = v => { const [f = '', a = ''] = String(v || '').split('|'); return { f, a }; };
+const fmtStr = (f, a) => a ? `${f}|${a}` : f;
+const tdClass = v => { const { f, a } = fmtOf(v); return [f && `cf cf-${f}`, a && `al-${a}`].filter(Boolean).join(' '); };
+const combineFmt = n => (n.rows || []).map((r, i) => (n.columns || []).map((_, c) => fmtStr(n.cellColors?.[i]?.[c] || '', n.cellAlign?.[i]?.[c] || '')));
 const tableValues = rows => { const calc = tableCalc(rows || []); return (rows || []).map((r, ri) => r.map((v, ci) => isFormula(v) ? calc(ri, ci) : v)); };
 const FILLS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
 const TEXT_COLORS = ['red', 'orange', 'green', 'blue', 'purple', 'grey'];
@@ -1701,7 +1718,7 @@ const fullBtn = () => `<button type="button" class="btn small" data-action="full
 function mountNoteEditor(id, focusBody) {
   const n = data.notes.find(x => x.id === id); if (!n) return;
   const isTable = n.type === 'table';
-  const t = isTable ? { columns: [...(n.columns || [])], rows: (n.rows || []).map(r => [...r]), colWidths: n.colWidths ? [...n.colWidths] : null, colors: (n.cellColors || []).map(r => [...r]) } : null;
+  const t = isTable ? { columns: [...(n.columns || [])], rows: (n.rows || []).map(r => [...r]), colWidths: n.colWidths ? [...n.colWidths] : null, colors: combineFmt(n) } : null;
   return mountView(`<div class="note-pane note-editor${isTable ? ' is-table' : ''}" aria-label="${isTable ? 'Edit table' : 'Edit note'}">
     <div class="modal-head">
       <select class="btn small" id="note-list" aria-label="List for this ${isTable ? 'table' : 'note'}" style="max-width:180px">${listOptions(n.listId, true)}</select>
@@ -1723,6 +1740,7 @@ function mountNoteEditor(id, focusBody) {
         <button type="button" class="btn small tt-ico" data-tact="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${icon('undo', 14)}</button>
         <button type="button" class="btn small tt-ico tt-sum" data-tact="autosum" title="AutoSum: adds up the selected cells, or the numbers above the current cell" aria-label="AutoSum">Σ</button>
         <span class="tt-sep"></span>
+        <span class="al-btns" role="group" aria-label="Alignment">${[['l', 'left'], ['c', 'centre'], ['r', 'right']].map(([a, l]) => `<button type="button" class="btn small tt-ico" data-tact="align" data-al="${a}" title="Align ${l}" aria-label="Align ${l}">${icon('al-' + a, 14)}</button>`).join('')}</span>
         <span class="fill-dots" role="group" aria-label="Cell colour">${['', ...FILLS].map(c => `<button type="button" class="fdot${c ? ' cf-' + c : ' fnone'}" data-tact="fill" data-c="${c}" aria-label="${c ? `Colour the selected cells ${c}` : 'Remove cell colour'}" title="${c ? `Colour the selected cells ${c}` : 'Remove colour'}"></button>`).join('')}</span>
         <button type="button" class="btn small" data-tact="clear" title="Empty the selected cells">${icon('x', 12)}Clear</button>
         <span class="grow"></span><span class="muted tbl-count" id="tbl-count"></span>
@@ -1736,6 +1754,8 @@ function mountNoteEditor(id, focusBody) {
         <button type="button" class="btn small fmt" data-fmt="ul" title="Bullet list" aria-label="Bullet list">${icon('list', 14)}</button>
         <button type="button" class="btn small fmt" data-fmt="ol" title="Numbered list" aria-label="Numbered list">1.</button>
         <button type="button" class="btn small fmt" data-fmt="ck" title="Tick boxes" aria-label="Tick boxes">${icon('checkbox', 14)}</button>
+        <span class="tt-sep"></span>
+        <span class="al-btns" role="group" aria-label="Alignment">${[['l', 'left'], ['c', 'centre'], ['r', 'right']].map(([a, l]) => `<button type="button" class="btn small fmt" data-fmt="al:${a}" title="Align ${l}" aria-label="Align ${l}">${icon('al-' + a, 14)}</button>`).join('')}</span>
         <span class="tt-sep"></span>
         <span class="fill-dots" role="group" aria-label="Text colour">${TEXT_COLORS.map(c => `<button type="button" class="fdot fc-${c}" data-fmt="c:${c}" aria-label="Colour the selected text ${c}" title="Colour the selected text ${c}"></button>`).join('')}</span>
         <span class="grow"></span><span class="muted ed-count" id="ed-count"></span>
@@ -1768,6 +1788,8 @@ function mountNoteEditor(id, focusBody) {
     const placeHandle = () => {
       if (!handle) return;
       const src = sel ? selBox() : (lastCell && document.activeElement?.classList?.contains('cell')) ? [lastCell[0], lastCell[0], lastCell[1], lastCell[1]] : null;
+      const als = targets().map(([r, c]) => fmtOf(t.colors[r]?.[c]).a);
+      m.querySelectorAll('[data-tact=align]').forEach(b => b.classList.toggle('on', als.length > 0 && als.every(x => x === b.dataset.al)));
       const td = src && cellEl(src[1], src[3])?.parentElement;
       if (!td || fillDrag) { handle.hidden = !fillDrag ? true : handle.hidden; return; }
       const a = td.getBoundingClientRect(), w = wrap.getBoundingClientRect();
@@ -1814,7 +1836,7 @@ function mountNoteEditor(id, focusBody) {
           <input class="th-in" data-c="${ci}" value="${esc(c)}" aria-label="Column ${ci + 1} name" placeholder="Column ${ci + 1}">
           <button type="button" class="tbtn" data-tact="sort" data-c="${ci}" title="Sort by this column" aria-label="Sort by ${esc(c || 'column ' + (ci + 1))}">${sortI === ci ? (t.dir > 0 ? '↑' : '↓') : '↕'}</button>
           <button type="button" class="tbtn" data-tact="delcol" data-c="${ci}" title="Delete column" aria-label="Delete column ${esc(c || ci + 1)}">×</button></div></th>`).join('')}<th class="rx"></th></tr></thead>
-        <tbody>${t.rows.map((r, ri) => `<tr><td class="rn" data-rowsel="${ri}" title="Select row ${ri + 1}">${ri + 1}</td>${cols.map((c, ci) => { const k = t.colors[ri][ci]; return `<td${k ? ` class="cf cf-${k}"` : ''}><input class="cell" data-r="${ri}" data-c="${ci}" value="${esc(r[ci] ?? '')}" aria-label="Row ${ri + 1}, ${esc(c || 'column ' + (ci + 1))} (cell ${colName(ci)}${ri + 1})"></td>`; }).join('')}
+        <tbody>${t.rows.map((r, ri) => `<tr><td class="rn" data-rowsel="${ri}" title="Select row ${ri + 1}">${ri + 1}</td>${cols.map((c, ci) => { const cls = tdClass(t.colors[ri][ci]); return `<td${cls ? ` class="${cls}"` : ''}><input class="cell" data-r="${ri}" data-c="${ci}" value="${esc(r[ci] ?? '')}" aria-label="Row ${ri + 1}, ${esc(c || 'column ' + (ci + 1))} (cell ${colName(ci)}${ri + 1})"></td>`; }).join('')}
           <td class="rx"><button type="button" class="tbtn" data-tact="delrow" data-r="${ri}" title="Delete row" aria-label="Delete row ${ri + 1}">×</button></td></tr>`).join('')}</tbody>`;
       applyColWidths(tbl, t.colWidths, 60);
       if (sel && (selBox()[1] >= t.rows.length || selBox()[3] >= cols.length)) sel = null;
@@ -1827,7 +1849,9 @@ function mountNoteEditor(id, focusBody) {
       if (isTable) {
         fitColors();
         x.columns = [...t.columns]; x.rows = t.rows.map(r => t.columns.map((_, i) => r[i] ?? '')); x.colWidths = t.colWidths ? [...t.colWidths] : null;
-        if (t.colors.some(r => r.some(Boolean))) x.cellColors = t.colors.map(r => [...r]); else delete x.cellColors;
+        const F = t.colors.map(r => r.map(v => fmtOf(v).f)), A = t.colors.map(r => r.map(v => fmtOf(v).a));
+        if (F.some(r => r.some(Boolean))) x.cellColors = F; else delete x.cellColors;
+        if (A.some(r => r.some(Boolean))) x.cellAlign = A; else delete x.cellAlign;
       } else x.body = m.querySelector('#note-body').value;
       touch(x); commit({ render: false }); const s = m.querySelector('#note-saved'); if (s) s.textContent = 'Saved';
     };
@@ -1933,8 +1957,14 @@ function mountNoteEditor(id, focusBody) {
       }
       if (a === 'fill') {
         const k = b.dataset.c, ts = targets(); if (!ts.length) return toast('Select some cells first');
-        remember(); ts.forEach(([r2, c2]) => { t.colors[r2][c2] = k; const td = cellEl(r2, c2)?.parentElement; if (td) td.className = k ? `cf cf-${k}` : ''; });
+        remember(); ts.forEach(([r2, c2]) => { t.colors[r2][c2] = fmtStr(k, fmtOf(t.colors[r2][c2]).a); const td = cellEl(r2, c2)?.parentElement; if (td) td.className = tdClass(t.colors[r2][c2]); });
         paintSel();
+      }
+      if (a === 'align') {
+        const al = b.dataset.al, ts = targets(); if (!ts.length) return toast('Select some cells first');
+        const off = ts.every(([r2, c2]) => fmtOf(t.colors[r2][c2]).a === al); // tapping the same alignment again goes back to normal
+        remember(); ts.forEach(([r2, c2]) => { t.colors[r2][c2] = fmtStr(fmtOf(t.colors[r2][c2]).f, off ? '' : al); const td = cellEl(r2, c2)?.parentElement; if (td) td.className = tdClass(t.colors[r2][c2]); });
+        paintSel(); later(); return;
       }
       if (a === 'clear') { if (!targets().length) return toast('Select some cells first'); clearCells(); return; }
       if (a === 'csv') {
@@ -1984,7 +2014,7 @@ function mountNoteEditor(id, focusBody) {
       if (!isTable) return;
       if (e.target === handle) { e.preventDefault(); e.stopPropagation(); const src = sel ? selBox() : lastCell ? [lastCell[0], lastCell[0], lastCell[1], lastCell[1]] : null; if (src) { fillDrag = { src, to: null }; tbl.classList.add('selecting'); try { handle.setPointerCapture(e.pointerId); } catch {} } return; }
       if (startColResize(e, tbl, { get: () => t.colWidths, extra: 60, done: w => { remember(); t.colWidths = w; later(); placeHandle(); } })) return;
-      if (e.target.closest('#tbl-tools')) { if (e.target.closest('[data-tact=fill],[data-tact=clear],[data-tact=insrow],[data-tact=autosum],[data-tact=undo],[data-tact=redo]')) e.preventDefault(); return; }
+      if (e.target.closest('#tbl-tools')) { if (e.target.closest('[data-tact=fill],[data-tact=align],[data-tact=clear],[data-tact=insrow],[data-tact=autosum],[data-tact=undo],[data-tact=redo]')) e.preventDefault(); return; }
       const el = e.target.closest('.cell'), ed = editingFormula();
       if (el && ed && el !== ed && canPoint(ed)) { // picking cells for the sum being typed
         e.preventDefault(); const r = +el.dataset.r, c = +el.dataset.c; // cancelling pointerdown also keeps the cursor in the sum
@@ -2043,8 +2073,7 @@ function mountNoteEditor(id, focusBody) {
           while (t.rows.length > 1 && !t.rows[t.rows.length - 1].some(v => String(v ?? '').trim())) { t.rows.pop(); t.colors.pop(); } // drop empty rows at the end only, so sums keep pointing at the right rows
         }
         if (ti !== undefined) {
-          const cc = isTable && t.colors.some(r => r.some(Boolean)) ? t.colors : null;
-          const changed = isTable ? (ti !== x.title || JSON.stringify([t.columns, t.rows, t.colWidths || null, cc]) !== JSON.stringify([x.columns, x.rows, x.colWidths || null, x.cellColors || null])) : (ti !== x.title || m.querySelector('#note-body').value !== x.body);
+          const changed = isTable ? (ti !== x.title || JSON.stringify([t.columns, t.rows, t.colWidths || null, t.colors]) !== JSON.stringify([x.columns, x.rows, x.colWidths || null, combineFmt(x)])) : (ti !== x.title || m.querySelector('#note-body').value !== x.body);
           if (changed) saveNote();
         }
         const empty = isTable ? !x.title.trim() && (x.rows || []).every(r => r.every(v => !String(v).trim())) : !x.title.trim() && !x.body.trim();
@@ -2080,16 +2109,18 @@ function ckProgress(body) { const ls = String(body || '').split('\n').map(l => l
 /* inline formatting in notes: **bold**, ==highlight==, [red]coloured text[/] */
 const TCOL = 'red|orange|yellow|green|blue|purple|grey';
 const fmtInline = h => h.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/==(.+?)==/g, '<mark>$1</mark>').replace(new RegExp(`\\[(${TCOL})\\]([\\s\\S]*?)\\[\\/\\]`, 'g'), '<span class="fc fc-$1">$2</span>');
-const stripFmt = s => String(s ?? '').replace(new RegExp(`\\[(${TCOL})\\]|\\[\\/\\]`, 'g'), '').replace(/\*\*|==/g, '');
+const stripFmt = s => String(s ?? '').replace(new RegExp(`\\[(${TCOL}|center|right)\\]|\\[\\/\\]`, 'g'), '').replace(/\*\*|==/g, '');
+const ALIGN_RE = /^\[(center|right)\]([\s\S]*)\[\/\]\s*$/;
 function noteBodyHTML(body) {
-  return String(body).split('\n').map((line, i) => {
+  return String(body).split('\n').map((raw, i) => { const am = raw.match(ALIGN_RE), h = lineHTML(am ? am[2] : raw, i); return am ? `<div class="aln aln-${am[1]}">${h}</div>` : h; }).join('');
+}
+function lineHTML(line, i) {
     const m = line.match(CK_RE);
     if (m) return `<label class="ck${m[2] !== ' ' ? ' done' : ''}" style="margin-left:${Math.min(m[1].length, 8) * 0.5}em"><input type="checkbox" data-ckline="${i}" ${m[2] !== ' ' ? 'checked' : ''}><span>${fmtInline(linkify(m[3])) || '&nbsp;'}</span></label>`;
     const hm = line.match(/^(#{1,3})\s+(.+)$/); if (hm) return `<div class="ln nh${hm[1].length}">${fmtInline(linkify(hm[2]))}</div>`;
     const bm = line.match(/^(\s*)[-*•]\s+(.+)$/); if (bm) return `<div class="ln nli" style="margin-left:${Math.min(bm[1].length, 8) * 0.5}em">${fmtInline(linkify(bm[2]))}</div>`;
     const om = line.match(/^(\s*)(\d{1,3})[.)]\s+(.+)$/); if (om) return `<div class="ln nol" data-n="${om[2]}." style="margin-left:${Math.min(om[1].length, 8) * 0.5}em">${fmtInline(linkify(om[3]))}</div>`;
     return `<div class="ln">${line.trim() ? fmtInline(linkify(line)) : '&nbsp;'}</div>`;
-  }).join('');
 }
 document.addEventListener('change', e => {
   const cb = e.target.closest?.('input[data-ckline]'); if (!cb || ui.view !== 'notes' || !ui.noteId) return;
@@ -2137,10 +2168,18 @@ function wireChecklistEditor(ta, tools) {
     }
     wrap(`[${k}]`, '[/]', x => x.replace(new RegExp(`\\[(${TCOL})\\]|\\[\\/\\]`, 'g'), ''));
   };
+  const align = k => { // centre / right the selected lines; left (or the same choice again) puts them back
+    const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, ls = v.lastIndexOf('\n', a - 1) + 1, want = { c: 'center', r: 'right' }[k];
+    let le = v.indexOf('\n', b > a && v[b - 1] === '\n' ? b - 1 : b); if (le === -1) le = v.length;
+    const lines = v.slice(ls, le).split('\n'), all = !!want && lines.filter(l => l.trim()).every(l => (l.match(ALIGN_RE) || [])[1] === want);
+    const out = lines.map(l => { if (!l.trim()) return l; const bare = l.replace(ALIGN_RE, '$2'); return want && !all ? `[${want}]${bare}[/]` : bare; }).join('\n');
+    put(v.slice(0, ls) + out + v.slice(le), ls + out.length, ls + out.length);
+  };
   tools?.addEventListener('mousedown', e => { if (e.target.closest('[data-fmt]')) e.preventDefault(); });
   tools?.addEventListener('click', e => {
     const b = e.target.closest('[data-fmt]'); if (!b) return; const f = b.dataset.fmt;
-    if (f === 'b') wrap('**', '**'); else if (f === 'hl') wrap('==', '=='); else if (f.startsWith('c:')) colour(f.slice(2)); else toggleLines(f);
+    { const v = ta.value, p0 = ta.selectionStart, o = v.lastIndexOf('[', p0 - 1), end = v.indexOf(']', p0); if (p0 === ta.selectionEnd && o > v.lastIndexOf(']', p0 - 1) && end !== -1 && /^\[\/?[a-z]*$/.test(v.slice(o, p0)) && /^[a-z]*$/.test(v.slice(p0, end))) ta.setSelectionRange(end + 1, end + 1); } // cursor inside a code like [cen|ter]: step past it
+    if (f === 'b') wrap('**', '**'); else if (f === 'hl') wrap('==', '=='); else if (f.startsWith('c:')) colour(f.slice(2)); else if (f.startsWith('al:')) align(f.slice(3)); else toggleLines(f);
   });
   ta.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
@@ -2219,7 +2258,7 @@ function mountNoteViewer(id) {
       if (sortC >= 0) rows = [...rows].sort((p, r) => { const A = p.v[sortC] ?? '', B = r.v[sortC] ?? ''; if (!A && B) return 1; if (A && !B) return -1; return dir * String(A).localeCompare(String(B), undefined, { numeric: true, sensitivity: 'base' }); });
       tbl.innerHTML = `<colgroup>${cols.map(() => '<col data-col>').join('')}</colgroup>
         <thead><tr>${cols.map((c, i) => `<th data-col data-vsort="${i}" aria-sort="${sortC === i ? (dir > 0 ? 'ascending' : 'descending') : 'none'}" title="Sort by ${esc(c)}">${esc(c)}<span class="sort-ind">${sortC === i ? (dir > 0 ? ' ↑' : ' ↓') : ''}</span><span class="col-rs" data-c="${i}" title="Drag to resize"></span></th>`).join('')}</tr></thead>
-        <tbody>${rows.length ? rows.map(o => `<tr>${cols.map((_, i) => { const k = cc[o.ri]?.[i]; return `<td${k ? ` class="cf cf-${esc(k)}"` : ''}><div class="vc${o.f[i] ? ` fx${String(o.v[i]).startsWith('#') ? ' fx-err' : ''}` : ''}"${o.f[i] ? ` title="${esc(raw[o.ri][i])}"` : ''}>${o.f[i] ? esc(o.v[i]) : linkify(o.v[i])}</div></td>`; }).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length || 1}" class="muted" style="padding:16px">${q ? 'No matching rows.' : 'No rows yet. Tap Edit to add some.'}</td></tr>`}</tbody>`;
+        <tbody>${rows.length ? rows.map(o => `<tr>${cols.map((_, i) => { const cls = tdClass(fmtStr(cc[o.ri]?.[i] || '', x.cellAlign?.[o.ri]?.[i] || '')); return `<td${cls ? ` class="${esc(cls)}"` : ''}><div class="vc${o.f[i] ? ` fx${String(o.v[i]).startsWith('#') ? ' fx-err' : ''}` : ''}"${o.f[i] ? ` title="${esc(raw[o.ri][i])}"` : ''}>${o.f[i] ? esc(o.v[i]) : linkify(o.v[i])}</div></td>`; }).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length || 1}" class="muted" style="padding:16px">${q ? 'No matching rows.' : 'No rows yet. Tap Edit to add some.'}</td></tr>`}</tbody>`;
       applyColWidths(tbl, w);
       m.querySelector('#nv-fit').hidden = !w;
       m.querySelector('#nv-count').textContent = `${q ? rows.length + ' of ' : ''}${raw.length} rows · ${cols.length} columns`;
