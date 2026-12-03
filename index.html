@@ -24,6 +24,8 @@
   --radius:12px; --row:7px; --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 [data-density="comfortable"]{--row:12px}
+:root{--k-red:#c8462f;--k-orange:#cc7424;--k-yellow:#c49a1c;--k-green:#3b8a5c;--k-blue:#3a72c2;--k-purple:#8a5cb8;--k-grey:#7d786f}
+[data-theme="dark"]{--k-red:#ef8670;--k-orange:#f0a35c;--k-yellow:#e2c15a;--k-green:#7cc89a;--k-blue:#86acf0;--k-purple:#b996e0;--k-grey:#a19d93}
 [data-theme="dark"]{
   --bg:#141412; --panel:#1c1c19; --sidebar:#181815; --pane:#171715; --ink:#ecebe6; --muted:#a19d93; --faint:#78746b;
   --line:#2c2b27; --hover:rgba(255,255,255,.05); --accent:#6fbf94; --accent-ink:#0f1a14; --accent-soft:#1e3128;
@@ -322,6 +324,31 @@ body.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .nv-body .nh2{font:600 18px/1.35 var(--serif);margin:8px 0 2px}
 .nv-body .nh3{font-weight:700;font-size:15px;margin:6px 0 0}
 .nv-body .nli{padding-left:1.1em;position:relative}
+.cf-red,.fc-red{--k:var(--k-red)} .cf-orange,.fc-orange{--k:var(--k-orange)} .cf-yellow,.fc-yellow{--k:var(--k-yellow)} .cf-green,.fc-green{--k:var(--k-green)} .cf-blue,.fc-blue{--k:var(--k-blue)} .cf-purple,.fc-purple{--k:var(--k-purple)} .fc-grey{--k:var(--k-grey)}
+.fc{color:var(--k)}
+.nv-body mark,.tc-body mark,.ed-tools mark{background:color-mix(in srgb,var(--k-yellow) 38%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+td.cf{background:color-mix(in srgb,var(--k) 20%,transparent) !important}
+.fill-dots{display:inline-flex;gap:6px;align-items:center;padding:0 2px}
+.fdot{width:18px;height:18px;border-radius:50%;border:0;padding:0;background:var(--k);flex:none;cursor:pointer;transition:transform .1s}
+.fdot:hover{transform:scale(1.18)}
+.fdot.fnone{background:linear-gradient(135deg,transparent 44%,var(--danger) 44%,var(--danger) 56%,transparent 56%);box-shadow:inset 0 0 0 1.5px var(--line)}
+.tt-sep{width:1px;height:20px;background:var(--line);margin:0 3px;flex:none}
+.tbl-tools{flex-wrap:wrap}
+.tbl:focus{outline:none}
+.tbl td.in-sel{box-shadow:inset 0 0 0 9999px color-mix(in srgb,var(--accent) 17%,transparent)}
+.tbl.selecting .cell{user-select:none;caret-color:transparent}
+.tbl td.rn{cursor:pointer;user-select:none}
+.tbl td.rn:hover{color:var(--accent)}
+.col-l{border:0;background:var(--hover);color:var(--faint);font-size:10.5px;font-weight:700;border-radius:5px;padding:0 5px;margin-left:6px;flex:none;cursor:pointer;line-height:17px}
+.col-l:hover{color:var(--accent)}
+.cell.fx{text-align:right;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:500}
+.vc.fx{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.cell.fx-err,.vc.fx-err{color:var(--danger)}
+.tbl-tip{font-size:12px;margin:8px 0 0;line-height:1.6}
+.ed-tools{gap:6px}
+.ed-tools .fmt{min-width:30px;justify-content:center;font-weight:600}
+.nv-body .nol{padding-left:1.7em;position:relative}
+.nv-body .nol::before{content:attr(data-n);position:absolute;left:0;color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
 .nv-body .nli::before{content:'';position:absolute;left:.3em;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--accent)}
 .cal-btn{margin:0 0 12px;color:var(--accent)}
 body.split-view .pane-btn{display:grid !important;margin-left:-6px}
@@ -679,6 +706,9 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
   .nv-head .btn .lbl{display:none}
   .nv-filter{flex:1;width:auto;min-width:120px}
   .col-rs{width:18px}
+  .fdot{width:22px;height:22px}
+  .tt-sep{display:none}
+  .ed-tools .fmt{min-width:34px;height:32px}
   .vtbl{font-size:13.5px}
   .note-filters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0 -12px;padding-left:12px;padding-right:12px;scrollbar-width:none}
   .note-filters::-webkit-scrollbar{display:none}
@@ -776,7 +806,7 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
 
 const STORE_KEY = 'daybook.data.v1', SYNC_KEY = 'daybook.sync.v1', PREF_KEY = 'daybook.prefs.v1', NOTIFIED_KEY = 'daybook.notified.v1';
 const COLORS = ['#3d7a5a','#c2613a','#3f6fb5','#8a5cb8','#c79a2b','#c24f6e','#3f9393','#6b6f76'];
-const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. steps: optional [{id,text,done}] sub-steps of a task. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body (lines like "- [ ] item" / "- [x] item" are checklist items),pinned,listId|null,createdAt,updatedAt}; a note may have showOnToday:true (and an optional cardColor like \"#3f6fb5\") to appear as a card on the Today page (for a table, the row whose date column is today is shown); a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). lists[]: {id,name,area,color,order,updatedAt}; set pinToday:true on a list to show its open tasks as a board on the Today page. A list may have parentId (the id of a main list) to make it a sub-list, one level only; a sub-list uses the colour of its main list unless colorOwn:true. settings: {tidyDays (remove completed tasks after N days, 0 = never), updatedAt}. Never remove the version or deleted fields.';
+const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. steps: optional [{id,text,done}] sub-steps of a task. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body (lines like "- [ ] item" / "- [x] item" are checklist items),pinned,listId|null,createdAt,updatedAt}; a note may have showOnToday:true (and an optional cardColor like \"#3f6fb5\") to appear as a card on the Today page (for a table, the row whose date column is today is shown); a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). In a table, a cell starting with = is a sum, e.g. =B2*C2, =B1+B2-B3, =SUM(B1:B9), AVERAGE, MIN, MAX, COUNT (columns are A, B, C…, rows 1, 2, 3… are data rows, not the header); a table may have cellColors, the same shape as rows, each cell empty or red|orange|yellow|green|blue|purple. In a text note, [red]text[/] colours text (red, orange, green, blue, purple, grey), ==text== highlights, **text** is bold, and lines starting with 1. are numbered. lists[]: {id,name,area,color,order,updatedAt}; set pinToday:true on a list to show its open tasks as a board on the Today page. A list may have parentId (the id of a main list) to make it a sub-list, one level only; a sub-list uses the colour of its main list unless colorOwn:true. settings: {tidyDays (remove completed tasks after N days, 0 = never), updatedAt}. Never remove the version or deleted fields.';
 
 /* ---------- tiny helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1046,8 +1076,9 @@ function normalize(d) {
     const title = String(n.title ?? n.name ?? '').trim(), body = String(n.body ?? n.text ?? n.content ?? n.note ?? '');
     const lid = n.listId ?? n.list ?? n.category; const created = toMs(n.createdAt ?? n.created, 1);
     const tbl = Array.isArray(n.columns) || Array.isArray(n.rows) || n.type === 'table' ? normTable(n.columns, n.rows) : null;
+    if (tbl) { const ok = /^(red|orange|yellow|green|blue|purple)$/, cc = Array.isArray(n.cellColors) ? tbl.rows.map((r, i) => tbl.columns.map((_, c) => ok.test(n.cellColors[i]?.[c] || '') ? n.cellColors[i][c] : '')) : null; tbl.cellColors = cc && cc.some(r => r.some(Boolean)) ? cc : undefined; }
     if (tbl) tbl.colWidths = Array.isArray(n.colWidths) && n.colWidths.length === tbl.columns.length ? n.colWidths.map(v => Math.max(60, Math.round(+v) || 160)) : null;
-    return { ...omit(n, NOTE_ALIASES), ...(tbl ? { type: 'table', ...tbl } : { type: 'text', colWidths: undefined }), id: String(n.id ?? hashId('n-', { title, body })), title, body, pinned: toBool(n.pinned), listId: lid ? (findList(lid) === 'inbox' && String(lid) !== 'inbox' ? null : findList(lid)) : null, createdAt: created, updatedAt: toMs(n.updatedAt ?? n.updated, created) };
+    return { ...omit(n, NOTE_ALIASES), ...(tbl ? { type: 'table', ...tbl } : { type: 'text', colWidths: undefined, cellColors: undefined }), id: String(n.id ?? hashId('n-', { title, body })), title, body, pinned: toBool(n.pinned), listId: lid ? (findList(lid) === 'inbox' && String(lid) !== 'inbox' ? null : findList(lid)) : null, createdAt: created, updatedAt: toMs(n.updatedAt ?? n.updated, created) };
   });
   return d;
 }
@@ -1180,7 +1211,7 @@ function ago(t) { const s = (now() - t) / 1000; if (s < 60) return 'just now'; i
 const notesSorted = f => [...notesIn(f)].sort((a, b) => (b.pinned - a.pinned) || b.updatedAt - a.updatedAt);
 function noteSnippet(n) {
   if (n.type === 'table') { const r = (n.rows || []).filter(x => x.some(v => String(v).trim())).length; return `Table · ${r} row${r === 1 ? '' : 's'} · ${(n.columns || []).slice(0, 3).join(', ')}`; }
-  const p = ckProgress(n.body); const text = (n.body || '').split('\n').map(x => x.replace(CK_RE, '$3').trim()).filter(Boolean).slice(0, 2).join(' · ');
+  const p = ckProgress(n.body); const text = stripFmt(n.body || '').split('\n').map(x => x.replace(CK_RE, '$3').trim()).filter(Boolean).slice(0, 2).join(' · ');
   return (p ? `☑ ${p} · ` : '') + (text || 'No text yet');
 }
 const isListFilter = f => !['all', 'pinned', 'none'].includes(f);
@@ -1252,14 +1283,14 @@ function section(title, items, opts = {}) {
     <div class="card-list">${items.map(i => itemRow(i, opts)).join('')}</div></div>`;
 }
 function tablePreview(n) {
-  const cols = (n.columns || []).slice(0, 3), rows = (n.rows || []).filter(r => r.some(v => String(v).trim())).slice(0, 3);
+  const cols = (n.columns || []).slice(0, 3), rows = tableValues(n.rows).filter(r => r.some(v => String(v).trim())).slice(0, 3);
   return `<table class="mini-tbl"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map((_, i) => `<td>${esc(r[i] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function noteCard(n, { hideList = false } = {}) {
   const l = n.listId && data.lists.some(x => x.id === n.listId) ? listById(n.listId) : null;
   return `<button class="note-card" style="${l ? `--c:${esc(l.color)}` : ''}" data-action="view-note" data-id="${n.id}" aria-label="Open ${esc(n.title || 'Untitled')}">
     <div class="note-title">${n.pinned ? icon('pin', 12) : ''}${n.type === 'table' ? icon('table', 13) : ''}<span>${esc(n.title || 'Untitled')}</span></div>
-    ${n.type === 'table' ? tablePreview(n) : `<div class="note-body">${esc(n.body)}</div>`}
+    ${n.type === 'table' ? tablePreview(n) : `<div class="note-body">${esc(stripFmt(n.body))}</div>`}
     <div class="note-date">${[n.type === 'table' ? `${(n.rows || []).length} row${(n.rows || []).length === 1 ? '' : 's'}` : '', l && !hideList ? esc(l.name) : '', n.updatedAt > 1e12 ? ago(n.updatedAt) : ''].filter(Boolean).join(' · ')}</div></button>`;
 }
 function setHeader(title, sub = '', actions = '', color = '') { const h = $('#title'); h.textContent = title; h.classList.toggle('has-dot', !!color); h.style.setProperty('--c', color || 'transparent'); $('#subtitle').innerHTML = sub; $('#actions').innerHTML = actions; document.title = title + ' · Daybook'; }
@@ -1559,10 +1590,77 @@ function editList(id, preset = {}) {
   </form>`);
 }
 
+/* ---------- table sums: cells starting with "=" (e.g. =B2*C2, =SUM(B1:B9)). Columns A, B, C…; rows 1, 2, 3… ---------- */
+const isFormula = v => String(v ?? '').trim().startsWith('=');
+const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+const colIndex = s => [...s].reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+const fmtCalc = v => { const x = Math.round(v * 100) / 100; return x === 0 ? '0' : x.toLocaleString('en-IN', { maximumFractionDigits: 2 }); };
+function tableCalc(rows) { // -> (r, c) => the shown result of the formula in that cell
+  const memo = new Map(), busy = new Set();
+  const num = v => { const s = String(v ?? '').trim().replace(/[,\s₹$]/g, ''); if (!s) return 0; const pct = s.endsWith('%'), n = Number(pct ? s.slice(0, -1) : s); return Number.isFinite(n) ? (pct ? n / 100 : n) : NaN; };
+  const fail = code => { throw new Error(code); };
+  const fn = (name, a) => {
+    if (name === 'SUM') return a.reduce((x, y) => x + y, 0);
+    if (name === 'AVERAGE' || name === 'AVG') return a.length ? a.reduce((x, y) => x + y, 0) / a.length : fail('#DIV/0');
+    if (name === 'MIN') return a.length ? Math.min(...a) : 0;
+    if (name === 'MAX') return a.length ? Math.max(...a) : 0;
+    if (name === 'COUNT') return a.length;
+    if (name === 'ROUND') { const p = 10 ** Math.round(a[1] || 0); return Math.round(a[0] * p) / p; }
+    if (name === 'ABS') return Math.abs(a[0]);
+    return fail('#NAME');
+  };
+  const evalF = src => {
+    if (src.includes('#REF')) fail('#REF');
+    const toks = src.toUpperCase().match(/\d+(?:\.\d+)?%?|[A-Z]+\d+(?::[A-Z]+\d+)?|[A-Z]+|[-+*/(),]|\S/g) || []; let i = 0;
+    const peek = () => toks[i], next = () => toks[i++];
+    const ref = s => { const m = s.match(/^([A-Z]+)(\d+)$/); return [+m[2] - 1, colIndex(m[1])]; };
+    const range = s => { const [a, b] = s.split(':').map(ref), out = []; for (let r = Math.min(a[0], b[0]); r <= Math.max(a[0], b[0]); r++) for (let c = Math.min(a[1], b[1]); c <= Math.max(a[1], b[1]); c++) out.push([r, c]); return out; };
+    const expr = () => { let v = term(); while (peek() === '+' || peek() === '-') v = next() === '+' ? v + term() : v - term(); return v; };
+    const term = () => { let v = factor(); while (peek() === '*' || peek() === '/') { const op = next(), w = factor(); if (op === '/' && w === 0) fail('#DIV/0'); v = op === '*' ? v * w : v / w; } return v; };
+    const factor = () => {
+      const tk = next(); if (tk == null) fail('#ERR');
+      if (tk === '-') return -factor(); if (tk === '+') return factor();
+      if (tk === '(') { const v = expr(); if (next() !== ')') fail('#ERR'); return v; }
+      if (/^\d/.test(tk)) return tk.endsWith('%') ? parseFloat(tk) / 100 : parseFloat(tk);
+      if (/^[A-Z]+\d+$/.test(tk)) { const [r, c] = ref(tk), v = cell(r, c); return Number.isNaN(v) ? fail('#VALUE') : v; }
+      if (/^[A-Z]+$/.test(tk) && peek() === '(') {
+        next(); const vals = [];
+        if (peek() !== ')') do {
+          if (/^[A-Z]+\d+:[A-Z]+\d+$/.test(peek() || '')) range(next()).forEach(([r, c]) => { if (String(rows[r]?.[c] ?? '').trim() === '') return; const v = cell(r, c); if (!Number.isNaN(v)) vals.push(v); });
+          else vals.push(expr());
+        } while (peek() === ',' && next());
+        if (next() !== ')') fail('#ERR');
+        return fn(tk, vals);
+      }
+      return fail('#ERR');
+    };
+    const v = expr(); if (i < toks.length) fail('#ERR'); return v;
+  };
+  const cell = (r, c) => {
+    const raw = String(rows[r]?.[c] ?? '').trim(); if (raw[0] !== '=') return num(raw);
+    const k = r + ',' + c; if (memo.has(k)) { const m = memo.get(k); return m.err ? fail(m.err) : m.v; }
+    if (busy.has(k)) fail('#LOOP');
+    busy.add(k);
+    try { const v = evalF(raw.slice(1)); if (!Number.isFinite(v)) fail('#ERR'); memo.set(k, { v }); return v; }
+    catch (e) { const err = /^#/.test(e.message) ? e.message : '#ERR'; memo.set(k, { err }); return fail(err); }
+    finally { busy.delete(k); }
+  };
+  return (r, c) => { try { return fmtCalc(cell(r, c)); } catch (e) { return e.message; } };
+}
+/* keep sums pointing at the same cells when a row or column is inserted or deleted ("axis" is 'r' or 'c') */
+const shiftRefs = (rows, axis, at, delta) => rows.map(r => r.map(v => !isFormula(v) ? v : String(v).replace(/\b([A-Za-z]{1,3})(\d+)\b/g, (m, L, N) => {
+  let c = colIndex(L.toUpperCase()), rr = +N - 1, k = axis === 'r' ? rr : c;
+  if (k >= at) { if (delta < 0 && k < at - delta) return '#REF'; k += delta; }
+  return axis === 'r' ? colName(c) + (k + 1) : colName(k) + (rr + 1);
+})));
+const tableValues = rows => { const calc = tableCalc(rows || []); return (rows || []).map((r, ri) => r.map((v, ci) => isFormula(v) ? calc(ri, ci) : v)); };
+const FILLS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
+const TEXT_COLORS = ['red', 'orange', 'green', 'blue', 'purple', 'grey'];
+
 function mountNoteEditor(id, focusBody) {
   const n = data.notes.find(x => x.id === id); if (!n) return;
   const isTable = n.type === 'table';
-  const t = isTable ? { columns: [...(n.columns || [])], rows: (n.rows || []).map(r => [...r]), colWidths: n.colWidths ? [...n.colWidths] : null } : null;
+  const t = isTable ? { columns: [...(n.columns || [])], rows: (n.rows || []).map(r => [...r]), colWidths: n.colWidths ? [...n.colWidths] : null, colors: (n.cellColors || []).map(r => [...r]) } : null;
   return mountView(`<div class="note-pane note-editor${isTable ? ' is-table' : ''}" aria-label="${isTable ? 'Edit table' : 'Edit note'}">
     <div class="modal-head">
       <select class="btn small" id="note-list" aria-label="List for this ${isTable ? 'table' : 'note'}" style="max-width:180px">${listOptions(n.listId, true)}</select>
@@ -1574,100 +1672,206 @@ function mountNoteEditor(id, focusBody) {
     </div>
     <input class="title-input" id="note-title" aria-label="${isTable ? 'Table' : 'Note'} title" placeholder="${isTable ? 'Table name' : 'Title'}" value="${esc(n.title)}" ${focusBody ? '' : 'autofocus'}>
     ${isTable ? `
-      <div class="tbl-tools">
+      <div class="tbl-tools" id="tbl-tools">
         <button type="button" class="btn small" data-tact="addrow">${icon('plus', 13)}Row</button>
+        <button type="button" class="btn small" data-tact="insrow" title="Insert a row above the selected row">${icon('plus', 13)}Insert row</button>
         <button type="button" class="btn small" data-tact="addcol">${icon('plus', 13)}Column</button>
+        <span class="tt-sep"></span>
+        <span class="fill-dots" role="group" aria-label="Cell colour">${['', ...FILLS].map(c => `<button type="button" class="fdot${c ? ' cf-' + c : ' fnone'}" data-tact="fill" data-c="${c}" aria-label="${c ? `Colour the selected cells ${c}` : 'Remove cell colour'}" title="${c ? `Colour the selected cells ${c}` : 'Remove colour'}"></button>`).join('')}</span>
+        <button type="button" class="btn small" data-tact="clear" title="Empty the selected cells">${icon('x', 12)}Clear</button>
         <span class="grow"></span><span class="muted" style="font-size:12px" id="tbl-count"></span>
       </div>
-      <div class="tbl-wrap"><table class="tbl" id="tbl"></table></div>
-      <p class="muted" style="font-size:12px;margin:8px 0 0">Tip: paste cells copied from Excel or Google Sheets to fill many at once. Enter moves down; at the last row it adds a new row.</p>`
-    : `<div class="ed-tools" id="ed-tools"><button type="button" class="btn small" data-ck="toggle" aria-label="Checklist item">${icon('checkbox', 14)}Checklist</button><span class="muted" style="font-size:12px">Tip: “- [ ]” makes a tick box, “- ” a bullet, “# ” a heading, **bold** for bold.</span></div>
+      <div class="tbl-wrap"><table class="tbl" id="tbl" tabindex="-1"></table></div>
+      <p class="muted tbl-tip"><b>Sums:</b> start a cell with <b>=</b>, like <code>=B1+B2</code>, <code>=B2*C2</code>, <code>=B5/2</code> or <code>=SUM(B1:B9)</code> (also AVERAGE, MIN, MAX, COUNT). Columns are A, B, C… and rows are the numbers on the left.<br><b>Select:</b> drag across cells or Shift-click, or tap a row number or column letter. Delete clears them, Ctrl+C copies them. Paste from Excel or Google Sheets works too.</p>`
+    : `<div class="ed-tools" id="ed-tools" role="toolbar" aria-label="Formatting">
+        <button type="button" class="btn small fmt" data-fmt="h" title="Heading" aria-label="Heading">H</button>
+        <button type="button" class="btn small fmt" data-fmt="b" title="Bold (**text**)" aria-label="Bold"><b>B</b></button>
+        <button type="button" class="btn small fmt" data-fmt="hl" title="Highlight (==text==)" aria-label="Highlight"><mark>A</mark></button>
+        <button type="button" class="btn small fmt" data-fmt="ul" title="Bullet list" aria-label="Bullet list">${icon('list', 14)}</button>
+        <button type="button" class="btn small fmt" data-fmt="ol" title="Numbered list" aria-label="Numbered list">1.</button>
+        <button type="button" class="btn small fmt" data-fmt="ck" title="Tick boxes" aria-label="Tick boxes">${icon('checkbox', 14)}</button>
+        <span class="tt-sep"></span>
+        <span class="fill-dots" role="group" aria-label="Text colour">${TEXT_COLORS.map(c => `<button type="button" class="fdot fc-${c}" data-fmt="c:${c}" aria-label="Colour the selected text ${c}" title="Colour the selected text ${c}"></button>`).join('')}</span>
+      </div>
        <textarea id="note-body" aria-label="Note text" placeholder="Start writing…" ${focusBody ? 'autofocus' : ''}>${esc(n.body)}</textarea>`}
     <div class="modal-foot"><span class="muted" style="font-size:12.5px" id="note-saved">Saves automatically</span><span class="grow"></span><button class="btn primary" data-action="note-done" data-id="${id}">Done</button></div>
   </div>`, m => {
-    let timer;
+    let timer, sel = null, drag = null, lastCell = null;
     const tbl = m.querySelector('#tbl');
+    const blank = () => t.columns.map(() => '');
+    const fitColors = () => { t.colors = t.rows.map((r, i) => t.columns.map((_, c) => (t.colors[i] || [])[c] || '')); };
+    const cellEl = (r, c) => tbl.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+    const selBox = () => [Math.min(sel.r0, sel.r1), Math.max(sel.r0, sel.r1), Math.min(sel.c0, sel.c1), Math.max(sel.c0, sel.c1)];
+    const multi = () => !!sel && (sel.r0 !== sel.r1 || sel.c0 !== sel.c1);
+    const targets = () => {
+      if (sel) { const [r0, r1, c0, c1] = selBox(), out = []; for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) out.push([r, c]); return out; }
+      return lastCell && lastCell[0] < t.rows.length ? [lastCell] : [];
+    };
+    const paintSel = () => {
+      tbl.querySelectorAll('td.in-sel').forEach(td => td.classList.remove('in-sel'));
+      if (sel) targets().forEach(([r, c]) => cellEl(r, c)?.parentElement.classList.add('in-sel'));
+    };
+    const setSel = s => { sel = s; paintSel(); };
+    const showCell = (el, calc) => { // a formula cell shows its result, except while you're typing in it
+      const r = +el.dataset.r, c = +el.dataset.c, raw = t.rows[r]?.[c] ?? '', f = isFormula(raw);
+      el.classList.toggle('fx', f); el.title = f ? raw : '';
+      if (f && el !== document.activeElement) { el.value = calc(r, c); el.classList.toggle('fx-err', el.value.startsWith('#')); } else el.classList.remove('fx-err');
+    };
+    const refreshCalc = () => { if (!tbl) return; const calc = tableCalc(t.rows); tbl.querySelectorAll('.cell').forEach(el => showCell(el, calc)); };
     const drawTable = (focus) => {
       if (!tbl) return;
+      fitColors();
       const cols = t.columns, sortI = t.sort ?? -1;
       if (t.colWidths) { while (t.colWidths.length < cols.length) t.colWidths.push(160); t.colWidths.length = cols.length; }
       tbl.innerHTML = `<colgroup><col style="width:30px">${cols.map(() => '<col data-col>').join('')}<col style="width:30px"></colgroup><thead><tr><th class="rn" aria-hidden="true"></th>${cols.map((c, ci) => `<th data-col><span class="col-rs" data-c="${ci}" title="Drag to resize"></span><div class="th">
+          <button type="button" class="col-l" data-colsel="${ci}" tabindex="-1" title="Select column ${colName(ci)}">${colName(ci)}</button>
           <input class="th-in" data-c="${ci}" value="${esc(c)}" aria-label="Column ${ci + 1} name" placeholder="Column ${ci + 1}">
           <button type="button" class="tbtn" data-tact="sort" data-c="${ci}" title="Sort by this column" aria-label="Sort by ${esc(c || 'column ' + (ci + 1))}">${sortI === ci ? (t.dir > 0 ? '↑' : '↓') : '↕'}</button>
           <button type="button" class="tbtn" data-tact="delcol" data-c="${ci}" title="Delete column" aria-label="Delete column ${esc(c || ci + 1)}">×</button></div></th>`).join('')}<th class="rx"></th></tr></thead>
-        <tbody>${t.rows.map((r, ri) => `<tr><td class="rn">${ri + 1}</td>${cols.map((c, ci) => `<td><input class="cell" data-r="${ri}" data-c="${ci}" value="${esc(r[ci] ?? '')}" aria-label="Row ${ri + 1}, ${esc(c || 'column ' + (ci + 1))}"></td>`).join('')}
+        <tbody>${t.rows.map((r, ri) => `<tr><td class="rn" data-rowsel="${ri}" title="Select row ${ri + 1}">${ri + 1}</td>${cols.map((c, ci) => { const k = t.colors[ri][ci]; return `<td${k ? ` class="cf cf-${k}"` : ''}><input class="cell" data-r="${ri}" data-c="${ci}" value="${esc(r[ci] ?? '')}" aria-label="Row ${ri + 1}, ${esc(c || 'column ' + (ci + 1))} (cell ${colName(ci)}${ri + 1})"></td>`; }).join('')}
           <td class="rx"><button type="button" class="tbtn" data-tact="delrow" data-r="${ri}" title="Delete row" aria-label="Delete row ${ri + 1}">×</button></td></tr>`).join('')}</tbody>`;
       applyColWidths(tbl, t.colWidths, 60);
       m.querySelector('#tbl-count').textContent = `${t.rows.length} row${t.rows.length === 1 ? '' : 's'} · ${cols.length} column${cols.length === 1 ? '' : 's'}`;
+      if (sel && (selBox()[1] >= t.rows.length || selBox()[3] >= cols.length)) sel = null;
+      refreshCalc(); paintSel();
       if (focus) tbl.querySelector(focus)?.focus();
     };
     const saveNote = () => {
       const x = data.notes.find(y => y.id === id); if (!x) return;
       x.title = m.querySelector('#note-title').value; x.listId = m.querySelector('#note-list').value || null;
-      if (isTable) { x.columns = [...t.columns]; x.rows = t.rows.map(r => t.columns.map((_, i) => r[i] ?? '')); x.colWidths = t.colWidths ? [...t.colWidths] : null; } else x.body = m.querySelector('#note-body').value;
+      if (isTable) {
+        fitColors();
+        x.columns = [...t.columns]; x.rows = t.rows.map(r => t.columns.map((_, i) => r[i] ?? '')); x.colWidths = t.colWidths ? [...t.colWidths] : null;
+        if (t.colors.some(r => r.some(Boolean))) x.cellColors = t.colors.map(r => [...r]); else delete x.cellColors;
+      } else x.body = m.querySelector('#note-body').value;
       touch(x); commit({ render: false }); const s = m.querySelector('#note-saved'); if (s) s.textContent = 'Saved';
     };
     const later = () => { clearTimeout(timer); timer = setTimeout(saveNote, 400); };
+    const clearCells = () => { const ts = targets(); if (!ts.length) return; ts.forEach(([r, c]) => { t.rows[r][c] = ''; const el = cellEl(r, c); if (el) el.value = ''; }); refreshCalc(); later(); };
+    const copySel = cut => {
+      const [r0, r1, c0, c1] = selBox(), vals = tableValues(t.rows), tsv = [];
+      for (let r = r0; r <= r1; r++) { const line = []; for (let c = c0; c <= c1; c++) line.push(String(vals[r]?.[c] ?? '').replace(/[\t\n]/g, ' ')); tsv.push(line.join('\t')); }
+      const n = (r1 - r0 + 1) * (c1 - c0 + 1), ok = () => toast(`${cut ? 'Cut' : 'Copied'} ${n} cell${n === 1 ? '' : 's'}`);
+      const fallback = () => { const ta = document.createElement('textarea'); ta.value = tsv.join('\n'); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch {} ta.remove(); tbl.focus({ preventScroll: true }); ok(); };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(tsv.join('\n')).then(ok, fallback); else fallback();
+      if (cut) clearCells();
+    };
     const onInput = e => {
       const el = e.target;
-      if (el.classList.contains('cell')) t.rows[+el.dataset.r][+el.dataset.c] = el.value;
+      if (el.classList.contains('cell')) { t.rows[+el.dataset.r][+el.dataset.c] = el.value; el.classList.toggle('fx', isFormula(el.value)); const calc = tableCalc(t.rows); tbl.querySelectorAll('.cell.fx').forEach(c => c !== el && showCell(c, calc)); }
       if (el.classList.contains('th-in')) t.columns[+el.dataset.c] = el.value;
       later();
     };
+    const onFocusIn = e => {
+      const el = e.target; if (!el.classList?.contains('cell')) return;
+      const r = +el.dataset.r, c = +el.dataset.c, raw = t.rows[r]?.[c] ?? ''; lastCell = [r, c];
+      if (isFormula(raw) && el.value !== raw) { el.value = raw; el.classList.remove('fx-err'); }
+    };
+    const onFocusOut = e => { if (e.target.classList?.contains('cell')) setTimeout(refreshCalc, 0); };
     const onClick = e => {
+      const cs = e.target.closest('[data-colsel]'), rs = e.target.closest('[data-rowsel]');
+      if (cs || rs) {
+        const last = t.rows.length - 1, lastC = t.columns.length - 1;
+        if (cs) { const c = +cs.dataset.colsel; setSel(e.shiftKey && sel ? { r0: 0, r1: last, c0: sel.c0, c1: c } : { r0: 0, r1: last, c0: c, c1: c }); }
+        else { const r = +rs.dataset.rowsel; setSel(e.shiftKey && sel ? { r0: sel.r0, r1: r, c0: 0, c1: lastC } : { r0: r, r1: r, c0: 0, c1: lastC }); }
+        tbl.focus({ preventScroll: true }); return;
+      }
       const b = e.target.closest('[data-tact]'); if (!b) return;
       const a = b.dataset.tact, c = +b.dataset.c, r = +b.dataset.r;
-      if (a === 'addrow') { t.rows.push(t.columns.map(() => '')); drawTable(`.cell[data-r="${t.rows.length - 1}"][data-c="0"]`); }
+      if (a === 'addrow') { t.rows.push(blank()); t.colors.push(blank()); setSel(null); drawTable(`.cell[data-r="${t.rows.length - 1}"][data-c="0"]`); }
+      if (a === 'insrow') { const at = sel ? selBox()[0] : lastCell ? Math.min(lastCell[0], t.rows.length) : 0; t.rows = shiftRefs(t.rows, 'r', at, 1); t.rows.splice(at, 0, blank()); t.colors.splice(at, 0, blank()); setSel(null); drawTable(`.cell[data-r="${at}"][data-c="0"]`); }
       if (a === 'addcol') { t.columns.push(''); t.rows.forEach(row => row.push('')); drawTable(`.th-in[data-c="${t.columns.length - 1}"]`); }
-      if (a === 'delrow') { t.rows.splice(r, 1); drawTable(); }
-      if (a === 'delcol') { if (t.columns.length <= 1) return; t.columns.splice(c, 1); t.colWidths?.splice(c, 1); t.rows.forEach(row => row.splice(c, 1)); t.sort = -1; drawTable(); }
+      if (a === 'delrow') { t.rows = shiftRefs(t.rows, 'r', r, -1); t.rows.splice(r, 1); t.colors.splice(r, 1); setSel(null); lastCell = null; drawTable(); }
+      if (a === 'delcol') { if (t.columns.length <= 1) return; t.columns.splice(c, 1); t.colWidths?.splice(c, 1); t.rows = shiftRefs(t.rows, 'c', c, -1); t.rows.forEach(row => row.splice(c, 1)); t.colors.forEach(row => row.splice(c, 1)); t.sort = -1; setSel(null); lastCell = null; drawTable(); }
       if (a === 'sort') {
         t.dir = t.sort === c ? -(t.dir || 1) : 1; t.sort = c;
-        t.rows.sort((p, q) => { const A = p[c] ?? '', B = q[c] ?? ''; if (!A && B) return 1; if (A && !B) return -1; return t.dir * String(A).localeCompare(String(B), undefined, { numeric: true, sensitivity: 'base' }); });
+        const vals = tableValues(t.rows), idx = t.rows.map((_, i) => i).sort((p, q) => { const A = vals[p][c] ?? '', B = vals[q][c] ?? ''; if (!A && B) return 1; if (A && !B) return -1; return t.dir * String(A).localeCompare(String(B), undefined, { numeric: true, sensitivity: 'base' }); });
+        t.rows = idx.map(i => t.rows[i]); t.colors = idx.map(i => t.colors[i]); setSel(null);
         drawTable();
       }
+      if (a === 'fill') {
+        const k = b.dataset.c, ts = targets(); if (!ts.length) return toast('Select some cells first');
+        ts.forEach(([r2, c2]) => { t.colors[r2][c2] = k; const td = cellEl(r2, c2)?.parentElement; if (td) td.className = k ? `cf cf-${k}` : ''; });
+        paintSel();
+      }
+      if (a === 'clear') { if (!targets().length) return toast('Select some cells first'); clearCells(); return; }
       if (a === 'csv') {
         const q = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
-        const csv = [t.columns, ...t.rows].map(r => t.columns.map((_, i) => q(r[i] ?? '')).join(',')).join('\n');
+        const csv = [t.columns, ...tableValues(t.rows)].map(r => t.columns.map((_, i) => q(r[i] ?? '')).join(',')).join('\n');
         const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a2.download = (m.querySelector('#note-title').value.trim() || 'table') + '.csv'; a2.click(); setTimeout(() => URL.revokeObjectURL(a2.href), 1000);
         return;
       }
       later();
     };
     const onKey = e => {
-      const el = e.target; if (!el.classList?.contains('cell') || e.key !== 'Enter') return;
-      e.preventDefault(); const r = +el.dataset.r, c = +el.dataset.c;
-      if (r === t.rows.length - 1) { t.rows.push(t.columns.map(() => '')); drawTable(); later(); }
-      tbl.querySelector(`.cell[data-r="${r + 1}"][data-c="${c}"]`)?.focus();
+      const el = e.target, isCell = el.classList?.contains('cell');
+      if (e.key === 'Escape' && sel) { setSel(null); e.stopPropagation(); return; }
+      if (sel && (multi() || el === tbl)) {
+        if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); clearCells(); return; }
+        if ((e.ctrlKey || e.metaKey) && /^[cx]$/i.test(e.key)) { e.preventDefault(); copySel(e.key.toLowerCase() === 'x'); return; }
+      }
+      if (!isCell) return;
+      const r = +el.dataset.r, c = +el.dataset.c;
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { const to = cellEl(r + (e.key === 'ArrowUp' ? -1 : 1), c); if (to) { e.preventDefault(); setSel(null); to.focus(); } return; }
+      if (e.key !== 'Enter') return;
+      e.preventDefault(); setSel(null);
+      if (r === t.rows.length - 1) { t.rows.push(blank()); t.colors.push(blank()); drawTable(); later(); }
+      cellEl(r + 1, c)?.focus();
     };
     const onPaste = e => {
-      const el = e.target; if (!el.classList?.contains('cell') && !el.classList?.contains('th-in')) return;
+      const el = e.target, onCell = el.classList?.contains('cell'), onHead = el.classList?.contains('th-in');
+      if (!onCell && !onHead && !(sel && el === tbl)) return;
       const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
-      if (!/[\t\n]/.test(text.trim())) return;
+      if (!/[\t\n]/.test(text.trim()) && !(sel && el === tbl)) return;
       e.preventDefault();
       const grid = text.replace(/\r/g, '').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
-      let r0 = el.classList.contains('th-in') ? -1 : +el.dataset.r, c0 = +el.dataset.c;
+      let r0 = onHead ? -1 : sel ? selBox()[0] : +el.dataset.r, c0 = sel && !onHead ? selBox()[2] : +el.dataset.c;
       grid.forEach((cells, gi) => cells.forEach((v, gj) => {
         const r = r0 + gi, c = c0 + gj;
         while (c >= t.columns.length) { t.columns.push(''); t.rows.forEach(row => row.push('')); }
         if (r === -1) { t.columns[c] = v.trim(); return; }
-        while (r >= t.rows.length) t.rows.push(t.columns.map(() => ''));
+        while (r >= t.rows.length) t.rows.push(blank());
         t.rows[r][c] = v.trim();
       }));
       drawTable(); later();
     };
-    const onDown = e => startColResize(e, tbl, { get: () => t.colWidths, extra: 60, done: w => { t.colWidths = w; later(); } });
+    const cellAt = (x, y) => document.elementFromPoint(x, y)?.closest?.('#tbl .cell');
+    const onDown = e => {
+      if (startColResize(e, tbl, { get: () => t.colWidths, extra: 60, done: w => { t.colWidths = w; later(); } })) return;
+      if (e.target.closest('#tbl-tools')) { if (e.target.closest('[data-tact=fill],[data-tact=clear],[data-tact=insrow]')) e.preventDefault(); return; }
+      const el = e.target.closest('.cell');
+      if (!el) { if (!e.target.closest('[data-rowsel],[data-colsel]')) setSel(null); return; }
+      const r = +el.dataset.r, c = +el.dataset.c;
+      if (e.shiftKey && (sel || lastCell)) { const a = sel ? [sel.r0, sel.c0] : lastCell; setSel({ r0: a[0], c0: a[1], r1: r, c1: c }); e.preventDefault(); return; }
+      setSel(null);
+      if (e.pointerType === 'mouse') drag = { r, c, moved: false };
+    };
+    const onMove = e => {
+      if (!drag) return; const el = cellAt(e.clientX, e.clientY); if (!el) return;
+      const r = +el.dataset.r, c = +el.dataset.c; if (!drag.moved && r === drag.r && c === drag.c) return;
+      drag.moved = true; tbl.classList.add('selecting'); setSel({ r0: drag.r, c0: drag.c, r1: r, c1: c });
+    };
+    const onUp = () => { if (drag?.moved) { tbl.classList.remove('selecting'); window.getSelection?.().removeAllRanges(); tbl.focus({ preventScroll: true }); } drag = null; };
     if (!isTable) wireChecklistEditor(m.querySelector('#note-body'), m.querySelector('#ed-tools'));
-    if (isTable) { drawTable(); m.addEventListener('click', onClick); m.addEventListener('keydown', onKey); m.addEventListener('paste', onPaste); m.addEventListener('pointerdown', onDown); }
+    if (isTable) {
+      drawTable();
+      m.addEventListener('click', onClick); m.addEventListener('keydown', onKey); m.addEventListener('paste', onPaste); m.addEventListener('pointerdown', onDown);
+      m.addEventListener('focusin', onFocusIn); m.addEventListener('focusout', onFocusOut); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+    }
     m.addEventListener('input', onInput); m.querySelector('#note-list').addEventListener('change', saveNote);
     return () => {
       clearTimeout(timer); m.removeEventListener('input', onInput); m.removeEventListener('click', onClick); m.removeEventListener('keydown', onKey); m.removeEventListener('paste', onPaste); m.removeEventListener('pointerdown', onDown);
+      m.removeEventListener('focusin', onFocusIn); m.removeEventListener('focusout', onFocusOut); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
       const x = data.notes.find(y => y.id === id);
       if (x) {
         const ti = m.querySelector('#note-title')?.value;
-        if (isTable && t.rows.length > 1) { const kept = t.rows.filter(r => r.some(v => String(v ?? '').trim())); t.rows = kept.length ? kept : [t.columns.map(() => '')]; }
+        if (isTable) {
+          fitColors();
+          while (t.rows.length > 1 && !t.rows[t.rows.length - 1].some(v => String(v ?? '').trim())) { t.rows.pop(); t.colors.pop(); } // drop empty rows at the end only, so sums keep pointing at the right rows
+        }
         if (ti !== undefined) {
-          const changed = isTable ? (ti !== x.title || JSON.stringify([t.columns, t.rows, t.colWidths || null]) !== JSON.stringify([x.columns, x.rows, x.colWidths || null])) : (ti !== x.title || m.querySelector('#note-body').value !== x.body);
+          const cc = isTable && t.colors.some(r => r.some(Boolean)) ? t.colors : null;
+          const changed = isTable ? (ti !== x.title || JSON.stringify([t.columns, t.rows, t.colWidths || null, cc]) !== JSON.stringify([x.columns, x.rows, x.colWidths || null, x.cellColors || null])) : (ti !== x.title || m.querySelector('#note-body').value !== x.body);
           if (changed) saveNote();
         }
         const empty = isTable ? !x.title.trim() && (x.rows || []).every(r => r.every(v => !String(v).trim())) : !x.title.trim() && !x.body.trim();
@@ -1700,14 +1904,18 @@ document.addEventListener('click', e => { if (e.target.closest('.item-steps')) e
 /* ---------- checklists inside notes: "- [ ] item" / "- [x] item" ---------- */
 const CK_RE = /^(\s*)[-*]\s\[( |x|X)\]\s?(.*)$/;
 function ckProgress(body) { const ls = String(body || '').split('\n').map(l => l.match(CK_RE)).filter(Boolean); return ls.length ? `${ls.filter(m => m[2] !== ' ').length}/${ls.length}` : ''; }
+/* inline formatting in notes: **bold**, ==highlight==, [red]coloured text[/] */
+const TCOL = 'red|orange|yellow|green|blue|purple|grey';
+const fmtInline = h => h.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/==(.+?)==/g, '<mark>$1</mark>').replace(new RegExp(`\\[(${TCOL})\\]([\\s\\S]*?)\\[\\/\\]`, 'g'), '<span class="fc fc-$1">$2</span>');
+const stripFmt = s => String(s ?? '').replace(new RegExp(`\\[(${TCOL})\\]|\\[\\/\\]`, 'g'), '').replace(/\*\*|==/g, '');
 function noteBodyHTML(body) {
   return String(body).split('\n').map((line, i) => {
     const m = line.match(CK_RE);
-    if (m) return `<label class="ck${m[2] !== ' ' ? ' done' : ''}" style="margin-left:${Math.min(m[1].length, 8) * 0.5}em"><input type="checkbox" data-ckline="${i}" ${m[2] !== ' ' ? 'checked' : ''}><span>${linkify(m[3]) || '&nbsp;'}</span></label>`;
-    const bold = h => h.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-    const hm = line.match(/^(#{1,3})\s+(.+)$/); if (hm) return `<div class="ln nh${hm[1].length}">${bold(linkify(hm[2]))}</div>`;
-    const bm = line.match(/^(\s*)[-*•]\s+(.+)$/); if (bm) return `<div class="ln nli" style="margin-left:${Math.min(bm[1].length, 8) * 0.5}em">${bold(linkify(bm[2]))}</div>`;
-    return `<div class="ln">${line.trim() ? bold(linkify(line)) : '&nbsp;'}</div>`;
+    if (m) return `<label class="ck${m[2] !== ' ' ? ' done' : ''}" style="margin-left:${Math.min(m[1].length, 8) * 0.5}em"><input type="checkbox" data-ckline="${i}" ${m[2] !== ' ' ? 'checked' : ''}><span>${fmtInline(linkify(m[3])) || '&nbsp;'}</span></label>`;
+    const hm = line.match(/^(#{1,3})\s+(.+)$/); if (hm) return `<div class="ln nh${hm[1].length}">${fmtInline(linkify(hm[2]))}</div>`;
+    const bm = line.match(/^(\s*)[-*•]\s+(.+)$/); if (bm) return `<div class="ln nli" style="margin-left:${Math.min(bm[1].length, 8) * 0.5}em">${fmtInline(linkify(bm[2]))}</div>`;
+    const om = line.match(/^(\s*)(\d{1,3})[.)]\s+(.+)$/); if (om) return `<div class="ln nol" data-n="${om[2]}." style="margin-left:${Math.min(om[1].length, 8) * 0.5}em">${fmtInline(linkify(om[3]))}</div>`;
+    return `<div class="ln">${line.trim() ? fmtInline(linkify(line)) : '&nbsp;'}</div>`;
   }).join('');
 }
 document.addEventListener('change', e => {
@@ -1719,23 +1927,58 @@ document.addEventListener('change', e => {
   const pr = $('#ck-prog'); if (pr) pr.innerHTML = icon('checkbox', 11) + ckProgress(n.body);
   renderListPane();
 });
+/* note editor: formatting toolbar + lists that continue when you press Enter */
 function wireChecklistEditor(ta, tools) {
   if (!ta) return;
   const fire = () => ta.dispatchEvent(new Event('input', { bubbles: true }));
+  const put = (value, s, e) => { ta.value = value; ta.focus(); ta.setSelectionRange(s, e); fire(); };
+  const LEAD = /^(\s*)(#{1,3}\s+|[-*]\s\[[ xX]\]\s?|[-*•]\s+|\d{1,3}[.)]\s+)/;
+  const IS = { h: /^#{1,3}\s+/, ul: /^\s*[-*•]\s+(?!\[[ xX]\])/, ol: /^\s*\d{1,3}[.)]\s+/, ck: /^\s*[-*]\s\[[ xX]\]/ };
+  const toggleLines = k => { // heading / bullets / numbers / tick boxes on every selected line
+    const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, ls = v.lastIndexOf('\n', a - 1) + 1;
+    let le = v.indexOf('\n', b > a && v[b - 1] === '\n' ? b - 1 : b); if (le === -1) le = v.length;
+    const lines = v.slice(ls, le).split('\n'), filled = lines.filter(l => l.trim()), all = filled.length > 0 && filled.every(l => IS[k].test(l));
+    let n = 0;
+    const out = lines.map(l => {
+      if (!l.trim() && lines.length > 1) return l;
+      const bare = l.replace(LEAD, '$1'), ind = k === 'h' ? '' : bare.match(/^\s*/)[0];
+      if (all) return bare;
+      n++; return ind + ({ h: '# ', ul: '- ', ol: `${n}. `, ck: '- [ ] ' })[k] + bare.trimStart();
+    }).join('\n');
+    put(v.slice(0, ls) + out + v.slice(le), lines.length > 1 ? ls : ls + out.length, ls + out.length);
+  };
+  const wrap = (open, close, clean) => {
+    const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd; let txt = v.slice(s, e);
+    if (!txt) return put(v.slice(0, s) + open + close + v.slice(e), s + open.length, s + open.length);
+    if (v.slice(s - open.length, s) === open && v.slice(e, e + close.length) === close) return put(v.slice(0, s - open.length) + txt + v.slice(e + close.length), s - open.length, e - open.length);
+    if (clean) txt = clean(txt);
+    const out = txt.split('\n').map(l => { if (!l.trim()) return l; const head = (l.match(LEAD) || [''])[0]; return head + open + l.slice(head.length) + close; }).join('\n');
+    if (!txt.includes('\n') && !(txt.match(LEAD) || [''])[0]) return put(v.slice(0, s) + out + v.slice(e), s + open.length, s + open.length + txt.length); // keep the words selected, so a second tap undoes it
+    put(v.slice(0, s) + out + v.slice(e), s, s + out.length);
+  };
+  const colour = k => {
+    const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd, before = v.slice(0, s).match(new RegExp(`\\[(${TCOL})\\]$`));
+    if (before && v.slice(e, e + 3) === '[/]') { // already coloured: same colour removes it, another colour swaps it
+      const a0 = s - before[0].length, inner = v.slice(s, e), same = before[1] === k, rep = same ? inner : `[${k}]${inner}[/]`, ns = same ? a0 : a0 + k.length + 2;
+      return put(v.slice(0, a0) + rep + v.slice(e + 3), ns, ns + inner.length);
+    }
+    wrap(`[${k}]`, '[/]', x => x.replace(new RegExp(`\\[(${TCOL})\\]|\\[\\/\\]`, 'g'), ''));
+  };
+  tools?.addEventListener('mousedown', e => { if (e.target.closest('[data-fmt]')) e.preventDefault(); });
   tools?.addEventListener('click', e => {
-    if (!e.target.closest('[data-ck]')) return;
-    const v = ta.value, st = ta.selectionStart, ls = v.lastIndexOf('\n', st - 1) + 1, le = v.indexOf('\n', st) === -1 ? v.length : v.indexOf('\n', st);
-    const line = v.slice(ls, le), m = line.match(CK_RE);
-    const nl = m ? m[1] + m[3] : '- [ ] ' + line;
-    ta.value = v.slice(0, ls) + nl + v.slice(le); const pos = ls + nl.length; ta.focus(); ta.setSelectionRange(pos, pos); fire();
+    const b = e.target.closest('[data-fmt]'); if (!b) return; const f = b.dataset.fmt;
+    if (f === 'b') wrap('**', '**'); else if (f === 'hl') wrap('==', '=='); else if (f.startsWith('c:')) colour(f.slice(2)); else toggleLines(f);
   });
   ta.addEventListener('keydown', e => {
-    if (e.key !== 'Enter' || e.shiftKey) return;
-    const v = ta.value, st = ta.selectionStart, ls = v.lastIndexOf('\n', st - 1) + 1, line = v.slice(ls, st), m = line.match(CK_RE); if (!m) return;
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    const v = ta.value, st = ta.selectionStart; if (st !== ta.selectionEnd) return;
+    const ls = v.lastIndexOf('\n', st - 1) + 1, line = v.slice(ls, st);
+    const ck = line.match(CK_RE), ol = line.match(/^(\s*)(\d{1,3})([.)])\s+(.*)$/), ul = !ck && line.match(/^(\s*)([-*•])\s+(.*)$/);
+    const m = ck ? [ck[1], '- [ ] ', ck[3]] : ol ? [ol[1], `${+ol[2] + 1}${ol[3]} `, ol[4]] : ul ? [ul[1], ul[2] + ' ', ul[3]] : null;
+    if (!m) return;
     e.preventDefault();
-    if (!m[3].trim()) { ta.value = v.slice(0, ls) + v.slice(st); ta.setSelectionRange(ls, ls); }       // empty item: end the checklist
-    else { const ins = '\n' + m[1] + '- [ ] '; ta.value = v.slice(0, st) + ins + v.slice(st); ta.setSelectionRange(st + ins.length, st + ins.length); }
-    fire();
+    if (!m[2].trim()) put(v.slice(0, ls) + v.slice(st), ls, ls);       // an empty item ends the list
+    else { const ins = '\n' + m[0] + m[1]; put(v.slice(0, st) + ins + v.slice(st), st + ins.length, st + ins.length); }
   });
 }
 
@@ -1796,16 +2039,16 @@ function mountNoteViewer(id) {
     let sortC = st.sortC, dir = st.dir, q = st.q; m.querySelector('#nv-filter').value = q;
     const draw = () => {
       Object.assign(st, { sortC, dir, q });
-      const x = data.notes.find(y => y.id === id) || n, cols = x.columns || [], w = x.colWidths;
-      let rows = (x.rows || []).filter(r => r.some(v => String(v).trim()));
-      if (q) rows = rows.filter(r => r.join(' ').toLowerCase().includes(q));
-      if (sortC >= 0) rows = [...rows].sort((p, r) => { const A = p[sortC] ?? '', B = r[sortC] ?? ''; if (!A && B) return 1; if (A && !B) return -1; return dir * String(A).localeCompare(String(B), undefined, { numeric: true, sensitivity: 'base' }); });
+      const x = data.notes.find(y => y.id === id) || n, cols = x.columns || [], w = x.colWidths, cc = x.cellColors || [], raw = x.rows || [], calc = tableCalc(raw);
+      let rows = raw.map((r, ri) => ({ ri, f: cols.map((_, ci) => isFormula(r[ci])), v: cols.map((_, ci) => isFormula(r[ci]) ? calc(ri, ci) : (r[ci] ?? '')) })).filter(o => raw[o.ri].some(v => String(v).trim()));
+      if (q) rows = rows.filter(o => o.v.join(' ').toLowerCase().includes(q));
+      if (sortC >= 0) rows = [...rows].sort((p, r) => { const A = p.v[sortC] ?? '', B = r.v[sortC] ?? ''; if (!A && B) return 1; if (A && !B) return -1; return dir * String(A).localeCompare(String(B), undefined, { numeric: true, sensitivity: 'base' }); });
       tbl.innerHTML = `<colgroup>${cols.map(() => '<col data-col>').join('')}</colgroup>
         <thead><tr>${cols.map((c, i) => `<th data-col data-vsort="${i}" aria-sort="${sortC === i ? (dir > 0 ? 'ascending' : 'descending') : 'none'}" title="Sort by ${esc(c)}">${esc(c)}<span class="sort-ind">${sortC === i ? (dir > 0 ? ' ↑' : ' ↓') : ''}</span><span class="col-rs" data-c="${i}" title="Drag to resize"></span></th>`).join('')}</tr></thead>
-        <tbody>${rows.length ? rows.map(r => `<tr>${cols.map((_, i) => `<td><div class="vc">${linkify(r[i] ?? '')}</div></td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length || 1}" class="muted" style="padding:16px">${q ? 'No matching rows.' : 'No rows yet. Tap Edit to add some.'}</td></tr>`}</tbody>`;
+        <tbody>${rows.length ? rows.map(o => `<tr>${cols.map((_, i) => { const k = cc[o.ri]?.[i]; return `<td${k ? ` class="cf cf-${esc(k)}"` : ''}><div class="vc${o.f[i] ? ` fx${String(o.v[i]).startsWith('#') ? ' fx-err' : ''}` : ''}"${o.f[i] ? ` title="${esc(raw[o.ri][i])}"` : ''}>${o.f[i] ? esc(o.v[i]) : linkify(o.v[i])}</div></td>`; }).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length || 1}" class="muted" style="padding:16px">${q ? 'No matching rows.' : 'No rows yet. Tap Edit to add some.'}</td></tr>`}</tbody>`;
       applyColWidths(tbl, w);
       m.querySelector('#nv-fit').hidden = !w;
-      m.querySelector('#nv-count').textContent = `${q ? rows.length + ' of ' : ''}${(x.rows || []).length} rows · ${cols.length} columns`;
+      m.querySelector('#nv-count').textContent = `${q ? rows.length + ' of ' : ''}${raw.length} rows · ${cols.length} columns`;
     };
     const onDown = e => startColResize(e, tbl, { get: () => data.notes.find(y => y.id === id)?.colWidths, done: w => { const x = data.notes.find(y => y.id === id); if (!x) return; x.colWidths = w; touch(x); commit({ render: false }); m.querySelector('#nv-fit').hidden = false; } });
     const onClick = e => {
@@ -2184,7 +2427,7 @@ window.daybook = { add: text => locked ? null : quickAdd(text, { source: 'api' }
 const showsOnToday = n => n.showOnToday ?? /word\s*of\s*the\s*day/i.test(n.title || '');
 const colIdx = (cols, re) => cols.findIndex(c => re.test(String(c).toLowerCase()));
 function todayRow(n) { // -> { row, date, stale } : the row dated today, else the latest one before today, else the last row
-  const cols = n.columns || [], rows = (n.rows || []).filter(r => r.some(v => String(v).trim()));
+  const cols = n.columns || [], rows = tableValues(n.rows).filter(r => r.some(v => String(v).trim()));
   if (!rows.length) return null;
   const di = colIdx(cols, /date|day|when/), t = todayStr();
   if (di >= 0) {
@@ -2204,7 +2447,7 @@ function todayCardHTML(n) {
   if (n.type !== 'table') {
     const lines = String(n.body || '').split('\n').filter(x => x.trim()).slice(0, 6);
     if (!lines.length) return '';
-    return `<div class="${cls}" style="--c:${esc(cardColor(n))}">${head()}<div class="tc-body" data-action="view-note" data-id="${n.id}" role="button" tabindex="0">${lines.map(x => `<div>${linkify(x)}</div>`).join('')}</div></div>`;
+    return `<div class="${cls}" style="--c:${esc(cardColor(n))}">${head()}<div class="tc-body" data-action="view-note" data-id="${n.id}" role="button" tabindex="0">${lines.map(x => `<div>${fmtInline(linkify(x))}</div>`).join('')}</div></div>`;
   }
   const pick = todayRow(n); if (!pick) return '';
   const cols = n.columns || [], r = pick.row, val = i => i >= 0 ? String(r[i] ?? '').trim() : '';
