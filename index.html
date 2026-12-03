@@ -327,7 +327,7 @@ body.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .cf-red,.fc-red{--k:var(--k-red)} .cf-orange,.fc-orange{--k:var(--k-orange)} .cf-yellow,.fc-yellow{--k:var(--k-yellow)} .cf-green,.fc-green{--k:var(--k-green)} .cf-blue,.fc-blue{--k:var(--k-blue)} .cf-purple,.fc-purple{--k:var(--k-purple)} .fc-grey{--k:var(--k-grey)}
 .fc{color:var(--k)}
 .nv-body mark,.tc-body mark,.ed-tools mark{background:color-mix(in srgb,var(--k-yellow) 38%,transparent);color:inherit;border-radius:3px;padding:0 2px}
-td.cf{background:color-mix(in srgb,var(--k) 20%,transparent) !important}
+td.cf{background-image:linear-gradient(color-mix(in srgb,var(--k) 20%,transparent),color-mix(in srgb,var(--k) 20%,transparent)) !important}
 .fill-dots{display:inline-flex;gap:6px;align-items:center;padding:0 2px}
 .fdot{width:18px;height:18px;border-radius:50%;border:0;padding:0;background:var(--k);flex:none;cursor:pointer;transition:transform .1s}
 .fdot:hover{transform:scale(1.18)}
@@ -346,6 +346,51 @@ td.cf{background:color-mix(in srgb,var(--k) 20%,transparent) !important}
 .cell.fx-err,.vc.fx-err{color:var(--danger)}
 .tbl-tip{font-size:12px;margin:8px 0 0;line-height:1.6}
 .tbl-wrap{position:relative}
+/* the first column stays put when a wide table scrolls sideways */
+.tbl td.rn,.tbl th.rn{position:sticky;left:0;z-index:2;background-color:var(--panel)}
+.tbl th.rn{z-index:4}
+.tbl tbody td:nth-child(2){position:sticky;left:30px;z-index:1;background-color:var(--bg);box-shadow:1px 0 0 var(--line)}
+.tbl thead th:nth-child(2){left:30px;z-index:4}
+.vtbl tbody td:first-child{position:sticky;left:0;z-index:1;background-color:var(--panel);box-shadow:1px 0 0 var(--line)}
+.vtbl tbody tr:nth-child(even) td:first-child{background:linear-gradient(var(--hover),var(--hover)) var(--panel)}
+.vtbl tbody tr:hover td:first-child{background:var(--accent-soft)}
+.vtbl thead th:first-child{left:0;z-index:3}
+/* dates in tables */
+.vtbl td.dt{white-space:nowrap}
+.vtbl td.dt .vc{display:inline-block;vertical-align:middle}
+.dt-in{display:inline-block;margin-left:6px;font-size:11px;padding:0 6px;border-radius:999px;line-height:17px;vertical-align:middle;font-weight:500}
+.dt-past .vc{color:var(--danger)} .dt-past .dt-in{color:var(--danger);background:var(--danger-soft)}
+.dt-soon .dt-in{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.dt-bell{border:0;background:none;padding:3px;margin-left:3px;color:var(--faint);opacity:0;cursor:pointer;vertical-align:middle;border-radius:6px;display:inline-grid;place-items:center}
+.dt-bell:hover{background:var(--hover);color:var(--accent)}
+.vtbl tr:hover .dt-bell,.dt-bell.on,.dt-bell:focus-visible{opacity:1}
+.dt-bell.on{color:var(--accent)}
+@media (hover:none){.dt-bell{opacity:.75}}
+/* Today: next up, weekly review */
+.next-up{display:flex;align-items:center;gap:8px;margin:10px 0 2px;padding:7px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13.5px;min-width:0}
+.next-up.soon{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.nu-l{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);flex:none}
+.nu-t{color:var(--ink);font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.nu-w{margin-left:auto;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;flex:none;font-size:12.5px}
+.review-card{margin:14px 0 6px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:10px 12px 12px 16px}
+.rv-head{display:flex;align-items:center;margin-bottom:6px}
+.rv-label{display:inline-flex;gap:6px;align-items:center;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.rv-x{margin-left:auto;width:26px;height:26px}
+.rv-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rv-stats>div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.rv-stats b{font:600 24px/1.1 var(--serif)}
+.rv-stats span{font-size:12.5px;color:var(--muted)}
+.rv-stats .bad b{color:var(--danger)}
+.rv-stats .linkish{font-size:12.5px;text-align:left}
+/* links between tasks and notes, history, duplicate */
+.chip-link{border:0;cursor:pointer;color:var(--accent);background:var(--accent-soft);font-family:inherit}
+.chip-link:hover{filter:brightness(1.05);text-decoration:underline}
+.chip.lastdone{color:var(--accent)}
+.nv-links{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 10px;font-size:12.5px}
+.done-log{display:flex;flex-wrap:wrap;gap:4px}
+.dup-opts{display:flex;flex-direction:column;gap:8px}
+.dup-opt{flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;white-space:normal;text-align:left}
+.dup-opt small{color:var(--muted);font-weight:400;font-size:12.5px}
 .fill-h{position:absolute;width:11px;height:11px;background:var(--accent);border:2px solid var(--panel);border-radius:3px;cursor:crosshair;z-index:3;touch-action:none}
 .fill-h:hover{transform:scale(1.3)}
 .tbl td.fill-pv{box-shadow:inset 0 0 0 9999px color-mix(in srgb,var(--accent) 10%,transparent);outline:1.5px dashed var(--accent);outline-offset:-2px}
@@ -836,6 +881,8 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
     <symbol id="i-al-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></symbol>
     <symbol id="i-al-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></symbol>
     <symbol id="i-al-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
   </defs>
 </svg>
 
@@ -849,7 +896,7 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
 
 const STORE_KEY = 'daybook.data.v1', SYNC_KEY = 'daybook.sync.v1', PREF_KEY = 'daybook.prefs.v1', NOTIFIED_KEY = 'daybook.notified.v1';
 const COLORS = ['#3d7a5a','#c2613a','#3f6fb5','#8a5cb8','#c79a2b','#c24f6e','#3f9393','#6b6f76'];
-const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. steps: optional [{id,text,done}] sub-steps of a task. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body (lines like "- [ ] item" / "- [x] item" are checklist items),pinned,listId|null,createdAt,updatedAt}; a note may have showOnToday:true (and an optional cardColor like \"#3f6fb5\") to appear as a card on the Today page (for a table, the row whose date column is today is shown); a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). In a table, a cell starting with = is a sum, e.g. =B2*C2, =B1+B2-B3, =SUM(B1:B9), AVERAGE, MIN, MAX, COUNT (columns are A, B, C…, rows 1, 2, 3… are data rows, not the header); a table may have cellColors, the same shape as rows, each cell empty or red|orange|yellow|green|blue|purple, and cellAlign, same shape, each cell empty or l|c|r (left, centre, right). In a text note, [red]text[/] colours text (red, orange, green, blue, purple, grey), ==text== highlights, **text** is bold, lines starting with 1. are numbered, and a whole line written as [center]text[/] or [right]text[/] is centred or right-aligned. lists[]: {id,name,area,color,order,updatedAt}; set pinToday:true on a list to show its open tasks as a board on the Today page. A list may have parentId (the id of a main list) to make it a sub-list, one level only; a sub-list uses the colour of its main list unless colorOwn:true. settings: {tidyDays (remove completed tasks after N days, 0 = never), updatedAt}. Never remove the version or deleted fields.';
+const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. steps: optional [{id,text,done}] sub-steps of a task. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body (lines like "- [ ] item" / "- [x] item" are checklist items),pinned,listId|null,createdAt,updatedAt}; a note may have showOnToday:true (and an optional cardColor like \"#3f6fb5\") to appear as a card on the Today page (for a table, the row whose date column is today is shown); a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). In a table, a cell starting with = is a sum, e.g. =B2*C2, =B1+B2-B3, =SUM(B1:B9), AVERAGE, MIN, MAX, COUNT (columns are A, B, C…, rows 1, 2, 3… are data rows, not the header); a table may have cellColors, the same shape as rows, each cell empty or red|orange|yellow|green|blue|purple, and cellAlign, same shape, each cell empty or l|c|r (left, centre, right). In a text note, [red]text[/] colours text (red, orange, green, blue, purple, grey), ==text== highlights, **text** is bold, lines starting with 1. are numbered, and a whole line written as [center]text[/] or [right]text[/] is centred or right-aligned. lists[]: {id,name,area,color,order,updatedAt}; set pinToday:true on a list to show its open tasks as a board on the Today page. A list may have parentId (the id of a main list) to make it a sub-list, one level only; a sub-list uses the colour of its main list unless colorOwn:true. settings: {tidyDays (remove completed tasks after N days, 0 = never), updatedAt}. A task may have linkNote (the id of a note or table it opens); repeating tasks keep log, the times they were completed (ms). Never remove the version or deleted fields.';
 
 /* ---------- tiny helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1306,12 +1353,14 @@ function itemRow(it, { showList = true, hideToday = false, showSteps = false, dr
   if (showList && l.id !== 'inbox') chips.push(`<span class="chip" title="${esc(listPath(l))}">${listDot(l)}${esc(l.name)}</span>`);
   if (it.date && !(hideToday && it.date === todayStr() && !it.time)) {
     const od = isOverdue(it), cls = od ? 'overdue' : it.date === todayStr() ? 'today' : '';
-    chips.push(`<span class="chip ${cls}">${it.date === todayStr() && it.time && !od ? '' : fmtDay(it.date)}${it.time ? (it.date === todayStr() && !od ? '' : ', ') + fmtTime(it.time) : ''}</span>`);
+    chips.push(`<span class="chip ${cls}">${it.date === todayStr() && it.time ? fmtTime(it.time) : fmtDay(it.date) + (it.time ? ', ' + fmtTime(it.time) : '')}</span>`);
   }
   if (it.repeat) chips.push(`<span class="chip" title="Repeats: ${repeatLabel(it.repeat)}">${icon('repeat', 11)}${repeatShort(it.repeat)}</span>`);
   if (it.priority) chips.push(`<span class="chip prio p${it.priority}" title="${PRIO_LABEL[it.priority]} priority">${icon('flag', 10)}${['', 'Low', 'Med', 'High'][it.priority]}</span>`);
   if (it.steps?.length) chips.push(`<span class="chip${it.steps.every(x => x.done) ? ' accent' : ''}" title="Steps done">${icon('checkbox', 11)}${it.steps.filter(x => x.done).length}/${it.steps.length}</span>`);
+  if (showSteps && it.repeat && it.log?.length) { const d = new Date(it.log[it.log.length - 1]); chips.push(`<span class="chip lastdone" title="Last done ${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}">${icon('check', 10)}${d.getDate()} ${MONTH_NAMES[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}</span>`); }
   if (it.note) chips.push(`<span class="chip" title="Has notes">${icon('text', 11)}</span>`);
+  if (it.linkNote) { const ln = data.notes.find(n => n.id === it.linkNote); if (ln) chips.push(`<button type="button" class="chip chip-link" data-action="view-note" data-id="${ln.id}" title="Open ${esc(ln.title || 'Untitled')}">${icon(ln.type === 'table' ? 'table' : 'note', 11)}${esc((ln.title || 'Untitled').slice(0, 22))}</button>`); }
   return `<div class="item ${it.done ? 'done' : ''}" data-item="${it.id}">
     <button class="check" style="--c:${esc(l.color)}" data-action="toggle" data-id="${it.id}" aria-label="${it.done ? 'Mark not done' : 'Complete'}: ${esc(it.text)}" aria-pressed="${!!it.done}">${icon('check', 12)}</button>
     <div class="item-body" data-action="edit-item" data-id="${it.id}" role="button" tabindex="0" aria-label="Edit: ${esc(it.text)}">
@@ -1366,6 +1415,8 @@ function renderView() {
         if (doneToday.length) h += doneToggle('today', doneToday);
       return h; },
       cards: todayCardsHTML,
+      next: () => nextUpHTML(open),
+      review: () => reviewHTML(open),
       lists: pinnedListsHTML,
       calendar: () => calendarHTML(open),
       notes: () => { let h = '';
@@ -1591,6 +1642,8 @@ function editItem(id) {
     <div class="field"><span>Steps</span><div class="steps-ed" id="steps-ed"></div>
       <div class="step-add"><input id="step-new" placeholder="Add a step…" aria-label="Add a step" enterkeyhint="enter"><button type="button" class="btn small" data-sact="add">Add</button></div></div>
     <label class="field"><span>Notes</span><textarea name="note" rows="3" placeholder="Details, links, addresses…">${esc(it.note || '')}</textarea></label>
+    <label class="field"><span>Linked note or table (opens from the task)</span><select name="linkNote"><option value="">None</option>${[...data.notes].sort((a, b) => (a.title || '').localeCompare(b.title || '')).map(n => `<option value="${n.id}" ${it.linkNote === n.id ? 'selected' : ''}>${n.type === 'table' ? '▦ ' : ''}${esc(n.title || 'Untitled')}</option>`).join('')}</select></label>
+    ${it.log?.length ? `<div class="field"><span>Done before</span><div class="done-log">${[...it.log].reverse().slice(0, 12).map(x => { const d = new Date(x); return `<span class="chip">${icon('check', 10)}${d.getDate()} ${MONTH_NAMES[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}</span>`; }).join('')}</div></div>` : ''}
     ${it.date ? `<button type="button" class="btn small cal-btn" data-action="add-calendar" data-id="${id}">${icon('cal', 13)}Add to phone calendar (real alarm)</button>` : ''}
     <div class="modal-foot"><button type="button" class="btn danger" data-action="delete-item" data-id="${id}">Delete</button><span class="grow"></span>
       <button type="button" class="btn" data-action="close-modal">Cancel</button><button type="submit" class="btn primary">Save</button></div>
@@ -1733,7 +1786,7 @@ function mountNoteEditor(id, focusBody) {
     ${isTable ? `
       <div class="tbl-tools" id="tbl-tools">
         <button type="button" class="btn small" data-tact="addrow" title="Add a row at the end">${icon('plus', 13)}Row</button>
-        <button type="button" class="btn small" data-tact="insrow" title="Insert a row above the selected row">${icon('plus', 13)}Insert row</button>
+        <button type="button" class="btn small" data-tact="insrow" title="Insert a row above the selected row. Select a column first to insert a column instead">${icon('plus', 13)}<span id="ins-lbl">Insert row</span></button>
         <button type="button" class="btn small" data-tact="addcol" title="Add a column">${icon('plus', 13)}Column</button>
         <span class="tt-sep"></span>
         <button type="button" class="btn small tt-ico" data-tact="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${icon('undo', 14)}</button>
@@ -1771,6 +1824,7 @@ function mountNoteEditor(id, focusBody) {
     const cellEl = (r, c) => tbl.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
     const box = s => [Math.min(s.r0, s.r1), Math.max(s.r0, s.r1), Math.min(s.c0, s.c1), Math.max(s.c0, s.c1)];
     const selBox = () => box(sel);
+    const colSel = () => !!sel && t.rows.length > 1 && selBox()[0] === 0 && selBox()[1] === t.rows.length - 1;
     const multi = () => !!sel && (sel.r0 !== sel.r1 || sel.c0 !== sel.c1);
     const each = ([r0, r1, c0, c1], fn) => { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) fn(r, c); };
     const targets = () => {
@@ -1808,6 +1862,7 @@ function mountNoteEditor(id, focusBody) {
       tbl.querySelectorAll('td.in-sel').forEach(td => td.classList.remove('in-sel'));
       if (sel) targets().forEach(([r, c]) => cellEl(r, c)?.parentElement.classList.add('in-sel'));
       placeHandle(); showCount();
+      const il = m.querySelector('#ins-lbl'); if (il) il.textContent = colSel() ? 'Insert column' : 'Insert row';
     };
     const setSel = s => { sel = s; paintSel(); };
     const markCells = (cls, b) => { tbl.querySelectorAll('td.' + cls).forEach(td => td.classList.remove(cls)); if (b) each(b, (r, c) => cellEl(r, c)?.parentElement.classList.add(cls)); };
@@ -1945,6 +2000,11 @@ function mountNoteEditor(id, focusBody) {
       if (a === 'redo') return redo();
       if (a === 'autosum') return autoSum();
       if (a === 'addrow') { remember(); t.rows.push(blank()); t.colors.push(blank()); setSel(null); drawTable(`.cell[data-r="${t.rows.length - 1}"][data-c="0"]`); }
+      if (a === 'insrow' && colSel()) { // a whole column is selected: insert a column to its left
+        remember(); const at = selBox()[2];
+        t.rows = shiftRefs(t.rows, 'c', at, 1); t.columns.splice(at, 0, ''); t.rows.forEach(row => row.splice(at, 0, '')); fitColors(); t.colors.forEach(row => row.splice(at, 0, '')); t.colors.forEach(row => row.length = t.columns.length); t.colWidths?.splice(at, 0, 160); t.sort = -1;
+        setSel(null); drawTable(`.th-in[data-c="${at}"]`); later(); return;
+      }
       if (a === 'insrow') { remember(); const at = sel ? selBox()[0] : lastCell ? Math.min(lastCell[0], t.rows.length) : 0; t.rows = shiftRefs(t.rows, 'r', at, 1); t.rows.splice(at, 0, blank()); t.colors.splice(at, 0, blank()); setSel(null); drawTable(`.cell[data-r="${at}"][data-c="0"]`); }
       if (a === 'addcol') { remember(); t.columns.push(''); t.rows.forEach(row => row.push('')); drawTable(`.th-in[data-c="${t.columns.length - 1}"]`); }
       if (a === 'delrow') { remember(); t.rows = shiftRefs(t.rows, 'r', r, -1); t.rows.splice(r, 1); t.colors.splice(r, 1); setSel(null); lastCell = null; drawTable(); }
@@ -2232,6 +2292,7 @@ function mountNoteViewer(id) {
     <div class="nv-head">
       <h2 class="nv-title">${esc(n.title || 'Untitled')}</h2>
       ${fullBtn()}
+      <button type="button" class="btn small" data-action="dup-note" data-id="${id}" aria-label="Duplicate" title="Duplicate">${icon('copy', 13)}</button>
       <button type="button" class="btn small tc-toggle${showsOnToday(n) ? ' on' : ''}" data-action="today-toggle" data-id="${id}" aria-pressed="${showsOnToday(n)}" title="Show this on the Today page">${icon('sun', 13)}<span class="lbl">On Today</span></button>
       <button type="button" class="btn small" data-action="pin-note" data-id="${id}" aria-pressed="${!!n.pinned}" aria-label="${n.pinned ? 'Unpin' : 'Pin'}">${icon('pin', 13)}<span class="lbl">${n.pinned ? 'Pinned' : 'Pin'}</span></button>
       <button type="button" class="btn small primary" data-action="edit-note" data-id="${id}" aria-label="Edit">${icon('edit', 13)}<span class="lbl">Edit</span></button>
@@ -2244,6 +2305,7 @@ function mountNoteViewer(id) {
       ${n.updatedAt > 1e12 ? `<span>edited ${ago(n.updatedAt)}</span>` : ''}
       ${isT ? `<span class="grow"></span><button type="button" class="btn small" data-vact="fit" id="nv-fit" ${n.colWidths ? '' : 'hidden'}>Auto-fit columns</button><input class="nv-filter" id="nv-filter" type="search" placeholder="Filter rows" aria-label="Filter rows">` : ''}
     </div>
+    ${(() => { const ts = data.items.filter(i => i.linkNote === id && !i.done); return ts.length ? `<div class="nv-links"><span class="muted">Linked tasks</span>${ts.map(i => `<button type="button" class="chip chip-link" data-action="edit-item" data-id="${i.id}">${icon('checkbox', 11)}${esc(i.text.slice(0, 40))}${i.date ? ' · ' + fmtDay(i.date) : ''}</button>`).join('')}</div>` : ''; })()}
     <div class="nv-scroll">${isT ? '<table class="vtbl" id="vtbl"></table>' : `<div class="nv-body">${n.body.trim() ? noteBodyHTML(n.body) : '<span class="muted">This note is empty. Tap Edit to write.</span>'}</div>`}</div>
   </div>`, m => {
     if (!isT) return null;
@@ -2252,13 +2314,13 @@ function mountNoteViewer(id) {
     let sortC = st.sortC, dir = st.dir, q = st.q; m.querySelector('#nv-filter').value = q;
     const draw = () => {
       Object.assign(st, { sortC, dir, q });
-      const x = data.notes.find(y => y.id === id) || n, cols = x.columns || [], w = x.colWidths, cc = x.cellColors || [], raw = x.rows || [], calc = tableCalc(raw);
+      const x = data.notes.find(y => y.id === id) || n, cols = x.columns || [], w = x.colWidths, cc = x.cellColors || [], raw = x.rows || [], calc = tableCalc(raw), dcols = tableDateCols(cols, tableValues(raw));
       let rows = raw.map((r, ri) => ({ ri, f: cols.map((_, ci) => isFormula(r[ci])), v: cols.map((_, ci) => isFormula(r[ci]) ? calc(ri, ci) : (r[ci] ?? '')) })).filter(o => raw[o.ri].some(v => String(v).trim()));
       if (q) rows = rows.filter(o => o.v.join(' ').toLowerCase().includes(q));
       if (sortC >= 0) rows = [...rows].sort((p, r) => { const A = p.v[sortC] ?? '', B = r.v[sortC] ?? ''; if (!A && B) return 1; if (A && !B) return -1; return dir * String(A).localeCompare(String(B), undefined, { numeric: true, sensitivity: 'base' }); });
       tbl.innerHTML = `<colgroup>${cols.map(() => '<col data-col>').join('')}</colgroup>
         <thead><tr>${cols.map((c, i) => `<th data-col data-vsort="${i}" aria-sort="${sortC === i ? (dir > 0 ? 'ascending' : 'descending') : 'none'}" title="Sort by ${esc(c)}">${esc(c)}<span class="sort-ind">${sortC === i ? (dir > 0 ? ' ↑' : ' ↓') : ''}</span><span class="col-rs" data-c="${i}" title="Drag to resize"></span></th>`).join('')}</tr></thead>
-        <tbody>${rows.length ? rows.map(o => `<tr>${cols.map((_, i) => { const cls = tdClass(fmtStr(cc[o.ri]?.[i] || '', x.cellAlign?.[o.ri]?.[i] || '')); return `<td${cls ? ` class="${esc(cls)}"` : ''}><div class="vc${o.f[i] ? ` fx${String(o.v[i]).startsWith('#') ? ' fx-err' : ''}` : ''}"${o.f[i] ? ` title="${esc(raw[o.ri][i])}"` : ''}>${o.f[i] ? esc(o.v[i]) : linkify(o.v[i])}</div></td>`; }).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length || 1}" class="muted" style="padding:16px">${q ? 'No matching rows.' : 'No rows yet. Tap Edit to add some.'}</td></tr>`}</tbody>`;
+        <tbody>${rows.length ? rows.map(o => `<tr>${cols.map((_, i) => { const cls = tdClass(fmtStr(cc[o.ri]?.[i] || '', x.cellAlign?.[o.ri]?.[i] || '')); const dd = dcols.has(i) && !o.f[i] ? cellDate(o.v[i]) : null, cls2 = [cls, dd && dateClass(dd)].filter(Boolean).join(' '); return `<td${cls2 ? ` class="${esc(cls2)}"` : ''}><div class="vc${o.f[i] ? ` fx${String(o.v[i]).startsWith('#') ? ' fx-err' : ''}` : ''}"${o.f[i] ? ` title="${esc(raw[o.ri][i])}"` : ''}>${o.f[i] ? esc(o.v[i]) : linkify(o.v[i])}</div>${dd ? dateExtras(id, o.ri, i, dd) : ''}</td>`; }).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length || 1}" class="muted" style="padding:16px">${q ? 'No matching rows.' : 'No rows yet. Tap Edit to add some.'}</td></tr>`}</tbody>`;
       applyColWidths(tbl, w);
       m.querySelector('#nv-fit').hidden = !w;
       m.querySelector('#nv-count').textContent = `${q ? rows.length + ' of ' : ''}${raw.length} rows · ${cols.length} columns`;
@@ -2323,8 +2385,8 @@ function quickAdd(text, { source } = {}) {
 function toggleItem(id) {
   const it = data.items.find(i => i.id === id); if (!it) return;
   if (!it.done && it.repeat) {
-    const prev = it.date, prevSteps = (it.steps || []).map(x => ({ ...x })); it.date = nextOccurrence(it); (it.steps || []).forEach(x => x.done = false); touch(it); commit();
-    toast(`Done. Next one is ${fmtDay(it.date)}${it.time ? ' ' + fmtTime(it.time) : ''}`, [{ label: 'Undo', fn: () => { it.date = prev; it.steps = prevSteps; touch(it); commit(); } }]);
+    const prev = it.date, prevSteps = (it.steps || []).map(x => ({ ...x })), prevLog = it.log; it.log = [...(it.log || []), now()].slice(-24); it.date = nextOccurrence(it); (it.steps || []).forEach(x => x.done = false); touch(it); commit();
+    toast(`Done. Next one is ${fmtDay(it.date)}${it.time ? ' ' + fmtTime(it.time) : ''}`, [{ label: 'Undo', fn: () => { it.date = prev; it.steps = prevSteps; if (prevLog) it.log = prevLog; else delete it.log; touch(it); commit(); } }]);
     return;
   }
   it.done = !it.done; it.completedAt = it.done ? now() : null; touch(it);
@@ -2476,6 +2538,7 @@ document.addEventListener('submit', e => {
   if (f.id === 'f-item') {
     const it = data.items.find(i => i.id === f.dataset.id); if (!it) return;
     Object.assign(it, { text: fd.get('text').trim() || it.text, date: fd.get('date') || null, time: fd.get('time') || null, listId: fd.get('listId'), repeat: fd.get('repeat') === 'custom' ? canonRepeat(fd.get('rn'), fd.get('ru')) : (fd.get('repeat') || null), priority: +fd.get('priority') || 0, note: fd.get('note') });
+    { const ln = fd.get('linkNote'); if (ln) it.linkNote = ln; else delete it.linkNote; }
     if (f._steps) it.steps = f._steps.filter(x => x.text.trim()).map(x => ({ id: x.id || uid(), text: x.text.trim(), done: !!x.done }));
     if (it.time && !it.date) it.date = todayStr(); if (it.repeat && !it.date) it.date = todayStr();
     touch(it); closeModal(); commit();
@@ -2630,6 +2693,14 @@ function handleHash() {
   }
 }
 window.addEventListener('hashchange', handleHash);
+/* Android "Share" → Daybook: the shared text lands in the add box, ready to tweak and add */
+function handleShare() {
+  const q = new URLSearchParams(location.search); if (!['title', 'text', 'url'].some(k => q.get(k))) return;
+  const parts = []; ['title', 'text', 'url'].forEach(k => { const v = (q.get(k) || '').trim(); if (v && !parts.some(p => p.includes(v))) parts.push(v); });
+  history.replaceState(curNav(), '', location.pathname + location.hash);
+  const inp = $('#quick-input'); inp.value = parts.join(' ').replace(/\s+/g, ' ').slice(0, 500); renderPreview(inp.value);
+  setTimeout(() => inp.focus(), 80); toast('Shared into Daybook. Add a #list or a date if you like, then press Add.', [], 7000);
+}
 
 /* Small programmatic API for assistants running JS on the page */
 window.daybook = { add: text => locked ? null : quickAdd(text, { source: 'api' }), data: () => locked ? null : JSON.parse(JSON.stringify(data)), sync: () => syncNow(true), get locked() { return locked; } };
@@ -2679,10 +2750,93 @@ function todayCardHTML(n) {
       ${val(ei) ? `<blockquote class="tc-example">${linkify(val(ei))}</blockquote>` : ''}
     </div></div>`;
 }
+/* ---------- Today: the next timed reminder, and a Sunday summary ---------- */
+function nextUpHTML(open) {
+  const t = now(), nx = open.filter(i => i.date && i.time).map(i => ({ i, at: dueAt(i) })).filter(x => x.at > t).sort((a, b) => a.at - b.at)[0];
+  if (!nx) return '';
+  const mins = Math.round((nx.at - t) / 6e4), h = Math.floor(mins / 60), m = mins % 60;
+  const inTxt = mins < 60 ? `in ${Math.max(1, mins)} min` : mins < 24 * 60 ? `in ${h} h${m ? ` ${m} min` : ''}` : `in ${Math.round(mins / 1440)} day${Math.round(mins / 1440) === 1 ? '' : 's'}`;
+  return `<div class="next-up${mins <= 60 ? ' soon' : ''}" id="next-up"><span class="nu-l">${icon('clock', 13)}Next</span><button type="button" class="linkish nu-t" data-action="edit-item" data-id="${nx.i.id}">${esc(nx.i.text)}</button><span class="nu-w">${nx.i.date === todayStr() ? '' : fmtDay(nx.i.date) + ', '}${fmtTime(nx.i.time)} · ${inTxt}</span></div>`;
+}
+function updNextUp() { const el = $('#next-up'); if (!el) return; const h = nextUpHTML(data.items.filter(i => !i.done)); if (h) el.outerHTML = h; else el.remove(); }
+function reviewHTML(open) {
+  const t = todayStr(); if (!(new Date().getDay() === 0 || prefs.reviewAlways) || prefs.reviewHidden === t) return '';
+  const since = now() - 7 * 864e5; let done = 0;
+  data.items.forEach(i => { if (i.done && i.completedAt > since) done++; (i.log || []).forEach(x => { if (x > since) done++; }); });
+  const od = open.filter(isOverdue).length, m = rangeMap(open, addDays(t, 1), 7); let total = 0, busy = null;
+  for (const [day, arr] of m) { total += arr.length; if (arr.length && (!busy || arr.length > busy[1])) busy = [day, arr.length]; }
+  return `<section class="review-card" aria-label="Weekly review"><div class="rv-head"><span class="rv-label">${icon('cal', 13)}Weekly review</span><button type="button" class="icon-btn rv-x" data-action="review-hide" aria-label="Hide for today" title="Hide for today">${icon('x', 14)}</button></div>
+    <div class="rv-stats"><div><b>${done}</b><span>done this week</span></div><div class="${od ? 'bad' : ''}"><b>${od}</b><span>overdue</span>${od ? '<button type="button" class="linkish" data-action="overdue-today">Move to today</button>' : ''}</div><div><b>${total}</b><span>in the next 7 days${busy ? ` · busiest ${DAY_NAMES[parseYmd(busy[0]).getDay()]} (${busy[1]})` : ''}</span></div></div></section>`;
+}
+/* ---------- tables: dates that are coming up or past, and reminders made from them ---------- */
+const DATE_RX = /^(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}(st|nd|rd|th)?\s+[A-Za-z]{3,9}\.?,?(\s+\d{4})?|[A-Za-z]{3,9}\.?\s+\d{1,2}(st|nd|rd|th)?,?(\s+\d{4})?)$/;
+const cellDate = v => { const s = String(v ?? '').trim(); if (!DATE_RX.test(s)) return null; try { return /[A-Za-z]/.test(s) || !/\d{4}/.test(s) ? parseQuick('x ' + s).date : normDateTime(s).date; } catch { return null; } };
+function tableDateCols(cols, vals) {
+  const out = new Set();
+  cols.forEach((c, i) => {
+    const filled = vals.map(r => String(r[i] ?? '').trim()).filter(Boolean), hits = filled.filter(v => cellDate(v)).length;
+    if (hits && (/date|due|expir|renew|valid|till|until|warrant|amc|deadline|birthday|anniv/i.test(c) || hits / filled.length >= 0.6)) out.add(i);
+  });
+  return out;
+}
+const tableRem = (id, r, c) => data.items.find(i => !i.done && i.src && i.src.n === id && i.src.r === r && i.src.c === c);
+function dateExtras(id, r, c, d) {
+  const diff = diffDays(todayStr(), d), txt = diff < 0 ? `${-diff} d ago` : diff === 0 ? 'today' : diff <= 30 ? `in ${diff} d` : '';
+  return `${txt ? `<span class="dt-in">${txt}</span>` : ''}<button type="button" class="dt-bell${tableRem(id, r, c) ? ' on' : ''}" data-action="tbl-remind" data-id="${id}" data-r="${r}" data-c="${c}" title="Remind me about this date" aria-label="Remind me about this date">${icon('bell', 12)}</button>`;
+}
+const dateClass = d => { const diff = diffDays(todayStr(), d); return diff < 0 ? 'dt dt-past' : diff <= 30 ? 'dt dt-soon' : 'dt'; };
+function tableReminderInfo(id, r, c) {
+  const n = data.notes.find(x => x.id === id); if (!n) return null;
+  const vals = tableValues(n.rows || []), row = vals[r] || [], d = cellDate(row[c]); if (!d) return null;
+  const dcols = tableDateCols(n.columns || [], vals);
+  const label = row.find((v, i) => i !== c && !dcols.has(i) && String(v).trim() && Number.isNaN(cellNum(v))) || `Row ${r + 1}`;
+  return { n, d, text: `${label} · ${(n.columns || [])[c] || 'date'}` };
+}
+Object.assign(actions, {
+  'review-hide': () => { prefs.reviewHidden = todayStr(); saveJSON(PREF_KEY, prefs); renderView(); },
+  'tbl-remind': el => {
+    const id = el.dataset.id, r = +el.dataset.r, c = +el.dataset.c, info = tableReminderInfo(id, r, c); if (!info) return;
+    const ex = tableRem(id, r, c), dd = parseYmd(info.d), opts = [[0, 'On the day'], [1, '1 day before'], [7, '1 week before'], [30, '1 month before']];
+    openModal(`<div class="modal-card qm-card" role="dialog" aria-label="Remind me">
+      <div class="modal-head"><h2>Remind me</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="Close">${icon('x', 18)}</button></div>
+      <p class="muted" style="margin:-4px 0 10px">${esc(info.text)}: <b>${dd.getDate()} ${MONTHS_LONG[dd.getMonth()]} ${dd.getFullYear()}</b>${ex ? `<br>Already set for <b>${fmtDay(ex.date)}</b>. Picking again moves it.` : ''}</p>
+      <div class="qm-grid">${opts.map(([k, l]) => `<button type="button" class="qm-btn" data-action="tbl-remind-set" data-id="${id}" data-r="${r}" data-c="${c}" data-k="${k}">${icon('bell', 18)}<span>${l}</span></button>`).join('')}</div>
+      ${ex ? `<div class="modal-foot" style="margin-top:12px"><button type="button" class="btn small danger" data-action="tbl-remind-del" data-iid="${ex.id}">Remove reminder</button></div>` : ''}
+    </div>`);
+  },
+  'tbl-remind-set': el => {
+    const id = el.dataset.id, r = +el.dataset.r, c = +el.dataset.c, info = tableReminderInfo(id, r, c); if (!info) return;
+    let date = addDays(info.d, -(+el.dataset.k)); if (date < todayStr()) date = todayStr();
+    let it = tableRem(id, r, c);
+    if (it) Object.assign(it, { date, time: '10:00', text: info.text });
+    else { it = { id: uid(), listId: info.n.listId && data.lists.some(l => l.id === info.n.listId) ? info.n.listId : 'inbox', text: info.text, note: '', done: false, date, time: '10:00', repeat: null, priority: 0, createdAt: now(), updatedAt: now(), completedAt: null, linkNote: id, src: { n: id, r, c } }; data.items.push(it); }
+    touch(it); closeModal(); commit(); toast(`Reminder set for ${fmtDay(date)}, 10 am`);
+  },
+  'tbl-remind-del': el => { const removed = removeEntities('items', x => x.id === el.dataset.iid); closeModal(); commit(); toast('Reminder removed', [{ label: 'Undo', fn: () => { restoreEntities('items', removed); commit(); } }]); },
+  'dup-note': el => {
+    const n = data.notes.find(x => x.id === el.dataset.id); if (!n) return;
+    const isT = n.type === 'table', hasCk = !isT && /^\s*[-*]\s\[[xX]\]/m.test(n.body || '');
+    const opt = (mode, label, sub) => `<button type="button" class="btn dup-opt" data-action="dup-go" data-id="${n.id}" data-mode="${mode}"><b>${label}</b><small>${sub}</small></button>`;
+    openModal(`<div class="modal-card" role="dialog" aria-label="Duplicate"><div class="modal-head"><h2>Duplicate “${esc(n.title || 'Untitled')}”</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="Close">${icon('x', 18)}</button></div>
+      <div class="dup-opts">${opt('all', 'Copy everything', 'An exact copy you can rename')}${isT ? opt('clear', 'Copy for a new month', 'Keeps the first column, labels, sums and colours; empties the other numbers') : hasCk ? opt('clear', 'Copy with boxes unticked', 'Good for packing lists and routines') : ''}</div></div>`);
+  },
+  'dup-go': el => {
+    const n = data.notes.find(x => x.id === el.dataset.id); if (!n) return;
+    const c = JSON.parse(JSON.stringify(n));
+    Object.assign(c, { id: uid(), title: (n.title || 'Untitled') + ' (copy)', pinned: false, showOnToday: false, createdAt: now(), updatedAt: now() });
+    if (el.dataset.mode === 'clear') {
+      if (c.type === 'table') c.rows = (c.rows || []).map(r => r.map((v, i) => i > 0 && !isFormula(v) && String(v).trim() && !Number.isNaN(cellNum(v)) ? '' : v));
+      else c.body = String(c.body || '').replace(/^(\s*[-*]\s\[)[xX](\])/gm, '$1 $2');
+    }
+    data.notes.push(c); closeModal(); commit({ render: false }); openNote(c.id, true);
+    toast('Copy made. Give it a new name if you like');
+  },
+});
+
 /* ---------- Today layout, pinned lists, calendar ---------- */
-const TL_NAMES = { tasks: ['Tasks', 'Overdue and due today'], cards: ['Cards', 'Word of the Day and other cards'], lists: ['Pinned lists', 'Pin any list from its page'], calendar: ['Calendar', 'Month view; tap a day to see its tasks'], notes: ['Pinned notes', 'Quick links to pinned notes'], inbox: ['Inbox · no date', 'Undated tasks in Inbox'] };
+const TL_NAMES = { next: ['Next up', 'The next reminder that has a time'], review: ['Weekly review', 'A short summary card on Sundays'], tasks: ['Tasks', 'Overdue and due today'], cards: ['Cards', 'Word of the Day and other cards'], lists: ['Pinned lists', 'Pin any list from its page'], calendar: ['Calendar', 'Month view; tap a day to see its tasks'], notes: ['Pinned notes', 'Quick links to pinned notes'], inbox: ['Inbox · no date', 'Undated tasks in Inbox'] };
 function todayLayout() {
-  const def = prefs.tcPos === 'top' ? ['cards', 'tasks', 'lists', 'calendar', 'notes', 'inbox'] : ['tasks', 'cards', 'lists', 'calendar', 'notes', 'inbox'];
+  const def = prefs.tcPos === 'top' ? ['next', 'cards', 'tasks', 'review', 'lists', 'calendar', 'notes', 'inbox'] : ['next', 'tasks', 'cards', 'review', 'lists', 'calendar', 'notes', 'inbox'];
   const cur = (Array.isArray(prefs.todayLayout) ? prefs.todayLayout : def).filter((k, i, a) => TL_NAMES[k] && a.indexOf(k) === i);
   def.forEach(k => { if (!cur.includes(k)) cur.splice(Math.min(def.indexOf(k), cur.length), 0, k); });
   return cur;
@@ -3293,10 +3447,11 @@ if (tidyCompleted()) saveJSON(STORE_KEY, data);
 if (lockOn()) lockNow();
 render();
 replaceNav();
+handleShare();
 handleHash();
 checkReminders();
 setInterval(checkReminders, 30000);
-setInterval(() => { renderSidebar(); }, 60000);
+setInterval(() => { renderSidebar(); if (ui.view === 'today') updNextUp(); }, 60000);
 if (syncOn()) syncNow();
 setInterval(() => { if (syncOn() && !document.hidden) syncNow(); }, 90000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (syncOn()) syncNow(); renderView(); checkReminders(); } });
