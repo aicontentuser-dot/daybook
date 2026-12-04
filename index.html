@@ -327,6 +327,94 @@ body.is-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .cf-red,.fc-red{--k:var(--k-red)} .cf-orange,.fc-orange{--k:var(--k-orange)} .cf-yellow,.fc-yellow{--k:var(--k-yellow)} .cf-green,.fc-green{--k:var(--k-green)} .cf-blue,.fc-blue{--k:var(--k-blue)} .cf-purple,.fc-purple{--k:var(--k-purple)} .fc-grey{--k:var(--k-grey)}
 .fc{color:var(--k)}
 .nv-body mark,.tc-body mark,.ed-tools mark{background:color-mix(in srgb,var(--k-yellow) 38%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+/* v17: cell text style, tags, row styles, number columns, tiles, table looks, fonts */
+:root{--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.tc-red{--t:var(--k-red)} .tc-orange{--t:var(--k-orange)} .tc-yellow{--t:var(--k-yellow)} .tc-green{--t:var(--k-green)} .tc-blue{--t:var(--k-blue)} .tc-purple{--t:var(--k-purple)} .tc-grey{--t:var(--k-grey)}
+.tbl td.tx-b .cell,.vtbl td.tx-b .vc{font-weight:700} .tbl td.tx-i .cell,.vtbl td.tx-i .vc{font-style:italic}
+.tbl td.tx-m .cell,.vtbl td.tx-m .vc{color:var(--muted)} .tbl td.tx-c .cell,.vtbl td.tx-c .vc{color:var(--t)}
+.tbl td.tx-s .cell,.vtbl td.tx-s .vc{font-size:.86em} .tbl td.tx-L .cell,.vtbl td.tx-L .vc{font-size:1.22em;font-weight:600}
+.tbl td.tx-b.tx-L .cell,.vtbl td.tx-b.tx-L .vc{font-weight:700}
+.c-tag{display:inline-block;font-size:.7em;font-weight:700;letter-spacing:.05em;line-height:1.5;padding:0 7px;border-radius:999px;background:color-mix(in srgb,var(--g) 15%,transparent);color:var(--g);vertical-align:.12em;white-space:nowrap;font-style:normal;font-family:var(--sans);text-transform:uppercase}
+.tg-red{--g:var(--k-red)} .tg-orange{--g:var(--k-orange)} .tg-yellow{--g:var(--k-yellow)} .tg-green{--g:var(--k-green)} .tg-blue{--g:var(--k-blue)} .tg-purple{--g:var(--k-purple)} .tg-grey{--g:var(--k-grey)} .tg-acc{--g:var(--tc,var(--accent))}
+.c-mu{color:var(--muted);font-size:.86em;font-weight:400}
+.vtbl td.numc .vc{text-align:right;margin-left:auto}
+.vtbl td.numc,.vtbl td .fx,.tbl .cell.numv,.tbl .cell.fx{font-variant-numeric:tabular-nums}
+.tbl .cell.numv{text-align:right}
+/* row styles (reader) */
+.vtbl tbody tr.rs-header td{background:var(--panel) !important}
+.vtbl tbody tr.rs-section td{background:color-mix(in srgb,var(--tc,var(--accent)) 82%,#000) !important;color:#fff;padding:9px 12px;border-bottom:0}
+.vtbl tr.rs-section .c-tag{background:rgba(255,255,255,.2);color:#fff}
+.vtbl tr.rs-section .c-mu,.vtbl tr.rs-section .rs-sub{color:rgba(255,255,255,.82)}
+.rs-band{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+.rs-t{font-weight:700;letter-spacing:.02em}
+.vtbl tr.rs-section .rs-t{font-size:1.04em;letter-spacing:.01em}
+.rs-sub{font-size:.86em;color:var(--muted)} .rs-sub i{font-style:normal;margin:0 6px;opacity:.6}
+.vtbl tbody tr.rs-group td{background:color-mix(in srgb,var(--tc,var(--accent)) 9%,var(--panel)) !important;padding:6px 12px}
+.vtbl tr.rs-group .rs-t{color:var(--tc,var(--accent));font-size:.9em}
+.vtbl tr.rs-header td{font-size:.74em;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding-top:9px;padding-bottom:5px;border-bottom:1.5px solid var(--line)}
+.vtbl tr.rs-header td .vc{font-weight:700}
+.vtbl tbody tr.rs-total td{font-weight:700;background:color-mix(in srgb,var(--tc,var(--accent)) 8%,var(--panel)) !important;border-top:2px solid color-mix(in srgb,var(--tc,var(--accent)) 45%,transparent)}
+.vtbl tr.rs-total td .vc{font-weight:700}
+.vtbl tr.rs-section+tr td{border-top:0}
+.vtbl.styled tbody tr:not([class]) td,.vtbl[data-look=lined] tbody tr:not([class]) td,.vtbl[data-look=card] tbody tr:not([class]) td{background:var(--panel)}
+.vtbl tbody td[colspan]{position:static}
+.vtbl.styled tbody tr:not([class]) td:first-child,.vtbl[data-look=lined] tbody tr:not([class]) td:first-child,.vtbl[data-look=card] tbody tr:not([class]) td:first-child{background:var(--panel)}
+.vtbl.styled tbody tr:not([class]):hover td:first-child,.vtbl[data-look] tbody tr:not([class]):hover td:first-child{background:var(--accent-soft)}
+.vtbl.styled tbody tr:not([class]):hover td{background:var(--accent-soft)}
+/* row styles (editor): a hint of the look while you type */
+.tbl tr.rs-section td:not(.rn):not(.rx){background:color-mix(in srgb,var(--tc,var(--accent)) 16%,var(--bg)) !important}
+.tbl tr.rs-section .cell{font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.tbl tr.rs-group td:not(.rn):not(.rx){background:color-mix(in srgb,var(--tc,var(--accent)) 7%,var(--bg)) !important}
+.tbl tr.rs-group .cell{font-weight:700;color:var(--tc,var(--accent))}
+.tbl tr.rs-header .cell{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.tbl tr.rs-total .cell{font-weight:700} .tbl tr.rs-total td{border-top:2px solid color-mix(in srgb,var(--tc,var(--accent)) 45%,var(--line))}
+.tbl tr[class^="rs-"] td.rn{color:var(--tc,var(--accent));font-weight:700}
+/* looks */
+.vtbl[data-look=lined] tbody tr td,.vtbl[data-look=card] tbody tr td{background:var(--panel)}
+.vtbl[data-look=lined] th{border-bottom:2px solid var(--tc,var(--accent))}
+.vtbl[data-look=card]{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line);background:var(--panel)}
+.vtbl[data-look=card] td{padding:9px 12px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.vtbl[data-look=card] th{background:color-mix(in srgb,var(--tc,var(--accent)) 10%,var(--panel));top:0}
+.vtbl[data-look=card] tbody tr:not([class]):hover td{background:color-mix(in srgb,var(--tc,var(--accent)) 6%,var(--panel))}
+.vtbl[data-font=serif],.tbl[data-font=serif] .cell,.tbl[data-font=serif] .th-in{font-family:var(--serif)}
+.vtbl[data-font=mono],.tbl[data-font=mono] .cell,.tbl[data-font=mono] .th-in{font-family:var(--mono);font-size:.94em}
+.vtbl[data-tsz=s]{font-size:12.5px} .vtbl[data-tsz=l]{font-size:16px}
+.tbl[data-tsz=s]{font-size:12.5px} .tbl[data-tsz=l]{font-size:15.5px}
+.vtbl[data-tsz=s] td{padding-top:5px;padding-bottom:5px}
+.nv-body[data-font=serif],#note-body[data-font=serif]{font-family:var(--serif)}
+.nv-body[data-font=mono],#note-body[data-font=mono]{font-family:var(--mono);font-size:14px}
+.nv-body[data-tsz=s],#note-body[data-tsz=s]{font-size:13.5px} .nv-body[data-tsz=l],#note-body[data-tsz=l]{font-size:18px}
+/* tiles */
+.tbl-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,calc(50% - 5px)),1fr));gap:10px;margin:2px 0 12px}
+.tbl-tiles[hidden]{display:none}
+.tile{position:relative;border-radius:12px;padding:11px 14px 12px;color:#fff;background:linear-gradient(135deg,var(--tc,var(--accent)),color-mix(in srgb,var(--tc,var(--accent)) 68%,#000));min-width:0}
+.tile-l,.tile-l-in{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile-l-in{display:block;width:calc(100% - 18px);background:none;border:0;border-bottom:1px dashed rgba(255,255,255,.45);color:#fff;padding:0 0 1px;font-family:inherit;outline:none}
+.tile-v{font:600 23px/1.2 var(--serif);margin-top:5px;overflow-wrap:anywhere}
+.tile-v.long{font-size:16px;line-height:1.3}
+@media (max-width:560px){.tile-l{white-space:normal}.tile{padding:9px 11px 10px}.tile-v{font-size:19px}.tile-v.long{font-size:14px}.tbl-tiles{gap:8px}}
+.tile-s{font-size:12px;opacity:.85;margin-top:2px}
+.tile .c-tag{background:rgba(255,255,255,.2);color:#fff} .tile .c-mu{color:rgba(255,255,255,.8)}
+.tile-x{position:absolute;top:6px;right:6px;border:0;background:rgba(255,255,255,.18);color:#fff;width:20px;height:20px;border-radius:50%;line-height:18px;padding:0;cursor:pointer}
+.ed-tiles{margin:6px 0 4px}
+/* toolbar: formatting row and look panel */
+.tbl-fmt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;padding-top:6px;border-top:1px dashed var(--line)}
+.tbl-fmt[hidden],.tbl-look[hidden]{display:none}
+.tx-btns{display:inline-flex;gap:4px}
+.tbl-tools .btn.on{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.tx-mu-btn{color:var(--faint)}
+.tt-sel{padding-right:6px;max-width:130px}
+.dotmode{min-width:44px;font-weight:600}
+.fill-dots.text-mode .fdot:not(.fnone){background:none;box-shadow:inset 0 0 0 2px var(--k);display:grid;place-items:center}
+.fill-dots.text-mode .fdot:not(.fnone)::after{content:'A';color:var(--k);font:700 10.5px/1 var(--sans)}
+.tbl-look{width:100%;display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.lk-row{display:flex;align-items:center;gap:8px;font-size:13px}
+.lk-row>.muted{min-width:42px}
+.seg-mini{display:inline-flex}
+.seg-mini label{flex:none;padding:4px 10px}
+.lk-colors{display:inline-flex;gap:7px}
+.lk-colors .fdot.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--k)}
+.lk-chk{display:flex;gap:6px;align-items:center;color:var(--muted);cursor:pointer}
 td.cf{background-image:linear-gradient(color-mix(in srgb,var(--k) 20%,transparent),color-mix(in srgb,var(--k) 20%,transparent)) !important}
 .fill-dots{display:inline-flex;gap:6px;align-items:center;padding:0 2px}
 .fdot{width:18px;height:18px;border-radius:50%;border:0;padding:0;background:var(--k);flex:none;cursor:pointer;transition:transform .1s}
@@ -550,8 +638,8 @@ body.split-view .pane-btn{display:grid !important;margin-left:-6px}
 .tbl tr:not(:hover) .rx .tbtn{opacity:.35}
 .note-pane.viewer{display:flex;flex-direction:column}
 .note-pane.viewer .nv-title{font-size:28px}
-.nv-head{display:flex;gap:6px;align-items:center}
-.nv-title{font:600 23px/1.25 var(--serif);margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
+.nv-head{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nv-title{font:600 23px/1.25 var(--serif);margin:0;flex:1 1 0;min-width:min(100%,230px);overflow-wrap:anywhere}
 .nv-meta{color:var(--muted);font-size:12.5px;margin:6px 0 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .nv-filter{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 9px;font-size:13px;width:170px;outline:none}
 .nv-filter:focus{border-color:var(--accent)}
@@ -891,6 +979,11 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
     <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
     <symbol id="i-wrap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h13a3 3 0 0 1 0 6h-4"/><path d="m15 16-2 2 2 2"/><path d="M4 18h5"/></symbol>
+    <symbol id="i-textsize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 8.5 5h1L15 19M5.2 14h7.6"/><path d="m15.5 19 3-7.5h.5l3 7.5M16.6 16.6h4.8"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h8.5L21 12.5 12.5 21 3 11.5z"/><circle cx="7.5" cy="7.5" r="1.4"/></symbol>
+    <symbol id="i-merge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M21 5v14M6 12h4.5M13.5 12H18"/><path d="m8 9 3 3-3 3M16 9l-3 3 3 3"/></symbol>
+    <symbol id="i-tile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="7" rx="1.6"/><rect x="13" y="4" width="8" height="7" rx="1.6"/><path d="M3 15h18M3 19h12"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 1.7-1 1.2-1.9-.6-1.1 0-2.3 1.3-2.3H17a4 4 0 0 0 4-4c0-5.4-4-9.8-9-9.8z"/><circle cx="7.5" cy="11.5" r=".9" fill="currentColor"/><circle cx="10" cy="7.3" r=".9" fill="currentColor"/><circle cx="15" cy="7.6" r=".9" fill="currentColor"/></symbol>
   </defs>
 </svg>
 
@@ -904,7 +997,7 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
 
 const STORE_KEY = 'daybook.data.v1', SYNC_KEY = 'daybook.sync.v1', PREF_KEY = 'daybook.prefs.v1', NOTIFIED_KEY = 'daybook.notified.v1';
 const COLORS = ['#3d7a5a','#c2613a','#3f6fb5','#8a5cb8','#c79a2b','#c24f6e','#3f9393','#6b6f76'];
-const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. steps: optional [{id,text,done}] sub-steps of a task. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body (lines like "- [ ] item" / "- [x] item" are checklist items),pinned,listId|null,createdAt,updatedAt}; a note may have showOnToday:true (and an optional cardColor like \"#3f6fb5\") to appear as a card on the Today page (for a table, the row whose date column is today is shown); a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). In a table, a cell starting with = is a sum, e.g. =B2*C2, =B1+B2-B3, =SUM(B1:B9), AVERAGE, MIN, MAX, COUNT (columns are A, B, C…, rows 1, 2, 3… are data rows, not the header); a table may have cellColors, the same shape as rows, each cell empty or red|orange|yellow|green|blue|purple, and cellAlign, same shape, each cell empty or l|c|r (left, centre, right), optionally followed by n to keep that cell on one line (no wrap). In a text note, [red]text[/] colours text (red, orange, green, blue, purple, grey), ==text== highlights, **text** is bold, lines starting with 1. are numbered, and a whole line written as [center]text[/] or [right]text[/] is centred or right-aligned. lists[]: {id,name,area,color,order,updatedAt}; set pinToday:true on a list to show its open tasks as a board on the Today page. A list may have parentId (the id of a main list) to make it a sub-list, one level only; a sub-list uses the colour of its main list unless colorOwn:true. settings: {tidyDays (remove completed tasks after N days, 0 = never), updatedAt}. A task may have linkNote (the id of a note or table it opens); repeating tasks keep log, the times they were completed (ms). Never remove the version or deleted fields.';
+const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. steps: optional [{id,text,done}] sub-steps of a task. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body (lines like "- [ ] item" / "- [x] item" are checklist items),pinned,listId|null,createdAt,updatedAt}; a note may have showOnToday:true (and an optional cardColor like \"#3f6fb5\") to appear as a card on the Today page (for a table, the row whose date column is today is shown); a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). In a table, a cell starting with = is a sum, e.g. =B2*C2, =B1+B2-B3, =SUM(B1:B9), AVERAGE, MIN, MAX, COUNT (columns are A, B, C…, rows 1, 2, 3… are data rows, not the header); a table may have cellColors, the same shape as rows, each cell empty or red|orange|yellow|green|blue|purple, and cellAlign, same shape, each cell empty or l|c|r (left, centre, right), optionally followed by n to keep that cell on one line (no wrap). In a text note, [red]text[/] colours text (red, orange, green, blue, purple, grey), ==text== highlights, **text** is bold, lines starting with 1. are numbered, and a whole line written as [center]text[/] or [right]text[/] is centred or right-aligned. lists[]: {id,name,area,color,order,updatedAt}; set pinToday:true on a list to show its open tasks as a board on the Today page. A list may have parentId (the id of a main list) to make it a sub-list, one level only; a sub-list uses the colour of its main list unless colorOwn:true. settings: {tidyDays (remove completed tasks after N days, 0 = never), updatedAt}. A task may have linkNote (the id of a note or table it opens); repeating tasks keep log, the times they were completed (ms). Tables may also have (all optional, same shape as rows where a grid): cellText[][] text style codes per cell, b bold, i italic, m muted grey, s small or L large, then optionally -red|-orange|-yellow|-green|-blue|-purple|-grey for text colour, e.g. "bm-grey" or "L"; rowStyle[] one per row, section (a coloured band across the table showing the first filled cell as title and the others as a sub line), header (small caps column labels for the section below it), total (bold with a line above), group (a light label band) or empty; colFormat[] one per column, num (1,15,130), inr (rupees) or pct (percent) or empty; merges [[row, col, span]] joins span cells across one row, the text lives in the first cell; tiles [{r, c, r2, label}] show cell r,c as a big summary box above the table with r2 (optional) as a small second line; look {style: plain|lined|card, color: "#2f6b4f", font: sans|serif|mono, size: s|m|l, hideHead: true hides the column names row}. Inside table cells {TEXT} shows TEXT as a coloured tag and {TEXT|green} picks its colour, and ((text)) is small grey text. Text notes may have font (serif|mono) and size (s|l). Never remove the version or deleted fields.';
 
 /* ---------- tiny helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1176,8 +1269,18 @@ function normalize(d) {
     const tbl = Array.isArray(n.columns) || Array.isArray(n.rows) || n.type === 'table' ? normTable(n.columns, n.rows) : null;
     if (tbl) { const okA = /^[lcr]?n$|^[lcr]$/, ca = Array.isArray(n.cellAlign) ? tbl.rows.map((r, i) => tbl.columns.map((_, c) => okA.test(n.cellAlign[i]?.[c] || '') ? n.cellAlign[i][c] : '')) : null; tbl.cellAlign = ca && ca.some(r => r.some(Boolean)) ? ca : undefined; }
     if (tbl) { const ok = /^(red|orange|yellow|green|blue|purple)$/, cc = Array.isArray(n.cellColors) ? tbl.rows.map((r, i) => tbl.columns.map((_, c) => ok.test(n.cellColors[i]?.[c] || '') ? n.cellColors[i][c] : '')) : null; tbl.cellColors = cc && cc.some(r => r.some(Boolean)) ? cc : undefined; }
+    if (tbl) { // v17 table extras: text style, row styles, number formats, merged cells, tiles, look
+      const nr = tbl.rows.length, nc = tbl.columns.length, okT = /^b?i?m?[sL]?(-(red|orange|yellow|green|blue|purple|grey))?$/;
+      const ct = Array.isArray(n.cellText) ? tbl.rows.map((r, i) => tbl.columns.map((_, c) => { const v = String(n.cellText[i]?.[c] ?? ''); return okT.test(v) ? v : ''; })) : null; tbl.cellText = ct && ct.some(r => r.some(Boolean)) ? ct : undefined;
+      const rsv = Array.isArray(n.rowStyle) ? tbl.rows.map((_, i) => /^(section|header|total|group)$/.test(n.rowStyle[i]) ? n.rowStyle[i] : '') : null; tbl.rowStyle = rsv && rsv.some(Boolean) ? rsv : undefined;
+      const cfv = Array.isArray(n.colFormat) ? tbl.columns.map((_, c) => /^(num|inr|pct)$/.test(n.colFormat[c]) ? n.colFormat[c] : '') : null; tbl.colFormat = cfv && cfv.some(Boolean) ? cfv : undefined;
+      const mg = mergeMap(Array.isArray(n.merges) ? n.merges.filter(Array.isArray).map(x => x.slice(0, 3).map(Number)) : [], nr, nc), ms = Object.entries(mg.start).map(([k, sp]) => [...k.split(',').map(Number), sp]); tbl.merges = ms.length ? ms : undefined;
+      const okI = (v, max) => v != null && v !== '' && Number.isInteger(+v) && +v >= 0 && +v < max;
+      const tl = Array.isArray(n.tiles) ? n.tiles.filter(x => x && okI(x.r, nr) && okI(x.c, nc)).slice(0, 8).map(x => ({ r: +x.r, c: +x.c, ...(okI(x.r2, nr) ? { r2: +x.r2 } : {}), label: String(x.label ?? '').slice(0, 60) })) : []; tbl.tiles = tl.length ? tl : undefined;
+      tbl.look = cleanLook(n.look);
+    }
     if (tbl) tbl.colWidths = Array.isArray(n.colWidths) && n.colWidths.length === tbl.columns.length ? n.colWidths.map(v => Math.max(60, Math.round(+v) || 160)) : null;
-    return { ...omit(n, NOTE_ALIASES), ...(tbl ? { type: 'table', ...tbl } : { type: 'text', colWidths: undefined, cellColors: undefined, cellAlign: undefined }), id: String(n.id ?? hashId('n-', { title, body })), title, body, pinned: toBool(n.pinned), listId: lid ? (findList(lid) === 'inbox' && String(lid) !== 'inbox' ? null : findList(lid)) : null, createdAt: created, updatedAt: toMs(n.updatedAt ?? n.updated, created) };
+    return { ...omit(n, NOTE_ALIASES), ...(tbl ? { type: 'table', ...tbl, font: undefined, size: undefined } : { type: 'text', colWidths: undefined, cellColors: undefined, cellAlign: undefined, cellText: undefined, rowStyle: undefined, colFormat: undefined, merges: undefined, tiles: undefined, look: undefined, font: /^(serif|mono)$/.test(n.font) ? n.font : undefined, size: /^[sl]$/.test(n.size) ? n.size : undefined }), id: String(n.id ?? hashId('n-', { title, body })), title, body, pinned: toBool(n.pinned), listId: lid ? (findList(lid) === 'inbox' && String(lid) !== 'inbox' ? null : findList(lid)) : null, createdAt: created, updatedAt: toMs(n.updatedAt ?? n.updated, created) };
   });
   return d;
 }
@@ -1385,9 +1488,10 @@ function section(title, items, opts = {}) {
   return `<div class="section"><div class="section-head ${opts.cls || ''}">${title}<span class="n">${items.length}</span>${opts.action || ''}</div>
     <div class="card-list">${items.map(i => itemRow(i, opts)).join('')}</div></div>`;
 }
+const plainCell = v => stripFmt(v).replace(TAG_RE, '$1').replace(/\(\((.+?)\)\)/g, '$1');
 function tablePreview(n) {
   const cols = (n.columns || []).slice(0, 3), rows = tableValues(n.rows).filter(r => r.some(v => String(v).trim())).slice(0, 3);
-  return `<table class="mini-tbl"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map((_, i) => `<td>${esc(r[i] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<table class="mini-tbl"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map((_, i) => `<td>${esc(plainCell(r[i] ?? ''))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function noteCard(n, { hideList = false } = {}) {
   const l = n.listId && data.lists.some(x => x.id === n.listId) ? listById(n.listId) : null;
@@ -1771,11 +1875,44 @@ const moveRefs = (v, dr, dc) => !isFormula(v) ? v : String(v).replace(REF_RE, (m
   const c = d1 ? colIndex(L.toUpperCase()) : colIndex(L.toUpperCase()) + dc, r = d2 ? +N - 1 : +N - 1 + dr;
   return c < 0 || r < 0 ? '#REF' : d1 + colName(c) + d2 + (r + 1);
 });
-/* cell look in the editor is kept as "fill|align", e.g. "blue|c"; saved as cellColors + cellAlign */
-const fmtOf = v => { const [f = '', a = ''] = String(v || '').split('|'); return { f, a, al: a.replace('n', ''), nw: a.includes('n') }; }; // a = alignment (l|c|r) + 'n' when the cell is kept to one line
-const fmtStr = (f, a) => a ? `${f}|${a}` : f;
-const tdClass = v => { const { f, al, nw } = fmtOf(v); return [f && `cf cf-${f}`, al && `al-${al}`, nw && 'nw'].filter(Boolean).join(' '); };
-const combineFmt = n => (n.rows || []).map((r, i) => (n.columns || []).map((_, c) => fmtStr(n.cellColors?.[i]?.[c] || '', n.cellAlign?.[i]?.[c] || '')));
+/* cell look in the editor is kept as "fill|align|text", e.g. "blue|c|bm-red"; saved as cellColors + cellAlign + cellText
+   align: l|c|r, plus 'n' when the cell is kept to one line. text: b bold, i italic, m muted, s small / L large, then -colour */
+const fmtOf = v => { const [f = '', a = '', x = ''] = String(v || '').split('|'), [codes = '', tc = ''] = x.split('-');
+  return { f, a, x, al: a.replace('n', ''), nw: a.includes('n'), b: codes.includes('b'), i: codes.includes('i'), mu: codes.includes('m'), sz: codes.includes('s') ? 's' : codes.includes('L') ? 'L' : '', tc }; };
+const txStr = o => (o.b ? 'b' : '') + (o.i ? 'i' : '') + (o.mu ? 'm' : '') + (o.sz || '') + (o.tc ? '-' + o.tc : '');
+const fmtStr = (f, a, x = '') => x ? `${f}|${a}|${x}` : a ? `${f}|${a}` : f;
+const tdClass = v => { const o = fmtOf(v); return [o.f && `cf cf-${o.f}`, o.al && `al-${o.al}`, o.nw && 'nw', o.b && 'tx-b', o.i && 'tx-i', o.mu && 'tx-m', o.sz && `tx-${o.sz}`, o.tc && `tx-c tc-${o.tc}`].filter(Boolean).join(' '); };
+const combineFmt = n => (n.rows || []).map((r, i) => (n.columns || []).map((_, c) => fmtStr(n.cellColors?.[i]?.[c] || '', n.cellAlign?.[i]?.[c] || '', n.cellText?.[i]?.[c] || '')));
+const ROW_STYLES = [['', 'Normal row'], ['section', 'Section band'], ['header', 'Header row'], ['total', 'Total row'], ['group', 'Group label']];
+const NUM_FMTS = [['', 'Plain'], ['num', '1,23,456'], ['inr', '₹ Rupees'], ['pct', '% Percent']];
+/* numbers shown in a column's format, rounded to whole numbers: 115129.6 → 1,15,130 or ₹1,15,130; 0.25 from a sum → 25% */
+const fmtNumCell = (v, k, isF) => {
+  if (!k) return v; const s = String(v ?? '').trim(); if (!s || s.startsWith('#')) return v;
+  const n = cellNum(s); if (Number.isNaN(n)) return v;
+  if (k === 'pct') return s.endsWith('%') ? s : fmtCalc(isF && Math.abs(n) <= 1 ? n * 100 : n) + '%'; // typed 18 shows 18%; a sum like =B2/B1 giving 0.48 shows 48%
+  const t = fmtCalc(Math.round(Math.abs(n))); return (n < 0 ? '−' : '') + (k === 'inr' ? '₹' : '') + t; // whole numbers, like 1,15,130
+};
+/* table look, kept in one order and without the defaults: {style, color, font, size, hideHead} */
+function cleanLook(lk) { lk = lk && typeof lk === 'object' ? lk : {}; const lo = {};
+  if (/^(lined|card)$/.test(lk.style)) lo.style = lk.style; if (/^#[0-9a-f]{6}$/i.test(lk.color || '')) lo.color = lk.color; if (/^(serif|mono)$/.test(lk.font)) lo.font = lk.font; if (/^[sl]$/.test(lk.size)) lo.size = lk.size; if (lk.hideHead === true) lo.hideHead = true;
+  return Object.keys(lo).length ? lo : undefined; }
+/* merged cells: [row, col, span] joins cells across one row */
+function mergeMap(merges, nr, nc) { const start = {}, covered = new Set();
+  (merges || []).forEach(([r, c, sp]) => { if (![r, c, sp].every(Number.isInteger) || r < 0 || r >= nr || c < 0 || sp < 2 || c + sp > nc || covered.has(r + ',' + c) || start[r + ',' + c]) return; start[r + ',' + c] = sp; for (let k = 1; k < sp; k++) covered.add(r + ',' + (c + k)); });
+  return { start, covered }; }
+/* inline extras inside table cells: {TAG} or {TAG|orange} pills, ((small grey text)), plus the note codes */
+const TAG_RE = /\{([^{}|\n]{1,40})(?:\|(red|orange|yellow|green|blue|purple|grey))?\}/g;
+const cellInline = h => fmtInline(h).replace(/\(\((.+?)\)\)/g, '<span class="c-mu">$1</span>').replace(TAG_RE, (m, tx, c) => `<span class="c-tag tg-${c || 'acc'}">${tx}</span>`);
+const LOOK_COLORS = ['#2f6b4f', '#1d5f7a', '#3f6fb5', '#7a4a1e', '#8a5cb8', '#c24f6e', '#4b5563'];
+const lookColor = n => n.look?.color || (n.listId && data.lists.some(l => l.id === n.listId) ? listById(n.listId).color : '#2f6b4f');
+const applyLookAttrs = (el, n) => { const lk = n.look || {}; el.dataset.look = lk.style || 'plain'; el.dataset.font = lk.font || 'sans'; el.dataset.tsz = lk.size || 'm'; el.style.setProperty('--tc', lookColor(n)); };
+const rowLabel = (vals, r, c) => (vals[r] || []).find((v, i) => i !== c && String(v ?? '').trim() && Number.isNaN(cellNum(v))) || `Row ${r + 1}`;
+function tilesHTML(n, vals, edit) { // big summary boxes made from chosen cells
+  const cfm = n.colFormat || [], cols = n.columns || [];
+  return (n.tiles || []).map((x, k) => { const v = fmtNumCell(vals[x.r]?.[x.c] ?? '', cfm[x.c], isFormula(n.rows?.[x.r]?.[x.c])), sub = x.r2 != null ? fmtNumCell(vals[x.r2]?.[x.c] ?? '', cfm[x.c], isFormula(n.rows?.[x.r2]?.[x.c])) : '';
+    const label = x.label || `${rowLabel(vals, x.r, x.c)} · ${cols[x.c] || colName(x.c)}`;
+    return `<div class="tile">${edit ? `<input class="tile-l-in" data-ti="${k}" value="${esc(label)}" aria-label="Tile name"><button type="button" class="tile-x" data-tact="tile-del" data-ti="${k}" aria-label="Remove tile" title="Remove tile">×</button>` : `<div class="tile-l">${esc(label)}</div>`}<div class="tile-v${String(v).length > 16 ? ' long' : ''}">${cellInline(esc(String(v)))}</div>${sub ? `<div class="tile-s">${cellInline(esc(String(sub)))}${x.r2 != null ? ' ' + esc(rowLabel(vals, x.r2, x.c).toLowerCase()) : ''}</div>` : ''}</div>`; }).join('');
+}
 const tableValues = rows => { const calc = tableCalc(rows || []); return (rows || []).map((r, ri) => r.map((v, ci) => isFormula(v) ? calc(ri, ci) : v)); };
 const FILLS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
 const TEXT_COLORS = ['red', 'orange', 'green', 'blue', 'purple', 'grey'];
@@ -1786,7 +1923,7 @@ const fullBtn = () => `<button type="button" class="btn small" data-action="full
 function mountNoteEditor(id, focusBody) {
   const n = data.notes.find(x => x.id === id); if (!n) return;
   const isTable = n.type === 'table';
-  const t = isTable ? { columns: [...(n.columns || [])], rows: (n.rows || []).map(r => [...r]), colWidths: n.colWidths ? [...n.colWidths] : null, colors: combineFmt(n) } : null;
+  const t = isTable ? { columns: [...(n.columns || [])], rows: (n.rows || []).map(r => [...r]), colWidths: n.colWidths ? [...n.colWidths] : null, colors: combineFmt(n), rs: [...(n.rowStyle || [])], merges: (n.merges || []).map(x => [...x]), cfm: [...(n.colFormat || [])], tiles: (n.tiles || []).map(x => ({ ...x })), look: { ...(n.look || {}) } } : null;
   return mountView(`<div class="note-pane note-editor${isTable ? ' is-table' : ''}" aria-label="${isTable ? 'Edit table' : 'Edit note'}">
     <div class="modal-head">
       <select class="btn small" id="note-list" aria-label="List for this ${isTable ? 'table' : 'note'}" style="max-width:180px">${listOptions(n.listId, true)}</select>
@@ -1807,13 +1944,39 @@ function mountNoteEditor(id, focusBody) {
         <button type="button" class="btn small tt-ico" data-tact="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${icon('undo', 14)}</button>
         <button type="button" class="btn small tt-ico" data-tact="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${icon('undo', 14)}</button>
         <button type="button" class="btn small tt-ico tt-sum" data-tact="autosum" title="AutoSum: adds up the selected cells, or the numbers above the current cell" aria-label="AutoSum">Σ</button>
+        <button type="button" class="btn small" data-tact="clear" title="Empty the selected cells">${icon('x', 12)}Clear</button>
+        <button type="button" class="btn small tt-fmt${prefs.tblFmt !== false ? ' on' : ''}" data-tact="fmt-toggle" title="Show or hide the formatting tools">Aa<span class="lbl">Format</span></button>
+        <span class="grow"></span><span class="muted tbl-count" id="tbl-count"></span>${zoomCtl()}
+        <div class="tbl-fmt" id="tbl-fmt" ${prefs.tblFmt !== false ? '' : 'hidden'}>
+        <span class="tx-btns" role="group" aria-label="Text style">
+          <button type="button" class="btn small tt-ico" data-tact="tx" data-x="b" title="Bold" aria-label="Bold"><b>B</b></button>
+          <button type="button" class="btn small tt-ico" data-tact="tx" data-x="i" title="Italic" aria-label="Italic"><i style="font-family:var(--serif)">I</i></button>
+          <button type="button" class="btn small tt-ico tx-mu-btn" data-tact="tx" data-x="m" title="Muted: grey text" aria-label="Muted grey text">A</button>
+          <button type="button" class="btn small tt-ico" data-tact="tx" data-x="sz" title="Text size" aria-label="Text size">${icon('textsize', 15)}</button>
+          <button type="button" class="btn small tt-ico" data-tact="tag" title="Tag: makes the selected words (or the cell) a coloured pill. With the text dots on, pick its colour" aria-label="Tag">${icon('tag', 14)}</button>
+        </span>
         <span class="tt-sep"></span>
         <span class="al-btns" role="group" aria-label="Alignment">${[['l', 'left'], ['c', 'centre'], ['r', 'right']].map(([a, l]) => `<button type="button" class="btn small tt-ico" data-tact="align" data-al="${a}" title="Align ${l}" aria-label="Align ${l}">${icon('al-' + a, 14)}</button>`).join('')}</span>
         <button type="button" class="btn small tt-ico" data-tact="wrap" title="Wrap text: long text flows onto more lines. Tap again to keep it on one line" aria-label="Wrap text">${icon('wrap', 14)}</button>
-        <span class="fill-dots" role="group" aria-label="Cell colour">${['', ...FILLS].map(c => `<button type="button" class="fdot${c ? ' cf-' + c : ' fnone'}" data-tact="fill" data-c="${c}" aria-label="${c ? `Colour the selected cells ${c}` : 'Remove cell colour'}" title="${c ? `Colour the selected cells ${c}` : 'Remove colour'}"></button>`).join('')}</span>
-        <button type="button" class="btn small" data-tact="clear" title="Empty the selected cells">${icon('x', 12)}Clear</button>
-        <span class="grow"></span><span class="muted tbl-count" id="tbl-count"></span>${zoomCtl()}
+        <span class="tt-sep"></span>
+        <button type="button" class="btn small tt-ico dotmode" data-tact="dotmode" title="Colour dots now fill the cell. Tap for text colour" aria-label="Switch colour dots between cell fill and text colour"><span id="dm-lbl">Fill</span></button>
+        <span class="fill-dots" data-dots role="group" aria-label="Colours">${['', ...FILLS].map(c => `<button type="button" class="fdot${c ? ' cf-' + c : ' fnone'}" data-tact="fill" data-c="${c}" aria-label="${c ? `Colour ${c}` : 'No colour'}" title="${c ? c[0].toUpperCase() + c.slice(1) : 'No colour'}"></button>`).join('')}</span>
+        <span class="tt-sep"></span>
+        <select class="btn small tt-sel" id="rs-sel" title="Row style: tap a row number first" aria-label="Row style">${ROW_STYLES.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+        <button type="button" class="btn small" data-tact="merge" title="Merge the selected cells side by side into one. Tap a merged cell and this again to split it">${icon('merge', 14)}<span id="merge-lbl">Merge</span></button>
+        <select class="btn small tt-sel" id="cf-sel" title="Number format for the column: tap a column letter first" aria-label="Number format">${NUM_FMTS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+        <button type="button" class="btn small" data-tact="tile" title="Show this cell as a big tile above the table. Select it and the cell under it to add a small second line">${icon('tile', 14)}Tile</button>
+        <button type="button" class="btn small" data-tact="look-toggle" title="Table look: style, colour, font and size">${icon('palette', 14)}Look</button>
+        </div>
+        <div class="tbl-look" id="tbl-look" hidden>
+          <div class="lk-row"><span class="muted">Style</span><span class="seg seg-mini">${[['plain', 'Plain'], ['lined', 'Lined'], ['card', 'Card']].map(([v, l]) => `<label><input type="radio" name="lk-style" data-lk="style" value="${v}">${l}</label>`).join('')}</span></div>
+          <div class="lk-row"><span class="muted">Colour</span><span class="lk-colors">${LOOK_COLORS.map(c => `<button type="button" class="fdot" style="--k:${c}" data-tact="lkcolor" data-c="${c}" aria-label="Table colour ${c}"></button>`).join('')}</span></div>
+          <div class="lk-row"><span class="muted">Font</span><span class="seg seg-mini">${[['sans', 'Sans'], ['serif', 'Serif'], ['mono', 'Mono']].map(([v, l]) => `<label><input type="radio" name="lk-font" data-lk="font" value="${v}">${l}</label>`).join('')}</span></div>
+          <div class="lk-row"><span class="muted">Size</span><span class="seg seg-mini">${[['s', 'Compact'], ['m', 'Normal'], ['l', 'Large']].map(([v, l]) => `<label><input type="radio" name="lk-size" data-lk="size" value="${v}">${l}</label>`).join('')}</span></div>
+          <div class="lk-row"><label class="lk-chk"><input type="checkbox" data-lk="hideHead"> Hide the column names row when reading (use Header rows instead)</label></div>
+        </div>
       </div>
+      <div class="tbl-tiles ed-tiles" id="ed-tiles" hidden></div>
       <div class="tbl-wrap" id="tbl-wrap"><table class="tbl zoomable" id="tbl" tabindex="-1" style="zoom:${viewZoom()}"></table><div class="fill-h" id="fill-h" title="Drag to copy into the next cells. Double-click to fill to the last row" hidden></div></div>
       <details class="tbl-help"><summary>How sums and selecting work</summary><p class="muted tbl-tip"><b>Sums:</b> start a cell with <b>=</b>, like <code>=B1+B2</code>, <code>=B2*C2</code>, <code>=B5/2</code> or <code>=SUM(B1:B9)</code> (also AVERAGE, MIN, MAX, COUNT). While typing a sum, click or drag over cells to put them in. <b>Σ</b> adds up a column for you.<br><b>Copy a sum down:</b> drag the small square at the corner of a cell. B1 becomes B2, B3…; write <code>$B$1</code> to keep pointing at one cell.<br><b>Select:</b> drag across cells or Shift-click, or tap a row number or column letter. Delete clears, Ctrl+C copies, Ctrl+Z undoes. Paste from Excel or Google Sheets works too.</p></details>`
     : `<div class="ed-tools" id="ed-tools" role="toolbar" aria-label="Formatting">
@@ -1827,16 +1990,35 @@ function mountNoteEditor(id, focusBody) {
         <span class="al-btns" role="group" aria-label="Alignment">${[['l', 'left'], ['c', 'centre'], ['r', 'right']].map(([a, l]) => `<button type="button" class="btn small fmt" data-fmt="al:${a}" title="Align ${l}" aria-label="Align ${l}">${icon('al-' + a, 14)}</button>`).join('')}</span>
         <span class="tt-sep"></span>
         <span class="fill-dots" role="group" aria-label="Text colour">${TEXT_COLORS.map(c => `<button type="button" class="fdot fc-${c}" data-fmt="c:${c}" aria-label="Colour the selected text ${c}" title="Colour the selected text ${c}"></button>`).join('')}</span>
+        <span class="tt-sep"></span>
+        <select class="btn small tt-sel" id="nfont" title="Font for this note" aria-label="Font">${[['', 'Sans'], ['serif', 'Serif'], ['mono', 'Mono']].map(([v, l]) => `<option value="${v}" ${(n.font || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <select class="btn small tt-sel" id="nsize" title="Text size for this note" aria-label="Text size">${[['s', 'Small'], ['', 'Normal'], ['l', 'Large']].map(([v, l]) => `<option value="${v}" ${(n.size || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <span class="grow"></span><span class="muted ed-count" id="ed-count"></span>${zoomCtl()}
       </div>
-       <textarea id="note-body" class="zoomable" style="zoom:${viewZoom()}" aria-label="Note text" placeholder="Start writing…" ${focusBody ? 'autofocus' : ''}>${esc(n.body)}</textarea>`}
+       <textarea id="note-body" class="zoomable" data-font="${n.font || 'sans'}" data-tsz="${n.size || 'm'}" style="zoom:${viewZoom()}" aria-label="Note text" placeholder="Start writing…" ${focusBody ? 'autofocus' : ''}>${esc(n.body)}</textarea>`}
     <div class="modal-foot"><span class="muted" style="font-size:12.5px" id="note-saved">Saves automatically</span><span class="grow"></span><button class="btn primary" data-action="note-done" data-id="${id}">Done</button></div>
   </div>`, m => {
     let timer, sel = null, drag = null, lastCell = null, point = null, pointDrag = null, fillDrag = null, noMouseDown = false, pending = null;
     const hist = [], fut = [];
     const tbl = m.querySelector('#tbl'), wrap = m.querySelector('#tbl-wrap'), handle = m.querySelector('#fill-h');
     const blank = () => t.columns.map(() => '');
-    const fitColors = () => { t.colors = t.rows.map((r, i) => t.columns.map((_, c) => (t.colors[i] || [])[c] || '')); };
+    const fitColors = () => { t.colors = t.rows.map((r, i) => t.columns.map((_, c) => (t.colors[i] || [])[c] || '')); t.rs = t.rows.map((_, i) => t.rs[i] || ''); t.cfm = t.columns.map((_, c) => t.cfm[c] || ''); };
+    /* keep row styles, merges and tiles with their rows/columns when rows or columns are added or removed */
+    const shiftRowsMeta = (at, d) => {
+      const after = r => r >= at + (d < 0 ? 1 : 0);
+      if (d > 0) t.rs.splice(at, 0, ''); else t.rs.splice(at, 1);
+      t.merges = t.merges.filter(x => !(d < 0 && x[0] === at)).map(([r, c, sp]) => [after(r) ? r + d : r, c, sp]);
+      t.tiles = t.tiles.filter(x => !(d < 0 && (x.r === at || x.r2 === at))).map(x => ({ ...x, r: after(x.r) ? x.r + d : x.r, ...(x.r2 != null ? { r2: after(x.r2) ? x.r2 + d : x.r2 } : {}) }));
+    };
+    const shiftColsMeta = (at, d) => {
+      if (d > 0) t.cfm.splice(at, 0, ''); else t.cfm.splice(at, 1);
+      t.merges = t.merges.map(([r, c, sp]) => d > 0 ? (c >= at ? [r, c + 1, sp] : c + sp > at ? [r, c, sp + 1] : [r, c, sp]) : (c > at ? [r, c - 1, sp] : c + sp > at ? [r, c, sp - 1] : [r, c, sp])).filter(x => x[2] > 1);
+      t.tiles = t.tiles.filter(x => !(d < 0 && x.c === at)).map(x => ({ ...x, c: x.c > at || (d > 0 && x.c === at) ? x.c + d : x.c }));
+    };
+    const setFmt = (r, c, o) => { t.colors[r][c] = fmtStr(o.f, o.a, txStr(o)); const td = cellEl(r, c)?.parentElement; if (td) td.className = tdClass(t.colors[r][c]); };
+    const tagAt = (v, pos) => { const a = v.lastIndexOf('{', pos - 1), b = v.indexOf('}', pos); if (a < 0 || b < 0 || v.slice(a, pos).includes('}') || v.slice(pos, b).includes('{')) return null; const [text, c = ''] = v.slice(a + 1, b).split('|'); return { s: a, e: b + 1, text, c }; };
+    const putText = (ed, nv, cs, ce) => { ed.value = nv; ed.setSelectionRange(cs, ce); ed.dispatchEvent(new Event('input', { bubbles: true })); };
+    let dotMode = 'fill';
     const cellEl = (r, c) => tbl.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
     const box = s => [Math.min(s.r0, s.r1), Math.max(s.r0, s.r1), Math.min(s.c0, s.c1), Math.max(s.c0, s.c1)];
     const selBox = () => box(sel);
@@ -1848,10 +2030,10 @@ function mountNoteEditor(id, focusBody) {
       return lastCell && lastCell[0] < t.rows.length ? [lastCell] : [];
     };
     /* ----- undo / redo (whole-table snapshots) ----- */
-    const snap = () => JSON.stringify([t.columns, t.rows, t.colors, t.colWidths]);
+    const snap = () => JSON.stringify([t.columns, t.rows, t.colors, t.colWidths, t.rs, t.merges, t.cfm, t.tiles, t.look]);
     const updUndo = () => { const u = m.querySelector('[data-tact=undo]'), r = m.querySelector('[data-tact=redo]'); if (u) u.disabled = !hist.length; if (r) r.disabled = !fut.length; };
     const remember = (s = snap()) => { if (hist[hist.length - 1] !== s) { hist.push(s); if (hist.length > 80) hist.shift(); } fut.length = 0; updUndo(); };
-    const restore = s => { [t.columns, t.rows, t.colors, t.colWidths] = JSON.parse(s); setSel(null); drawTable(); later(); updUndo(); };
+    const restore = s => { [t.columns, t.rows, t.colors, t.colWidths, t.rs, t.merges, t.cfm, t.tiles, t.look] = JSON.parse(s); applyLook(); setSel(null); drawTable(); later(); updUndo(); };
     const undo = () => { if (!hist.length) return; fut.push(snap()); restore(hist.pop()); };
     const redo = () => { if (!fut.length) return; hist.push(snap()); restore(fut.pop()); };
     /* ----- painting: selection, fill handle, sum of selected cells ----- */
@@ -1880,6 +2062,14 @@ function mountNoteEditor(id, focusBody) {
       if (sel) targets().forEach(([r, c]) => cellEl(r, c)?.parentElement.classList.add('in-sel'));
       placeHandle(); showCount();
       const il = m.querySelector('#ins-lbl'); if (il) il.textContent = colSel() ? 'Insert column' : 'Insert row';
+      const ts = targets(), fs = ts.map(([r, c]) => fmtOf(t.colors[r]?.[c]));
+      [['b', 'b'], ['i', 'i'], ['m', 'mu']].forEach(([k, p]) => m.querySelector(`[data-tact=tx][data-x=${k}]`)?.classList.toggle('on', fs.length > 0 && fs.every(o => o[p])));
+      const szb = m.querySelector('[data-tact=tx][data-x=sz]'); if (szb) { const z = fs[0]?.sz || ''; szb.dataset.state = z; szb.classList.toggle('on', !!z); szb.title = `Text size: ${z === 'L' ? 'large' : z === 's' ? 'small' : 'normal'} (tap to change)`; }
+      const rsS = m.querySelector('#rs-sel'); if (rsS) rsS.value = ts.length ? (t.rs[ts[0][0]] || '') : '';
+      const cfS = m.querySelector('#cf-sel'); if (cfS) cfS.value = ts.length ? (t.cfm[ts[0][1]] || '') : '';
+      const inMerge = ts.length > 0 && ts.every(([r, c]) => t.merges.some(([mr, mc, sp]) => mr === r && c >= mc && c < mc + sp));
+      const mb = m.querySelector('#merge-lbl'); if (mb) mb.textContent = inMerge ? 'Unmerge' : 'Merge';
+      m.querySelector('[data-tact=tile]')?.classList.toggle('on', ts.length > 0 && t.tiles.some(x => x.r === ts[0][0] && x.c === ts[0][1]));
     };
     const setSel = s => { sel = s; paintSel(); };
     const markCells = (cls, b) => { tbl.querySelectorAll('td.' + cls).forEach(td => td.classList.remove(cls)); if (b) each(b, (r, c) => cellEl(r, c)?.parentElement.classList.add(cls)); };
@@ -1892,29 +2082,35 @@ function mountNoteEditor(id, focusBody) {
         each(box({ r0: a[0], r1: z[0], c0: a[1], c1: z[1] }), (r, c) => cellEl(r, c)?.parentElement.classList.add('ref-hl'));
       });
     };
-    const showCell = (el, calc) => { // a formula cell shows its result, except while you're typing in it
-      const r = +el.dataset.r, c = +el.dataset.c, raw = t.rows[r]?.[c] ?? '', f = isFormula(raw);
+    const showCell = (el, calc) => { // formulas show their result and numbers their format, except while you're typing in the cell
+      const r = +el.dataset.r, c = +el.dataset.c, raw = t.rows[r]?.[c] ?? '', f = isFormula(raw), k = t.cfm[c];
       el.classList.toggle('fx', f); el.title = f ? raw : '';
-      if (f && el !== document.activeElement) { el.value = calc(r, c); el.classList.toggle('fx-err', el.value.startsWith('#')); } else el.classList.remove('fx-err');
+      el.classList.toggle('numv', !!k && !f && String(raw).trim() !== '' && !Number.isNaN(cellNum(raw)));
+      if ((f || k) && el !== document.activeElement) { const v = f ? calc(r, c) : raw; el.value = fmtNumCell(v, k, f); el.classList.toggle('fx-err', f && String(v).startsWith('#')); } else el.classList.remove('fx-err');
     };
+    const drawTiles = () => { const box2 = m.querySelector('#ed-tiles'); if (!box2 || box2.contains(document.activeElement)) return; box2.innerHTML = tilesHTML({ ...t, rowStyle: t.rs, colFormat: t.cfm }, tableValues(t.rows), true); box2.hidden = !t.tiles.length; box2.style.setProperty('--tc', lookColor({ look: t.look, listId: m.querySelector('#note-list')?.value })); };
+    const applyLook = () => { applyLookAttrs(tbl, { look: t.look, listId: m.querySelector('#note-list')?.value }); const lp = m.querySelector('#tbl-look'); if (lp) {
+      lp.querySelectorAll('input[data-lk]').forEach(i => { const k = i.dataset.lk; i.checked = k === 'hideHead' ? !!t.look.hideHead : (t.look[k] || { style: 'plain', font: 'sans', size: 'm' }[k]) === i.value; });
+      lp.querySelectorAll('[data-tact=lkcolor]').forEach(b => b.classList.toggle('on', (t.look.color || '') === b.dataset.c)); } };
     const fit = el => { if (el?.tagName === 'TEXTAREA') { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } };
     const fitAll = () => tbl?.querySelectorAll('textarea.cell').forEach(fit);
-    const refreshCalc = () => { if (!tbl) return; const calc = tableCalc(t.rows); tbl.querySelectorAll('.cell').forEach(el => showCell(el, calc)); fitAll(); placeHandle(); };
+    const refreshCalc = () => { if (!tbl) return; const calc = tableCalc(t.rows); tbl.querySelectorAll('.cell').forEach(el => showCell(el, calc)); fitAll(); placeHandle(); drawTiles(); };
     const drawTable = (focus) => {
       if (!tbl) return;
       fitColors();
-      const cols = t.columns, sortI = t.sort ?? -1;
+      const cols = t.columns, sortI = t.sort ?? -1, mg = mergeMap(t.merges, t.rows.length, cols.length), secC = []; let sc = '';
+      t.rows.forEach((r, ri) => { if (t.rs[ri] === 'section') { const h = r.findIndex(v => String(v ?? '').trim()); sc = fmtOf(t.colors[ri]?.[Math.max(h, 0)]).f; } secC[ri] = sc; });
       if (t.colWidths) { while (t.colWidths.length < cols.length) t.colWidths.push(160); t.colWidths.length = cols.length; }
       tbl.innerHTML = `<colgroup><col style="width:30px">${cols.map(() => '<col data-col>').join('')}<col style="width:30px"></colgroup><thead><tr><th class="rn" aria-hidden="true"></th>${cols.map((c, ci) => `<th data-col><span class="col-rs" data-c="${ci}" title="Drag to resize"></span><div class="th">
           <button type="button" class="col-l" data-colsel="${ci}" tabindex="-1" title="Select column ${colName(ci)}">${colName(ci)}</button>
           <input class="th-in" data-c="${ci}" value="${esc(c)}" aria-label="Column ${ci + 1} name" placeholder="Column ${ci + 1}">
           <button type="button" class="tbtn" data-tact="sort" data-c="${ci}" title="Sort by this column" aria-label="Sort by ${esc(c || 'column ' + (ci + 1))}">${sortI === ci ? (t.dir > 0 ? '↑' : '↓') : '↕'}</button>
           <button type="button" class="tbtn" data-tact="delcol" data-c="${ci}" title="Delete column" aria-label="Delete column ${esc(c || ci + 1)}">×</button></div></th>`).join('')}<th class="rx"></th></tr></thead>
-        <tbody>${t.rows.map((r, ri) => `<tr><td class="rn" data-rowsel="${ri}" title="Select row ${ri + 1}">${ri + 1}</td>${cols.map((c, ci) => { const cls = tdClass(t.colors[ri][ci]), at = `class="cell" data-r="${ri}" data-c="${ci}" aria-label="Row ${ri + 1}, ${esc(c || 'column ' + (ci + 1))} (cell ${colName(ci)}${ri + 1})"`; return `<td${cls ? ` class="${cls}"` : ''}>${fmtOf(t.colors[ri][ci]).nw ? `<input ${at} value="${esc(r[ci] ?? '')}">` : `<textarea ${at} rows="1">${esc(r[ci] ?? '')}</textarea>`}</td>`; }).join('')}
+        <tbody>${t.rows.map((r, ri) => `<tr${t.rs[ri] ? ` class="rs-${t.rs[ri]}"` : ''}${secC[ri] ? ` style="--tc:var(--k-${secC[ri]})"` : ''}><td class="rn" data-rowsel="${ri}" title="Select row ${ri + 1}">${ri + 1}</td>${cols.map((c, ci) => { if (mg.covered.has(ri + ',' + ci)) return ''; const sp = mg.start[ri + ',' + ci] || 1, cls = tdClass(t.colors[ri][ci]), at = `class="cell" data-r="${ri}" data-c="${ci}" aria-label="Row ${ri + 1}, ${esc(c || 'column ' + (ci + 1))} (cell ${colName(ci)}${ri + 1})"`; return `<td${sp > 1 ? ` colspan="${sp}"` : ''}${cls ? ` class="${cls}"` : ''}>${fmtOf(t.colors[ri][ci]).nw ? `<input ${at} value="${esc(r[ci] ?? '')}">` : `<textarea ${at} rows="1">${esc(r[ci] ?? '')}</textarea>`}</td>`; }).join('')}
           <td class="rx"><button type="button" class="tbtn" data-tact="delrow" data-r="${ri}" title="Delete row" aria-label="Delete row ${ri + 1}">×</button></td></tr>`).join('')}</tbody>`;
       applyColWidths(tbl, t.colWidths, 60);
       if (sel && (selBox()[1] >= t.rows.length || selBox()[3] >= cols.length)) sel = null;
-      refreshCalc(); paintSel();
+      applyLook(); refreshCalc(); paintSel();
       if (focus) tbl.querySelector(focus)?.focus();
     };
     const saveNote = () => {
@@ -1926,7 +2122,20 @@ function mountNoteEditor(id, focusBody) {
         const F = t.colors.map(r => r.map(v => fmtOf(v).f)), A = t.colors.map(r => r.map(v => fmtOf(v).a));
         if (F.some(r => r.some(Boolean))) x.cellColors = F; else delete x.cellColors;
         if (A.some(r => r.some(Boolean))) x.cellAlign = A; else delete x.cellAlign;
-      } else x.body = m.querySelector('#note-body').value;
+        const X = t.colors.map(r => r.map(v => fmtOf(v).x));
+        if (X.some(r => r.some(Boolean))) x.cellText = X; else delete x.cellText;
+        if (t.rs.some(Boolean)) x.rowStyle = [...t.rs]; else delete x.rowStyle;
+        if (t.cfm.some(Boolean)) x.colFormat = [...t.cfm]; else delete x.colFormat;
+        const mg2 = mergeMap(t.merges, t.rows.length, t.columns.length), ms = Object.entries(mg2.start).map(([k, sp]) => [...k.split(',').map(Number), sp]);
+        if (ms.length) x.merges = ms; else delete x.merges;
+        const tl = t.tiles.filter(y => y.r < t.rows.length && y.c < t.columns.length).map(y => ({ r: y.r, c: y.c, ...(y.r2 != null && y.r2 < t.rows.length ? { r2: y.r2 } : {}), label: String(y.label || '').slice(0, 60) }));
+        if (tl.length) x.tiles = tl; else delete x.tiles;
+        const lk = cleanLook(t.look); if (lk) x.look = lk; else delete x.look;
+      } else {
+        x.body = m.querySelector('#note-body').value;
+        const fo = m.querySelector('#nfont')?.value, sz = m.querySelector('#nsize')?.value;
+        if (fo) x.font = fo; else delete x.font; if (sz) x.size = sz; else delete x.size;
+      }
       touch(x); commit({ render: false }); const s = m.querySelector('#note-saved'); if (s) s.textContent = 'Saved';
     };
     const later = () => { clearTimeout(timer); timer = setTimeout(saveNote, 400); };
@@ -1980,6 +2189,7 @@ function mountNoteEditor(id, focusBody) {
       }
       if (el.classList.contains('th-in')) t.columns[+el.dataset.c] = el.value;
       if (el.id === 'note-body') countWords();
+      if (el.classList.contains('tile-l-in')) { const x2 = t.tiles[+el.dataset.ti]; if (x2) x2.label = el.value; }
       later();
     };
     const onFocusIn = e => {
@@ -1987,7 +2197,7 @@ function mountNoteEditor(id, focusBody) {
       if (el.classList?.contains('cell') || el.classList?.contains('th-in')) pending = snap();
       if (!el.classList?.contains('cell')) return;
       const r = +el.dataset.r, c = +el.dataset.c, raw = t.rows[r]?.[c] ?? ''; lastCell = [r, c];
-      if (isFormula(raw) && el.value !== raw) { el.value = raw; el.classList.remove('fx-err'); fit(el); }
+      if (el.value !== String(raw)) { el.value = raw; el.classList.remove('fx-err'); fit(el); }
       hlRefs(el); placeHandle();
     };
     const onFocusOut = e => { if (e.target.classList?.contains('cell')) setTimeout(() => { refreshCalc(); if (!editingFormula()) { hlRefs(null); point = null; } placeHandle(); }, 0); };
@@ -1995,7 +2205,7 @@ function mountNoteEditor(id, focusBody) {
       if (sel) {
         const [r0, r1, c0, c1] = selBox(); remember();
         const free = r1 + 1 < t.rows.length && t.rows[r1 + 1].slice(c0, c1 + 1).every(v => !String(v ?? '').trim());
-        if (!free) { t.rows = shiftRefs(t.rows, 'r', r1 + 1, 1); t.rows.splice(r1 + 1, 0, blank()); t.colors.splice(r1 + 1, 0, blank()); }
+        if (!free) { t.rows = shiftRefs(t.rows, 'r', r1 + 1, 1); fitColors(); shiftRowsMeta(r1 + 1, 1); t.rows.splice(r1 + 1, 0, blank()); t.colors.splice(r1 + 1, 0, blank()); }
         for (let c = c0; c <= c1; c++) t.rows[r1 + 1][c] = `=SUM(${colName(c)}${r0 + 1}:${colName(c)}${r1 + 1})`;
         sel = { r0: r1 + 1, r1: r1 + 1, c0, c1 }; drawTable(); later(); return;
       }
@@ -2004,6 +2214,22 @@ function mountNoteEditor(id, focusBody) {
       while (top >= 0 && String(t.rows[top][c] ?? '').trim() && !Number.isNaN(cellNum(tableValues(t.rows)[top][c]))) top--;
       if (top === r - 1) return toast('No numbers right above this cell');
       remember(); t.rows[r][c] = `=SUM(${colName(c)}${top + 2}:${colName(c)}${r})`; drawTable(); cellEl(r, c)?.focus(); later();
+    };
+    const textColour = (k, ts) => {
+      const ed = document.activeElement;
+      if (ed?.classList?.contains('cell') && !multi()) {
+        const v = ed.value, s0 = ed.selectionStart, s1 = ed.selectionEnd, tg = tagAt(v, s0);
+        if (tg) { const nt = `{${tg.text}${k ? '|' + k : ''}}`; return putText(ed, v.slice(0, tg.s) + nt + v.slice(tg.e), tg.s, tg.s + nt.length); }
+        if (s1 > s0) { const w = v.slice(s0, s1).replace(new RegExp(`\\[(${TCOL})\\]|\\[\\/\\]`, 'g'), ''), nt = k ? `[${k}]${w}[/]` : w; return putText(ed, v.slice(0, s0) + nt + v.slice(s1), s0, s0 + nt.length); }
+      }
+      remember(); ts.forEach(([r2, c2]) => { const o = fmtOf(t.colors[r2][c2]); o.tc = k; setFmt(r2, c2, o); }); paintSel(); later();
+    };
+    const onChange = e => {
+      const el = e.target;
+      if (el.id === 'rs-sel') { const ts = targets(); if (!ts.length) { el.value = ''; return toast('Pick a row first: tap its number'); } remember(); [...new Set(ts.map(x => x[0]))].forEach(r2 => { t.rs[r2] = el.value; }); drawTable(); later(); }
+      if (el.id === 'cf-sel') { const ts = targets(); if (!ts.length) { el.value = ''; return toast('Pick a column first: tap its letter'); } remember(); [...new Set(ts.map(x => x[1]))].forEach(c2 => { t.cfm[c2] = el.value; }); refreshCalc(); later(); }
+      if (el.dataset.lk) { remember(); const k = el.dataset.lk; t.look[k] = k === 'hideHead' ? el.checked : el.value; applyLook(); drawTiles(); later(); }
+      if (el.id === 'nfont' || el.id === 'nsize') { const ta = m.querySelector('#note-body'); ta.dataset.font = m.querySelector('#nfont').value || 'sans'; ta.dataset.tsz = m.querySelector('#nsize').value || 'm'; saveNote(); }
     };
     const onClick = e => {
       const cs = e.target.closest('[data-colsel]'), rs = e.target.closest('[data-rowsel]');
@@ -2021,37 +2247,83 @@ function mountNoteEditor(id, focusBody) {
       if (a === 'addrow') { remember(); t.rows.push(blank()); t.colors.push(blank()); setSel(null); drawTable(`.cell[data-r="${t.rows.length - 1}"][data-c="0"]`); }
       if (a === 'insrow' && colSel()) { // a whole column is selected: insert a column to its left
         remember(); const at = selBox()[2];
-        t.rows = shiftRefs(t.rows, 'c', at, 1); t.columns.splice(at, 0, ''); t.rows.forEach(row => row.splice(at, 0, '')); fitColors(); t.colors.forEach(row => row.splice(at, 0, '')); t.colors.forEach(row => row.length = t.columns.length); t.colWidths?.splice(at, 0, 160); t.sort = -1;
+        t.rows = shiftRefs(t.rows, 'c', at, 1); shiftColsMeta(at, 1); t.columns.splice(at, 0, ''); t.rows.forEach(row => row.splice(at, 0, '')); fitColors(); t.colors.forEach(row => row.splice(at, 0, '')); t.colors.forEach(row => row.length = t.columns.length); t.colWidths?.splice(at, 0, 160); t.sort = -1;
         setSel(null); drawTable(`.th-in[data-c="${at}"]`); later(); return;
       }
-      if (a === 'insrow') { remember(); const at = sel ? selBox()[0] : lastCell ? Math.min(lastCell[0], t.rows.length) : 0; t.rows = shiftRefs(t.rows, 'r', at, 1); t.rows.splice(at, 0, blank()); t.colors.splice(at, 0, blank()); setSel(null); drawTable(`.cell[data-r="${at}"][data-c="0"]`); }
+      if (a === 'insrow') { remember(); const at = sel ? selBox()[0] : lastCell ? Math.min(lastCell[0], t.rows.length) : 0; t.rows = shiftRefs(t.rows, 'r', at, 1); shiftRowsMeta(at, 1); t.rows.splice(at, 0, blank()); t.colors.splice(at, 0, blank()); setSel(null); drawTable(`.cell[data-r="${at}"][data-c="0"]`); }
       if (a === 'addcol') { remember(); t.columns.push(''); t.rows.forEach(row => row.push('')); drawTable(`.th-in[data-c="${t.columns.length - 1}"]`); }
-      if (a === 'delrow') { remember(); t.rows = shiftRefs(t.rows, 'r', r, -1); t.rows.splice(r, 1); t.colors.splice(r, 1); setSel(null); lastCell = null; drawTable(); }
-      if (a === 'delcol') { if (t.columns.length <= 1) return; remember(); t.columns.splice(c, 1); t.colWidths?.splice(c, 1); t.rows = shiftRefs(t.rows, 'c', c, -1); t.rows.forEach(row => row.splice(c, 1)); t.colors.forEach(row => row.splice(c, 1)); t.sort = -1; setSel(null); lastCell = null; drawTable(); }
+      if (a === 'delrow') { remember(); t.rows = shiftRefs(t.rows, 'r', r, -1); shiftRowsMeta(r, -1); t.rows.splice(r, 1); t.colors.splice(r, 1); setSel(null); lastCell = null; drawTable(); }
+      if (a === 'delcol') { if (t.columns.length <= 1) return; remember(); t.columns.splice(c, 1); t.colWidths?.splice(c, 1); t.rows = shiftRefs(t.rows, 'c', c, -1); shiftColsMeta(c, -1); t.rows.forEach(row => row.splice(c, 1)); t.colors.forEach(row => row.splice(c, 1)); t.sort = -1; setSel(null); lastCell = null; drawTable(); }
       if (a === 'sort') {
+        if (t.rs.some(Boolean)) return toast('Sorting is off in tables with section, header, total or group rows, so the sections stay together');
         remember(); t.dir = t.sort === c ? -(t.dir || 1) : 1; t.sort = c;
         const vals = tableValues(t.rows), idx = t.rows.map((_, i) => i).sort((p, q) => { const A = vals[p][c] ?? '', B = vals[q][c] ?? ''; if (!A && B) return 1; if (A && !B) return -1; return t.dir * String(A).localeCompare(String(B), undefined, { numeric: true, sensitivity: 'base' }); });
-        t.rows = idx.map(i => t.rows[i]); t.colors = idx.map(i => t.colors[i]); setSel(null);
+        const pos = []; idx.forEach((old, nw) => { pos[old] = nw; });
+        t.rows = idx.map(i => t.rows[i]); t.colors = idx.map(i => t.colors[i]); t.merges = t.merges.map(([r2, c2, sp]) => [pos[r2], c2, sp]); t.tiles = t.tiles.map(x => ({ ...x, r: pos[x.r], ...(x.r2 != null ? { r2: pos[x.r2] } : {}) })); setSel(null);
         drawTable();
       }
       if (a === 'fill') {
         const k = b.dataset.c, ts = targets(); if (!ts.length) return toast('Select some cells first');
-        remember(); ts.forEach(([r2, c2]) => { t.colors[r2][c2] = fmtStr(k, fmtOf(t.colors[r2][c2]).a); const td = cellEl(r2, c2)?.parentElement; if (td) td.className = tdClass(t.colors[r2][c2]); });
+        if (dotMode === 'text') return textColour(k, ts);
+        remember(); ts.forEach(([r2, c2]) => { const o = fmtOf(t.colors[r2][c2]); o.f = k; setFmt(r2, c2, o); });
         paintSel();
       }
       if (a === 'align') {
         const al = b.dataset.al, ts = targets(); if (!ts.length) return toast('Select some cells first');
         const off = ts.every(([r2, c2]) => fmtOf(t.colors[r2][c2]).al === al); // tapping the same alignment again goes back to normal
-        remember(); ts.forEach(([r2, c2]) => { const o = fmtOf(t.colors[r2][c2]); t.colors[r2][c2] = fmtStr(o.f, (off ? '' : al) + (o.nw ? 'n' : '')); const td = cellEl(r2, c2)?.parentElement; if (td) td.className = tdClass(t.colors[r2][c2]); });
+        remember(); ts.forEach(([r2, c2]) => { const o = fmtOf(t.colors[r2][c2]); t.colors[r2][c2] = fmtStr(o.f, (off ? '' : al) + (o.nw ? 'n' : ''), o.x); const td = cellEl(r2, c2)?.parentElement; if (td) td.className = tdClass(t.colors[r2][c2]); });
         paintSel(); later(); return;
       }
       if (a === 'wrap') { // long text flows onto more lines (the normal look), or stays on one line
         const ts = targets(); if (!ts.length) return toast('Select some cells first');
         const toOne = ts.every(([r2, c2]) => !fmtOf(t.colors[r2][c2]).nw);
-        remember(); ts.forEach(([r2, c2]) => { const o = fmtOf(t.colors[r2][c2]); t.colors[r2][c2] = fmtStr(o.f, o.al + (toOne ? 'n' : '')); });
+        remember(); ts.forEach(([r2, c2]) => { const o = fmtOf(t.colors[r2][c2]); t.colors[r2][c2] = fmtStr(o.f, o.al + (toOne ? 'n' : ''), o.x); });
         drawTable(); later(); return;
       }
       if (a === 'clear') { if (!targets().length) return toast('Select some cells first'); clearCells(); return; }
+      if (a === 'fmt-toggle') { prefs.tblFmt = prefs.tblFmt === false; saveJSON(PREF_KEY, prefs); m.querySelector('#tbl-fmt').hidden = prefs.tblFmt === false; b.classList.toggle('on', prefs.tblFmt !== false); setTimeout(placeHandle, 0); return; }
+      if (a === 'look-toggle') { const lp = m.querySelector('#tbl-look'); lp.hidden = !lp.hidden; b.classList.toggle('on', !lp.hidden); setTimeout(placeHandle, 0); return; }
+      if (a === 'dotmode') { dotMode = dotMode === 'fill' ? 'text' : 'fill'; b.classList.toggle('on', dotMode === 'text'); m.querySelector('#dm-lbl').textContent = dotMode === 'text' ? 'Text' : 'Fill'; b.title = dotMode === 'text' ? 'Colour dots now colour the text. Tap for cell fill' : 'Colour dots now fill the cell. Tap for text colour'; m.querySelector('.fill-dots[data-dots]')?.classList.toggle('text-mode', dotMode === 'text'); return; }
+      if (a === 'tx') { // bold, italic, muted, size
+        const x2 = b.dataset.x, ts = targets(); if (!ts.length) return toast('Select some cells first');
+        const p = { b: 'b', i: 'i', m: 'mu' }[x2], all = p && ts.every(([r2, c2]) => fmtOf(t.colors[r2][c2])[p]), z0 = fmtOf(t.colors[ts[0][0]][ts[0][1]]).sz, z1 = z0 === '' ? 'L' : z0 === 'L' ? 's' : '';
+        remember(); ts.forEach(([r2, c2]) => { const o = fmtOf(t.colors[r2][c2]); if (p) o[p] = !all; else o.sz = z1; setFmt(r2, c2, o); });
+        refreshCalc(); paintSel(); later(); return;
+      }
+      if (a === 'tag') { // {TAG} pills: on the selected words, or the whole cell; tap again to remove
+        const ed = document.activeElement;
+        if (ed?.classList?.contains('cell') && !multi()) {
+          const v = ed.value, s0 = ed.selectionStart, s1 = ed.selectionEnd, tg = tagAt(v, s0);
+          if (tg) return putText(ed, v.slice(0, tg.s) + tg.text + v.slice(tg.e), tg.s, tg.s + tg.text.length);
+          if (s1 > s0) return putText(ed, v.slice(0, s0) + `{${v.slice(s0, s1).trim()}}` + v.slice(s1), s0 + 1, s0 + 1 + v.slice(s0, s1).trim().length);
+        }
+        const ts = targets(); if (!ts.length) return toast('Pick a cell, or select a word in it');
+        remember(); ts.forEach(([r2, c2]) => { const v = String(t.rows[r2][c2] ?? '').trim(); if (!v || isFormula(v)) return; const mm = v.match(/^\{([^{}|]*)(?:\|\w+)?\}$/); t.rows[r2][c2] = mm ? mm[1] : `{${v}}`; });
+        drawTable(); later(); return;
+      }
+      if (a === 'merge') {
+        const ts = targets(); if (!ts.length) return toast('Select cells side by side first');
+        const hit = ([r2, c2]) => t.merges.find(([mr, mc, sp]) => mr === r2 && c2 >= mc && c2 < mc + sp);
+        if (ts.every(hit)) { remember(); const gone = new Set(ts.map(hit)); t.merges = t.merges.filter(x => !gone.has(x)); setSel(null); drawTable(); later(); return; }
+        if (!sel || selBox()[3] === selBox()[2]) return toast('Select two or more cells side by side, then tap Merge');
+        const [r0, r1, c0, c1] = selBox(); remember();
+        for (let r2 = r0; r2 <= r1; r2++) {
+          t.merges = t.merges.filter(([mr, mc, sp]) => !(mr === r2 && mc <= c1 && mc + sp - 1 >= c0));
+          const txt = t.rows[r2].slice(c0, c1 + 1).map(v => String(v ?? '').trim()).filter(Boolean);
+          t.rows[r2][c0] = txt.length > 1 && txt.some(isFormula) ? t.rows[r2][c0] : txt.join(' '); for (let c2 = c0 + 1; c2 <= c1; c2++) t.rows[r2][c2] = '';
+          t.merges.push([r2, c0, c1 - c0 + 1]);
+        }
+        sel = { r0, r1, c0, c1: c0 }; drawTable(); later(); return;
+      }
+      if (a === 'tile') {
+        const ts = targets(); if (!ts.length) return toast('Pick the cell to show as a tile');
+        const [r2, c2] = ts[0], ex = t.tiles.findIndex(x => x.r === r2 && x.c === c2); remember();
+        if (ex >= 0) t.tiles.splice(ex, 1);
+        else { const two = sel && selBox()[1] > selBox()[0] && selBox()[2] === selBox()[3]; t.tiles.push({ r: r2, c: c2, ...(two ? { r2: r2 + 1 } : {}), label: '' }); }
+        drawTiles(); paintSel(); later(); return;
+      }
+      if (a === 'tile-del') { remember(); t.tiles.splice(+b.dataset.ti, 1); drawTiles(); paintSel(); later(); return; }
+      if (a === 'lkcolor') { remember(); t.look.color = b.dataset.c; applyLook(); drawTiles(); later(); return; }
       if (a === 'csv') {
         const q = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? '');
         const csv = [t.columns, ...tableValues(t.rows)].map(r => t.columns.map((_, i) => q(r[i] ?? '')).join(',')).join('\n');
@@ -2074,7 +2346,7 @@ function mountNoteEditor(id, focusBody) {
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { const to = cellEl(r + (e.key === 'ArrowUp' ? -1 : 1), c); if (to) { e.preventDefault(); setSel(null); to.focus(); } return; }
       if (e.key !== 'Enter') return;
       e.preventDefault(); setSel(null); point = null;
-      if (r === t.rows.length - 1) { t.rows.push(blank()); t.colors.push(blank()); drawTable(); later(); }
+      if (r === t.rows.length - 1) { t.rows.push(blank()); t.colors.push(blank()); t.rs.push(''); drawTable(); later(); }
       cellEl(r + 1, c)?.focus();
     };
     const onPaste = e => {
@@ -2099,7 +2371,7 @@ function mountNoteEditor(id, focusBody) {
       if (!isTable) return;
       if (e.target === handle) { e.preventDefault(); e.stopPropagation(); const src = sel ? selBox() : lastCell ? [lastCell[0], lastCell[0], lastCell[1], lastCell[1]] : null; if (src) { fillDrag = { src, to: null }; tbl.classList.add('selecting'); try { handle.setPointerCapture(e.pointerId); } catch {} } return; }
       if (startColResize(e, tbl, { get: () => t.colWidths, extra: 60, done: w => { remember(); t.colWidths = w; later(); fitAll(); placeHandle(); } })) return;
-      if (e.target.closest('#tbl-tools')) { if (e.target.closest('[data-tact=fill],[data-tact=align],[data-tact=wrap],[data-tact=clear],[data-tact=insrow],[data-tact=autosum],[data-tact=undo],[data-tact=redo]')) e.preventDefault(); return; }
+      if (e.target.closest('#tbl-tools')) { if (e.target.closest('button')) e.preventDefault(); return; }
       const el = e.target.closest('.cell'), ed = editingFormula();
       if (el && ed && el !== ed && canPoint(ed)) { // picking cells for the sum being typed
         e.preventDefault(); const r = +el.dataset.r, c = +el.dataset.c; // cancelling pointerdown also keeps the cursor in the sum
@@ -2146,9 +2418,9 @@ function mountNoteEditor(id, focusBody) {
       wrap.addEventListener('scroll', placeHandle, { passive: true }); window.addEventListener('resize', onResize);
     }
     m.addEventListener('keydown', onKey); m.addEventListener('pointerdown', onDown);
-    m.addEventListener('input', onInput); m.querySelector('#note-list').addEventListener('change', saveNote);
+    m.addEventListener('input', onInput); m.addEventListener('change', onChange); m.querySelector('#note-list').addEventListener('change', () => { saveNote(); if (isTable) { applyLook(); drawTiles(); } });
     return () => {
-      clearTimeout(timer); m.removeEventListener('input', onInput); m.removeEventListener('click', onClick); m.removeEventListener('keydown', onKey); m.removeEventListener('paste', onPaste); m.removeEventListener('pointerdown', onDown);
+      clearTimeout(timer); m.removeEventListener('input', onInput); m.removeEventListener('change', onChange); m.removeEventListener('click', onClick); m.removeEventListener('keydown', onKey); m.removeEventListener('paste', onPaste); m.removeEventListener('pointerdown', onDown);
       m.removeEventListener('focusin', onFocusIn); m.removeEventListener('focusout', onFocusOut); m.removeEventListener('mousedown', onMouseDown); m.removeEventListener('dblclick', onDbl);
       window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('resize', onResize);
       const x = data.notes.find(y => y.id === id);
@@ -2156,10 +2428,10 @@ function mountNoteEditor(id, focusBody) {
         const ti = m.querySelector('#note-title')?.value;
         if (isTable) {
           fitColors();
-          while (t.rows.length > 1 && !t.rows[t.rows.length - 1].some(v => String(v ?? '').trim())) { t.rows.pop(); t.colors.pop(); } // drop empty rows at the end only, so sums keep pointing at the right rows
+          while (t.rows.length > 1 && !t.rows[t.rows.length - 1].some(v => String(v ?? '').trim()) && !t.rs[t.rows.length - 1]) { t.rows.pop(); t.colors.pop(); t.rs.pop(); } // drop empty rows at the end only, so sums keep pointing at the right rows
         }
         if (ti !== undefined) {
-          const changed = isTable ? (ti !== x.title || JSON.stringify([t.columns, t.rows, t.colWidths || null, t.colors]) !== JSON.stringify([x.columns, x.rows, x.colWidths || null, combineFmt(x)])) : (ti !== x.title || m.querySelector('#note-body').value !== x.body);
+          const changed = isTable ? (ti !== x.title || JSON.stringify([t.columns, t.rows, t.colWidths || null, t.colors]) !== JSON.stringify([x.columns, x.rows, x.colWidths || null, combineFmt(x)]) || t.rows.length !== (x.rows || []).length) : (ti !== x.title || m.querySelector('#note-body').value !== x.body);
           if (changed) saveNote();
         }
         const empty = isTable ? !x.title.trim() && (x.rows || []).every(r => r.every(v => !String(v).trim())) : !x.title.trim() && !x.body.trim();
@@ -2169,6 +2441,7 @@ function mountNoteEditor(id, focusBody) {
     };
   });
 }
+
 function newNote(title = '', listId = null, type = 'text') {
   const n = { id: uid(), title, body: '', pinned: false, listId, createdAt: now(), updatedAt: now() };
   if (type === 'table') Object.assign(n, { type: 'table', columns: ['Name', 'Details'], rows: [['', ''], ['', ''], ['', '']] });
@@ -2333,7 +2606,8 @@ function mountNoteViewer(id) {
       ${isT ? `<span class="grow"></span><button type="button" class="btn small" data-vact="fit" id="nv-fit" ${n.colWidths ? '' : 'hidden'}>Auto-fit columns</button><input class="nv-filter" id="nv-filter" type="search" placeholder="Filter rows" aria-label="Filter rows">` : '<span class="grow"></span>'}${zoomCtl()}
     </div>
     ${(() => { const ts = data.items.filter(i => i.linkNote === id && !i.done); return ts.length ? `<div class="nv-links"><span class="muted">Linked tasks</span>${ts.map(i => `<button type="button" class="chip chip-link" data-action="edit-item" data-id="${i.id}">${icon('checkbox', 11)}${esc(i.text.slice(0, 40))}${i.date ? ' · ' + fmtDay(i.date) : ''}</button>`).join('')}</div>` : ''; })()}
-    <div class="nv-scroll">${isT ? `<table class="vtbl zoomable" id="vtbl" style="zoom:${viewZoom()}"></table>` : `<div class="nv-body zoomable" style="zoom:${viewZoom()}">${n.body.trim() ? noteBodyHTML(n.body) : '<span class="muted">This note is empty. Tap Edit to write.</span>'}</div>`}</div>
+    ${isT ? '<div class="tbl-tiles" id="vtiles" hidden></div>' : ''}
+    <div class="nv-scroll">${isT ? `<table class="vtbl zoomable" id="vtbl" style="zoom:${viewZoom()}"></table>` : `<div class="nv-body zoomable" data-font="${n.font || 'sans'}" data-tsz="${n.size || 'm'}" style="zoom:${viewZoom()}">${n.body.trim() ? noteBodyHTML(n.body) : '<span class="muted">This note is empty. Tap Edit to write.</span>'}</div>`}</div>
   </div>`, m => {
     if (!isT) return null;
     const tbl = m.querySelector('#vtbl');
@@ -2341,21 +2615,37 @@ function mountNoteViewer(id) {
     let sortC = st.sortC, dir = st.dir, q = st.q; m.querySelector('#nv-filter').value = q;
     const draw = () => {
       Object.assign(st, { sortC, dir, q });
-      const x = data.notes.find(y => y.id === id) || n, cols = x.columns || [], w = x.colWidths, cc = x.cellColors || [], raw = x.rows || [], calc = tableCalc(raw), dcols = tableDateCols(cols, tableValues(raw));
-      let rows = raw.map((r, ri) => ({ ri, f: cols.map((_, ci) => isFormula(r[ci])), v: cols.map((_, ci) => isFormula(r[ci]) ? calc(ri, ci) : (r[ci] ?? '')) })).filter(o => raw[o.ri].some(v => String(v).trim()));
-      if (q) rows = rows.filter(o => o.v.join(' ').toLowerCase().includes(q));
-      if (sortC >= 0) rows = [...rows].sort((p, r) => { const A = p.v[sortC] ?? '', B = r.v[sortC] ?? ''; if (!A && B) return 1; if (A && !B) return -1; return dir * String(A).localeCompare(String(B), undefined, { numeric: true, sensitivity: 'base' }); });
+      const x = data.notes.find(y => y.id === id) || n, cols = x.columns || [], w = x.colWidths, raw = x.rows || [], calc = tableCalc(raw), vals = raw.map((r, ri) => cols.map((_, ci) => isFormula(r[ci]) ? calc(ri, ci) : (r[ci] ?? ''))), dcols = tableDateCols(cols, vals);
+      const fm = combineFmt(x), rs = x.rowStyle || [], cfm = x.colFormat || [], lk = x.look || {}, styled = rs.some(Boolean), mg = mergeMap(x.merges, raw.length, cols.length);
+      let rows = raw.map((r, ri) => ({ ri, s: rs[ri] || '', f: cols.map((_, ci) => isFormula(r[ci])), v: vals[ri] })).filter(o => raw[o.ri].some(v => String(v).trim()));
+      if (q) { const hit = o => o.v.join(' ').toLowerCase().includes(q);
+        if (styled) { const keep = new Set(); let hd = []; rows.forEach(o => { if (o.s === 'section') hd = [o]; else if (o.s === 'header') hd = [...hd.filter(h => h.s === 'section'), o]; else if (o.s === 'group') hd = [...hd.filter(h => h.s !== 'group'), o]; if (hit(o)) { hd.forEach(h => keep.add(h)); keep.add(o); } }); rows = rows.filter(o => keep.has(o)); }
+        else rows = rows.filter(hit); }
+      if (sortC >= 0 && !styled) rows = [...rows].sort((p, r) => { const A = p.v[sortC] ?? '', B = r.v[sortC] ?? ''; if (!A && B) return 1; if (A && !B) return -1; return dir * String(A).localeCompare(String(B), undefined, { numeric: true, sensitivity: 'base' }); });
+      const secC = {}; let sc = ''; raw.forEach((r, ri) => { if (rs[ri] === 'section') { const h = cols.findIndex((_, i) => String(vals[ri][i] ?? '').trim()); sc = fmtOf(fm[ri]?.[Math.max(h, 0)]).f; } if (sc) secC[ri] = sc; });
+      const show = (o, i) => { const v = fmtNumCell(o.v[i], cfm[i], o.f[i]); return o.f[i] ? cellInline(esc(String(v))) : cellInline(linkify(v)); };
+      const cell = (o, i) => {
+        if (mg.covered.has(o.ri + ',' + i)) return '';
+        const sp = mg.start[o.ri + ',' + i] || 1, fo = fmtOf(fm[o.ri]?.[i]), num = cfm[i] && String(o.v[i]).trim() !== '' && !Number.isNaN(cellNum(o.v[i]));
+        const dd = dcols.has(i) && !o.f[i] ? cellDate(o.v[i]) : null, cls = [tdClass(fm[o.ri]?.[i]), num && !fo.al && 'numc', dd && dateClass(dd)].filter(Boolean).join(' ');
+        return `<td${sp > 1 ? ` colspan="${sp}"` : ''}${cls ? ` class="${esc(cls)}"` : ''}><div class="vc${o.f[i] ? ` fx${String(o.v[i]).startsWith('#') ? ' fx-err' : ''}` : ''}"${o.f[i] ? ` title="${esc(raw[o.ri][i])}"` : ''}>${show(o, i)}</div>${dd ? dateExtras(id, o.ri, i, dd) : ''}</td>`;
+      };
+      const band = o => { const idx = cols.map((_, i) => i).filter(i => String(o.v[i] ?? '').trim()), [h, ...rest] = idx, fo = fmtOf(fm[o.ri]?.[h]);
+        return `<td colspan="${cols.length}"${fo.f && o.s === 'group' ? ` class="cf cf-${fo.f}"` : ''}><div class="rs-band"><span class="rs-t">${h != null ? show(o, h) : ''}</span>${rest.length ? `<span class="rs-sub">${rest.map(i => show(o, i)).join('<i>·</i>')}</span>` : ''}</div></td>`; };
       tbl.innerHTML = `<colgroup>${cols.map(() => '<col data-col>').join('')}</colgroup>
-        <thead><tr>${cols.map((c, i) => `<th data-col data-vsort="${i}" aria-sort="${sortC === i ? (dir > 0 ? 'ascending' : 'descending') : 'none'}" title="Sort by ${esc(c)}">${esc(c)}<span class="sort-ind">${sortC === i ? (dir > 0 ? ' ↑' : ' ↓') : ''}</span><span class="col-rs" data-c="${i}" title="Drag to resize"></span></th>`).join('')}</tr></thead>
-        <tbody>${rows.length ? rows.map(o => `<tr>${cols.map((_, i) => { const cls = tdClass(fmtStr(cc[o.ri]?.[i] || '', x.cellAlign?.[o.ri]?.[i] || '')); const dd = dcols.has(i) && !o.f[i] ? cellDate(o.v[i]) : null, cls2 = [cls, dd && dateClass(dd)].filter(Boolean).join(' '); return `<td${cls2 ? ` class="${esc(cls2)}"` : ''}><div class="vc${o.f[i] ? ` fx${String(o.v[i]).startsWith('#') ? ' fx-err' : ''}` : ''}"${o.f[i] ? ` title="${esc(raw[o.ri][i])}"` : ''}>${o.f[i] ? esc(o.v[i]) : linkify(o.v[i])}</div>${dd ? dateExtras(id, o.ri, i, dd) : ''}</td>`; }).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length || 1}" class="muted" style="padding:16px">${q ? 'No matching rows.' : 'No rows yet. Tap Edit to add some.'}</td></tr>`}</tbody>`;
+        ${lk.hideHead ? '' : `<thead><tr>${cols.map((c, i) => `<th data-col data-vsort="${i}" aria-sort="${sortC === i && !styled ? (dir > 0 ? 'ascending' : 'descending') : 'none'}" title="${styled ? esc(c) : 'Sort by ' + esc(c)}">${esc(c)}<span class="sort-ind">${sortC === i && !styled ? (dir > 0 ? ' ↑' : ' ↓') : ''}</span><span class="col-rs" data-c="${i}" title="Drag to resize"></span></th>`).join('')}</tr></thead>`}
+        <tbody>${rows.length ? rows.map(o => `<tr${o.s ? ` class="rs-${o.s}"` : ''}${secC[o.ri] ? ` style="--tc:var(--k-${secC[o.ri]})"` : ''}>${o.s === 'section' || o.s === 'group' ? band(o) : cols.map((_, i) => cell(o, i)).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length || 1}" class="muted" style="padding:16px">${q ? 'No matching rows.' : 'No rows yet. Tap Edit to add some.'}</td></tr>`}</tbody>`;
+      applyLookAttrs(tbl, x); tbl.classList.toggle('styled', styled);
+      const tv = m.querySelector('#vtiles'); if (tv) { tv.innerHTML = tilesHTML(x, vals, false); tv.hidden = !(x.tiles || []).length; tv.style.setProperty('--tc', lookColor(x)); }
       applyColWidths(tbl, w);
       m.querySelector('#nv-fit').hidden = !w;
-      m.querySelector('#nv-count').textContent = `${q ? rows.length + ' of ' : ''}${raw.length} rows · ${cols.length} columns`;
+      m.querySelector('#nv-count').textContent = `${q ? rows.filter(o => !o.s || o.s === 'total').length + ' of ' : ''}${raw.length} rows · ${cols.length} columns`;
     };
     const onDown = e => startColResize(e, tbl, { get: () => data.notes.find(y => y.id === id)?.colWidths, done: w => { const x = data.notes.find(y => y.id === id); if (!x) return; x.colWidths = w; touch(x); commit({ render: false }); m.querySelector('#nv-fit').hidden = false; } });
     const onClick = e => {
       if (e.target.closest('[data-vact=fit]')) { const x = data.notes.find(y => y.id === id); if (x) { x.colWidths = null; touch(x); commit({ render: false }); draw(); } return; }
       const th = e.target.closest('[data-vsort]'); if (!th || tbl.dataset.justResized || e.target.closest('.col-rs')) return;
+      if ((data.notes.find(y => y.id === id)?.rowStyle || []).some(Boolean)) return;
       const c = +th.dataset.vsort; dir = sortC === c ? -dir : 1; sortC = c; draw();
     };
     const onInput = e => { if (e.target.id === 'nv-filter') { q = e.target.value.toLowerCase().trim(); draw(); } };
