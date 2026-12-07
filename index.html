@@ -57,7 +57,7 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 
 .main{display:grid;grid-template-columns:1fr;min-width:0}
 .listpane{display:none}
-.main.split{grid-template-columns:248px 1fr}
+.main.split{grid-template-columns:264px 1fr}
 .main.split .listpane{display:flex;flex-direction:column;position:sticky;top:0;height:calc(100vh / var(--z, 1));overflow:hidden;background:var(--pane);border-right:1px solid var(--line);padding:14px 10px 0}
 .lp-scroll{flex:1 1 auto;min-height:0;overflow:auto;margin:0 -10px;padding:0 10px 14px;overscroll-behavior:contain}
 .sheet-grab,.sheet-bd{display:none}
@@ -74,7 +74,7 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 .lp-hit small{font-size:11.5px;color:var(--muted);font-weight:400}
 .lp-hit>svg{margin-top:2px}
 .lp-empty{padding:14px 10px;color:var(--muted);font-size:13.5px}
-.lp-area{display:flex;align-items:center;gap:5px;width:100%;border:0;background:none;text-align:left;cursor:pointer;border-radius:6px}
+.lp-area{display:flex;align-items:center;gap:5px;width:100%;border:0;border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent);background:none;text-align:left;cursor:pointer;border-radius:0;margin-top:8px;padding-top:14px}
 .lp-area:hover{color:var(--muted)}
 .lp-area svg{transform:rotate(90deg);transition:transform .15s;opacity:.7;margin-left:auto}
 .lp-area.folded svg{transform:none}
@@ -85,6 +85,71 @@ code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ho
 .lp-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 .lp-chip svg{color:var(--c,var(--muted));flex:none}
 .lp-chip:hover{border-color:var(--c,var(--accent))}
+/* habits */
+.badge.soft{background:var(--accent-soft);color:var(--accent)}
+.hb-list{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}
+.hb-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 14px}
+.hb-row.hb-head{background:none;border:0;padding:0 12px 0 14px;margin-bottom:-4px}
+.hb-row.hb-head .hb-dots span{width:32px;text-align:center;font-size:10.5px;font-weight:600;color:var(--faint)}
+.hb-row.paused{opacity:.75}
+.hb-name{border:0;background:none;padding:2px 0;font:inherit;font-size:15.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:9px;cursor:pointer;text-align:left;min-height:32px}
+.hb-name:hover{color:var(--c)}
+.hb-meta{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;padding-left:19px}
+.hb-meta i{font-style:normal;margin:0 6px;opacity:.5}
+.hb-meta svg{vertical-align:-1px;margin-right:3px}
+.hb-streak{display:inline-flex;align-items:center;color:var(--ink);font-weight:600}
+.hb-streak.hot svg{color:#e0742a}
+.hb-dots{display:flex;gap:6px}
+.hd{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);color:var(--muted);font:500 11.5px/1 var(--sans);display:grid;place-items:center;cursor:pointer;padding:0;position:relative;transition:transform .1s}
+.hd:active{transform:scale(.9)}
+.hd.done{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
+.hd.part{border-color:transparent;background:radial-gradient(circle,var(--panel) 0 60%,transparent 62%),conic-gradient(var(--c) var(--p),color-mix(in srgb,var(--c) 18%,var(--panel)) 0);color:var(--ink);font-weight:700}
+.hd.skip{border-style:dashed;color:var(--faint)}
+.hd.off{opacity:.38;border-style:dotted}
+.hd.pre{opacity:.3}
+.hd.today{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--c)}
+.hd.future,.hd:disabled{opacity:.25;cursor:default}
+.hb-move{display:flex;gap:4px}
+.hb-settings{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 10px;display:flex;flex-direction:column;gap:10px}
+.hb-set{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.hb-set input{margin-top:3px;width:17px;height:17px;accent-color:var(--accent)}
+.hb-set small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.hb-help{font-size:12.5px;margin:0;line-height:1.45}
+.hb-empty .hb-ideas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}
+.hb-pl{margin:4px 2px 14px;font-size:13px}
+.hb-ph{margin-top:14px}
+.hb-back{margin:0 0 10px;font-size:13.5px}
+.hb-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.hb-tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.hb-tile .v{font:600 26px/1.1 var(--serif);color:var(--c)}
+.hb-tile .l{font-size:12px;color:var(--muted);margin-top:3px}
+.hb-cal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;max-width:440px}
+.hb-cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.hb-cal-nav strong{font-family:var(--serif);font-size:17px}
+.hb-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;justify-items:center;margin-bottom:10px}
+.hb-grid .hd{width:38px;height:38px;font-size:12.5px}
+.hb-dow{font-size:11px;font-weight:600;color:var(--faint)}
+.hb-note{margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--c,var(--accent));background:var(--panel);border-radius:0 10px 10px 0;font-style:italic;color:var(--muted);max-width:440px}
+.hb-actions{display:flex;gap:8px;margin-top:12px}
+.hb-days{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hb-days label{position:relative}
+.hb-days input{position:absolute;opacity:0}
+.hb-days span{display:inline-block;padding:6px 11px;border:1px solid var(--line);border-radius:999px;font-size:13px;cursor:pointer}
+.hb-days input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+.hb-days input:focus-visible+span{box-shadow:0 0 0 3px var(--accent-soft)}
+.hb-times{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:var(--muted)}
+.hb-days[hidden],.hb-times[hidden]{display:none}
+.hb-today{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 4px}
+.hb-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 13px 6px 7px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;min-height:40px}
+.hb-chip small{color:var(--muted);font-size:12px}
+.hb-ck{width:22px;height:22px;border-radius:50%;border:1.8px solid var(--c);display:grid;place-items:center;color:#fff;font-size:12px;flex:none}
+.hb-ck.part{background:conic-gradient(var(--c) var(--p),transparent 0)}
+.hb-chip.done{border-color:color-mix(in srgb,var(--c) 45%,var(--line));background:color-mix(in srgb,var(--c) 9%,var(--panel))}
+.hb-chip.done .hb-ck{background:var(--c)}
+.hb-chip.done>span:nth-child(2){color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent)}
+.hb-chip.skip{opacity:.6} .hb-chip.skip .hb-ck{border-style:dashed;color:var(--muted)}
+.sh-link{font:inherit;text-transform:inherit;letter-spacing:inherit;color:inherit;font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .content{min-width:0;width:100%;max-width:980px;margin:0 auto;padding:12px clamp(14px,3vw,36px) 60px}
 .main.split .content{margin:0;max-width:1100px}
 @media (min-width:1400px){ .content{max-width:1120px} .main.split .content{max-width:1280px} }
@@ -537,6 +602,7 @@ textarea.cell{display:block;resize:none;overflow:hidden;line-height:1.45;white-s
 .ed-count{font-size:12px}
 .btn[data-action=full-toggle][aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
 /* full page: just the note or table, edge to edge */
+body.habits-view .quickadd{display:none !important}
 body.fullpage .rail,body.fullpage .listpane,body.fullpage .topbar,body.fullpage .quickadd,body.fullpage .bottomnav,body.fullpage .fab{display:none !important}
 body.fullpage .app,body.fullpage .main,body.fullpage .main.split{grid-template-columns:minmax(0,1fr) !important}
 body.fullpage .content{max-width:none !important;margin:0;padding:12px clamp(10px,2.4vw,28px) 16px !important}
@@ -810,6 +876,17 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
   .lp-btn{min-height:44px}
   .lp-area{padding-top:14px;padding-bottom:6px;font-size:11px}
   body.split-view .pane-btn{display:none !important}
+  .search-toggle{display:grid !important}
+  body.searching .search-toggle{display:none !important}
+  body.habits-view .settings-btn{display:none !important}
+  .hb-row{grid-template-columns:1fr;padding:10px 12px}
+  .hb-row .hb-dots,.hb-row .hb-move,.hb-row>.btn{justify-self:end}
+  .hb-row.hb-head>div:first-child{display:none}
+  .hb-row.hb-head .hb-dots span{width:36px}
+  .hb-row .hb-dots{gap:5px} .hd{width:36px;height:36px}
+  .hb-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hb-grid .hd{width:36px;height:36px}
+  .row2{grid-template-columns:1fr}
   body.split-view:not(.note-open) .tb-title{cursor:pointer}
   body.split-view:not(.note-open) .tb-title h1::after{content:'';display:inline-block;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 2px 5px 10px;vertical-align:middle}
   .lp-btn .lp-drag{display:none}
@@ -991,6 +1068,8 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
     <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
     <symbol id="i-wrap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h13a3 3 0 0 1 0 6h-4"/><path d="m15 16-2 2 2 2"/><path d="M4 18h5"/></symbol>
+    <symbol id="i-habit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.8 3.2 5 5.3 5 10a5 5 0 0 1-10 0c0-2.4 1.3-3.9 2.4-4.9.2 1.7.9 2.7 1.9 2.9-.2-2.9-.6-5.4.7-8z"/></symbol>
     <symbol id="i-textsize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 8.5 5h1L15 19M5.2 14h7.6"/><path d="m15.5 19 3-7.5h.5l3 7.5M16.6 16.6h4.8"/></symbol>
     <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h8.5L21 12.5 12.5 21 3 11.5z"/><circle cx="7.5" cy="7.5" r="1.4"/></symbol>
     <symbol id="i-merge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M21 5v14M6 12h4.5M13.5 12H18"/><path d="m8 9 3 3-3 3M16 9l-3 3 3 3"/></symbol>
@@ -1009,7 +1088,7 @@ html.locked .app,html.locked #toasts,html.locked #modal{visibility:hidden}
 
 const STORE_KEY = 'daybook.data.v1', SYNC_KEY = 'daybook.sync.v1', PREF_KEY = 'daybook.prefs.v1', NOTIFIED_KEY = 'daybook.notified.v1';
 const COLORS = ['#3d7a5a','#c2613a','#3f6fb5','#8a5cb8','#c79a2b','#c24f6e','#3f9393','#6b6f76'];
-const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. steps: optional [{id,text,done}] sub-steps of a task. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body (lines like "- [ ] item" / "- [x] item" are checklist items),pinned,listId|null,createdAt,updatedAt}; a note may have showOnToday:true (and an optional cardColor like \"#3f6fb5\") to appear as a card on the Today page (for a table, the row whose date column is today is shown); a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). In a table, a cell starting with = is a sum, e.g. =B2*C2, =B1+B2-B3, =SUM(B1:B9), AVERAGE, MIN, MAX, COUNT (columns are A, B, C…, rows 1, 2, 3… are data rows, not the header); a table may have cellColors, the same shape as rows, each cell empty or red|orange|yellow|green|blue|purple, and cellAlign, same shape, each cell empty or l|c|r (left, centre, right), optionally followed by n to keep that cell on one line (no wrap). In a text note, [red]text[/] colours text (red, orange, green, blue, purple, grey), ==text== highlights, **text** is bold, lines starting with 1. are numbered, and a whole line written as [center]text[/] or [right]text[/] is centred or right-aligned. lists[]: {id,name,area,color,order,updatedAt}; set pinToday:true on a list to show its open tasks as a board on the Today page. A list may have parentId (the id of a main list) to make it a sub-list, one level only; a sub-list uses the colour of its main list unless colorOwn:true. settings: {tidyDays (remove completed tasks after N days, 0 = never), updatedAt}. A task may have linkNote (the id of a note or table it opens); repeating tasks keep log, the times they were completed (ms). Tables may also have (all optional, same shape as rows where a grid): cellText[][] text style codes per cell, b bold, i italic, m muted grey, s small or L large, then optionally -red|-orange|-yellow|-green|-blue|-purple|-grey for text colour, e.g. "bm-grey" or "L"; rowStyle[] one per row, section (a coloured band across the table showing the first filled cell as title and the others as a sub line), header (small caps column labels for the section below it), total (bold with a line above), group (a light label band) or empty; colFormat[] one per column, num (1,15,130), inr (rupees) or pct (percent) or empty; merges [[row, col, span]] joins span cells across one row, the text lives in the first cell; tiles [{r, c, r2, label}] show cell r,c as a big summary box above the table with r2 (optional) as a small second line; look {style: plain|lined|card, color: "#2f6b4f", font: sans|serif|mono, size: s|m|l, hideHead: true hides the column names row}. Inside table cells {TEXT} shows TEXT as a coloured tag and {TEXT|green} picks its colour, and ((text)) is small grey text. Text notes may have font (serif|mono) and size (s|l). Never remove the version or deleted fields.';
+const ABOUT = 'Daybook data file. To ADD a task or reminder, append an object to items[], e.g. {"id":"any-unique-id","text":"Call plumber","listId":"inbox","date":"2026-12-01","time":"18:00","done":false,"repeat":null,"priority":0,"note":"","createdAt":<ms now>,"updatedAt":<ms now>}. date = YYYY-MM-DD (local), time = HH:MM 24h (local) or null; a task with date+time is a reminder. listId must be the id of an entry in lists[] ("inbox" always exists). repeat: null|daily|weekdays|weekly|monthly|quarterly|yearly|"every N days|weeks|months|years" (e.g. "every 3 days"). priority 0-3. steps: optional [{id,text,done}] sub-steps of a task. To change anything, edit it and set updatedAt to the current time in ms. To delete, remove it and add its id to deleted{} with the current time in ms. notes[]: {id,type:"text"|"table",title,body (lines like "- [ ] item" / "- [x] item" are checklist items),pinned,listId|null,createdAt,updatedAt}; a note may have showOnToday:true (and an optional cardColor like \"#3f6fb5\") to appear as a card on the Today page (for a table, the row whose date column is today is shown); a table note also has columns:["Name","Phone"] and rows:[["Ramesh","98450 12345"],…] (each row an array of strings, one per column). In a table, a cell starting with = is a sum, e.g. =B2*C2, =B1+B2-B3, =SUM(B1:B9), AVERAGE, MIN, MAX, COUNT (columns are A, B, C…, rows 1, 2, 3… are data rows, not the header); a table may have cellColors, the same shape as rows, each cell empty or red|orange|yellow|green|blue|purple, and cellAlign, same shape, each cell empty or l|c|r (left, centre, right), optionally followed by n to keep that cell on one line (no wrap). In a text note, [red]text[/] colours text (red, orange, green, blue, purple, grey), ==text== highlights, **text** is bold, lines starting with 1. are numbered, and a whole line written as [center]text[/] or [right]text[/] is centred or right-aligned. lists[]: {id,name,area,color,order,updatedAt}; set pinToday:true on a list to show its open tasks as a board on the Today page. A list may have parentId (the id of a main list) to make it a sub-list, one level only; a sub-list uses the colour of its main list unless colorOwn:true. settings: {tidyDays (remove completed tasks after N days, 0 = never), updatedAt}. A task may have linkNote (the id of a note or table it opens); repeating tasks keep log, the times they were completed (ms). Tables may also have (all optional, same shape as rows where a grid): cellText[][] text style codes per cell, b bold, i italic, m muted grey, s small or L large, then optionally -red|-orange|-yellow|-green|-blue|-purple|-grey for text colour, e.g. "bm-grey" or "L"; rowStyle[] one per row, section (a coloured band across the table showing the first filled cell as title and the others as a sub line), header (small caps column labels for the section below it), total (bold with a line above), group (a light label band) or empty; colFormat[] one per column, num (1,15,130), inr (rupees) or pct (percent) or empty; merges [[row, col, span]] joins span cells across one row, the text lives in the first cell; tiles [{r, c, r2, label}] show cell r,c as a big summary box above the table with r2 (optional) as a small second line; look {style: plain|lined|card, color: "#2f6b4f", font: sans|serif|mono, size: s|m|l, hideHead: true hides the column names row}. Inside table cells {TEXT} shows TEXT as a coloured tag and {TEXT|green} picks its colour, and ((text)) is small grey text. Text notes may have font (serif|mono) and size (s|l). habits[] (habit tracker): {id, name, color, freq: daily|days|week, days: [0-6, 0 = Sunday] when freq is days, times: 1-7 per week when freq is week, target: 1 for a simple tick or a number to count (with unit, e.g. 8 glasses), remind: "HH:MM" or empty, paused, note, order, createdAt, updatedAt, log: {"YYYY-MM-DD": [value, timeChangedMs]}}; value is the count done that day, 0 cleared, -1 skipped (the streak stays). To tick a habit set log[today] = [target, now] and bump updatedAt; a plain number, true or "skip" is also accepted. Never remove the version or deleted fields.';
 
 /* ---------- tiny helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1183,6 +1262,29 @@ function seed() {
 /* Normalisation: accept data written by people or assistants in slightly different shapes
    (title instead of text, ISO date-times, "6:00 PM", "true" strings, list names instead of ids,
    a separate reminders[]/tasks[] array…) and turn it into Daybook's own format. */
+/* habits: {id, name, color, freq: daily|days|week, days (0 Sun..6 Sat, for "days"), times (for "week"), target (1 = a tick, more = a count),
+   unit, remind "HH:MM", paused, note, order, createdAt, updatedAt, log {"YYYY-MM-DD": [value, changedAt]}}; value = count done, 0 = cleared, -1 = skipped */
+const H_DATE = /^\d{4}-\d{2}-\d{2}$/;
+function normHabits(arr) {
+  const cut = ymd(new Date(Date.now() - 3 * 366 * 864e5));
+  return (Array.isArray(arr) ? arr : []).filter(h => h && (h.name || h.title)).map((h, n) => {
+    const name = String(h.name ?? h.title).trim().slice(0, 80), upd = toMs(h.updatedAt, 1) || 1;
+    const days = [...new Set((Array.isArray(h.days) ? h.days : []).map(Number).filter(x => Number.isInteger(x) && x >= 0 && x <= 6))].sort();
+    const freq = ['daily', 'days', 'week'].includes(h.freq) ? h.freq : days.length ? 'days' : +h.times ? 'week' : 'daily';
+    const target = Math.min(99, Math.max(1, Math.round(+h.target) || 1)), log = {};
+    if (h.log && typeof h.log === 'object') for (const [k, v] of Object.entries(h.log)) {
+      if (!H_DATE.test(k) || k < cut) continue;
+      let val, at = upd;
+      if (Array.isArray(v)) { val = +v[0]; at = toMs(v[1], upd) || upd; } else if (v === true || v === 'done') val = target; else if (v === 'skip' || v === 'skipped') val = -1; else if (v === false) val = 0; else val = +v;
+      if (!Number.isFinite(val)) continue; log[k] = [Math.max(-1, Math.min(99, Math.round(val))), at];
+    }
+    return { id: String(h.id ?? hashId('h-', name)), name, color: /^#[0-9a-f]{3,8}$/i.test(h.color || '') ? h.color : COLORS[n % COLORS.length], freq,
+      ...(freq === 'days' ? { days: days.length ? days : [1, 2, 3, 4, 5] } : {}), ...(freq === 'week' ? { times: Math.min(7, Math.max(1, Math.round(+h.times) || 3)) } : {}),
+      target, unit: String(h.unit ?? '').trim().slice(0, 20), remind: /^([01]\d|2[0-3]):[0-5]\d$/.test(h.remind || '') ? h.remind : '', paused: h.paused === true,
+      note: String(h.note ?? '').slice(0, 500), order: Number.isFinite(+h.order) ? +h.order : n, createdAt: toMs(h.createdAt, upd) || upd, updatedAt: upd, log };
+  });
+}
+const mergeHLog = (a = {}, b = {}) => { const o = { ...a }; for (const [k, v] of Object.entries(b)) if (!o[k] || (v[1] || 0) > (o[k][1] || 0)) o[k] = v; return o; };
 function hashId(prefix, o) { const str = JSON.stringify(o); let h = 5381; for (let k = 0; k < str.length; k++) h = ((h << 5) + h + str.charCodeAt(k)) | 0; return prefix + (h >>> 0).toString(36); }
 const toBool = v => v === true || v === 1 || /^(true|yes|done|completed?|1)$/i.test(String(v ?? ''));
 function toMs(v, fallback) { if (typeof v === 'number' && isFinite(v)) return v >= 1e9 && v < 1e11 ? v * 1000 : v; /* unix seconds → ms; anything else kept as-is */ const t = Date.parse(v); return isFinite(t) ? t : fallback; }
@@ -1233,7 +1335,7 @@ function normalize(d) {
   d.version = 1; d._about = ABOUT;
   d.lists = Array.isArray(d.lists) ? d.lists : []; d.items = Array.isArray(d.items) ? d.items : [];
   d.settings = d.settings && typeof d.settings === 'object' ? { tidyDays: 30, updatedAt: 1, ...d.settings } : { tidyDays: 30, updatedAt: 1 };
-  d.notes = Array.isArray(d.notes) ? d.notes : []; d.deleted = d.deleted && typeof d.deleted === 'object' ? d.deleted : {};
+  d.notes = Array.isArray(d.notes) ? d.notes : []; d.habits = normHabits(d.habits); d.deleted = d.deleted && typeof d.deleted === 'object' ? d.deleted : {};
   for (const k of ['reminders', 'tasks', 'todos', 'todo']) if (Array.isArray(d[k])) { d.items.push(...d[k]); delete d[k]; }
   // lists
   d.lists = d.lists.filter(l => l && (l.name || l.title || l.id)).map((l, n) => {
@@ -1355,6 +1457,7 @@ function render() {
   document.body.classList.toggle('split-view', split);
   document.body.classList.toggle('wide-view', ui.view === 'upcoming' && ui.upMode === 'week');
   document.body.classList.toggle('note-open', ui.view === 'notes' && !!ui.noteId);
+  document.body.classList.toggle('habits-view', ui.view === 'habits');
   document.body.classList.toggle('notes-index', ui.view === 'notes' && !ui.noteId);
   document.body.classList.toggle('fullpage', ui.view === 'notes' && !!ui.noteId && !!prefs.fullPage);
   $('#quick-input').placeholder = ui.view === 'notes' ? 'Add a note…' : ui.view === 'lists' ? `Add to ${listById(ui.listId).name}…` : 'Add a task, reminder or note…';
@@ -1390,17 +1493,17 @@ function navButtons(cls) {
     upcoming: b('upcoming', 'cal', 'Upcoming'),
     lists: b('lists', 'list', 'Lists'),
     notes: b('notes', 'note', 'Notes'),
+    habits: b('habits', 'habit', 'Habits', (() => { const n = habitsLeft(); return n ? `<span class="badge soft">${n}</span>` : ''; })()),
     settings: `<button class="${cls}${ui.view === 'settings' ? ' active' : ''}" data-action="nav" data-view="settings" aria-label="Settings. ${esc(syncText())}" title="Settings · ${esc(syncText())}">${icon('gear', 21)}<span>Settings</span>${syncDot()}</button>`,
   };
 }
 function renderRail() {
   const n = navButtons('rail-btn');
-  $('#rail').innerHTML = `<div class="brand-mark" title="Daybook">${icon('check', 17)}</div>${n.today}${n.upcoming}${n.lists}${n.notes}<div class="spacer"></div>${n.settings}`;
+  $('#rail').innerHTML = `<div class="brand-mark" title="Daybook">${icon('check', 17)}</div>${n.today}${n.upcoming}${n.lists}${n.notes}${n.habits}<div class="spacer"></div>${n.settings}`;
 }
 function renderBottomNav() {
   const n = navButtons('');
-  const search = `<button class="${ui.view === 'search' ? 'active' : ''}" data-action="search-open" aria-label="Search">${icon('search', 21)}<span>Search</span></button>`;
-  $('#bottomnav').innerHTML = n.today + n.upcoming + n.lists + n.notes + search;
+  $('#bottomnav').innerHTML = n.today + n.upcoming + n.lists + n.notes + n.habits; // search lives in the top bar
 }
 const notesIn = f => f === 'all' ? data.notes : f === 'pinned' ? data.notes.filter(n => n.pinned) : f === 'none' ? data.notes.filter(n => !n.listId || !data.lists.some(l => l.id === n.listId)) : data.notes.filter(n => n.listId === f);
 const noteListId = () => (ui.view === 'lists' && ui.listId) ? ui.listId : (ui.view === 'notes' && !['all', 'pinned', 'none'].includes(ui.noteFilter)) ? ui.noteFilter : null;
@@ -1550,6 +1653,132 @@ function noteCard(n, { hideList = false } = {}) {
 function setHeader(title, sub = '', actions = '', color = '') { const h = $('#title'); h.textContent = title; h.classList.toggle('has-dot', !!color); h.style.setProperty('--c', color || 'transparent'); $('#subtitle').innerHTML = sub; $('#actions').innerHTML = actions; document.title = title + ' · Daybook'; }
 const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
+/* ---------- habits ---------- */
+const DOW1 = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const activeHabits = () => (data.habits || []).filter(h => !h.paused).sort((a, b) => a.order - b.order);
+const hVal = (h, d) => h.log?.[d]?.[0] || 0;
+const hDue = (h, d) => h.freq !== 'days' || (h.days || []).includes(parseYmd(d).getDay());
+const hDone = (h, d) => hVal(h, d) >= h.target;
+const hSkip = (h, d) => hVal(h, d) === -1;
+const hStart = h => ymd(new Date(Math.min(h.createdAt || now(), ...Object.keys(h.log || {}).filter(k => h.log[k][0]).map(k => parseYmd(k).getTime()))));
+const hWeek = (h, ws) => { let c = 0; for (let i = 0; i < 7; i++) { const d = addDays(ws, i); if (hDone(h, d) || hSkip(h, d)) c++; } return c; };
+const hWeekMet = (h, d = todayStr()) => hWeek(h, weekOf(d)) >= h.times;
+const weekOf = d => addDays(d, -((parseYmd(d).getDay() + 6) % 7)); // Monday of that week
+const hTodo = (h, d) => !hDone(h, d) && !hSkip(h, d) && (h.freq === 'week' ? !hWeekMet(h, d) : hDue(h, d));
+const habitsLeft = () => { const t = todayStr(); return activeHabits().filter(h => hTodo(h, t)).length; };
+function hStreak(h) { // current streak: today not done yet doesn't break it; skipped and not-planned days are passed over
+  const t = todayStr(), st = hStart(h);
+  if (h.freq === 'week') { let n = 0, w = weekOf(t); if (hWeekMet(h, t)) n++; w = addDays(w, -7); while (w >= weekOf(st) && hWeek(h, w) >= h.times) { n++; w = addDays(w, -7); } return n; }
+  let n = 0, d = hDone(h, t) ? t : addDays(t, -1);
+  for (let k = 0; k < 1200 && d >= st; k++, d = addDays(d, -1)) { if (!hDue(h, d) || hSkip(h, d)) continue; if (hDone(h, d)) n++; else break; }
+  return n;
+}
+function hBest(h) {
+  const t = todayStr(); let best = 0, run = 0;
+  if (h.freq === 'week') { for (let w = weekOf(hStart(h)); w <= weekOf(t); w = addDays(w, 7)) { if (hWeek(h, w) >= h.times) best = Math.max(best, ++run); else if (w !== weekOf(t)) run = 0; } return best; }
+  for (let d = hStart(h), k = 0; d <= t && k < 1200; d = addDays(d, 1), k++) { if (!hDue(h, d) || hSkip(h, d)) continue; if (hDone(h, d)) best = Math.max(best, ++run); else if (d !== t) run = 0; }
+  return best;
+}
+function hMonthPct(h, y, m) { // share of planned days done this month, up to today
+  const t = todayStr(), st = hStart(h), n = new Date(y, m + 1, 0).getDate(); let due = 0, done = 0;
+  for (let i = 1; i <= n; i++) { const d = ymd(new Date(y, m, i)); if (d > t || d < st) continue;
+    if (hDone(h, d)) done++; if (h.freq === 'week' || !hDue(h, d) || hSkip(h, d) || (d === t && !hDone(h, d))) continue; due++; }
+  if (h.freq === 'week') { const days = Math.max(1, Math.min(n, diffDays(st > ymd(new Date(y, m, 1)) ? st : ymd(new Date(y, m, 1)), t > ymd(new Date(y, m, n)) ? ymd(new Date(y, m, n)) : t) + 1)); due = Math.max(1, Math.round(h.times * days / 7)); }
+  return due ? Math.min(100, Math.round(done / due * 100)) : null;
+}
+const hTotal = h => Object.values(h.log || {}).filter(v => v[0] >= h.target).length;
+const hFreqText = h => h.freq === 'daily' ? 'Every day' : h.freq === 'days' ? (h.days.length === 5 && !h.days.includes(0) && !h.days.includes(6) ? 'Weekdays' : [1, 2, 3, 4, 5, 6, 0].filter(x => h.days.includes(x)).map(x => DAY_NAMES[x].slice(0, 3)).join(', ')) : `${h.times}× a week`;
+function habitSet(id, d, v) { const h = data.habits.find(x => x.id === id); if (!h) return; (h.log ||= {})[d] = [v, now()]; touch(h); commit(); }
+function habitTap(id, d, full) { // tap: tick (or +1 for counts) → skip → clear
+  const h = data.habits.find(x => x.id === id); if (!h) return; const v = hVal(h, d);
+  const nv = v === -1 ? 0 : v >= h.target ? -1 : full ? h.target : v + 1;
+  habitSet(id, d, nv);
+  if (nv >= h.target && d === todayStr()) { const s = hStreak(h); if (s > 1 && [3, 7, 14, 21, 30, 50, 100, 200, 365].includes(s)) toast(`${icon('flame', 14)} ${s}-${h.freq === 'week' ? 'week' : 'day'} streak: ${esc(h.name)}`); }
+}
+function hDot(h, d, opts = {}) {
+  const t = todayStr(), v = hVal(h, d), dt = parseYmd(d), due = h.freq === 'week' || hDue(h, d), done = v >= h.target;
+  const cls = ['hd', done ? 'done' : v === -1 ? 'skip' : v > 0 ? 'part' : '', !due && !done ? 'off' : '', d === t ? 'today' : '', d > t ? 'future' : '', d < hStart(h) && !v ? 'pre' : ''].filter(Boolean).join(' ');
+  const state = done ? 'done' : v === -1 ? 'skipped' : v > 0 ? `${v} of ${h.target}` : due ? 'not done' : 'not planned';
+  const inner = h.target > 1 && v > 0 && !done ? v : v === -1 ? '–' : opts.big ? dt.getDate() : dt.getDate();
+  return `<button type="button" class="${cls}" style="--c:${esc(h.color)};--p:${Math.min(100, Math.round(Math.max(0, v) / h.target * 100))}%" data-action="habit-tap" data-id="${h.id}" data-d="${d}" ${d > t ? 'disabled' : ''} aria-label="${esc(h.name)}, ${DAY_NAMES[dt.getDay()]} ${dt.getDate()} ${MONTH_NAMES[dt.getMonth()]}: ${state}">${inner}</button>`;
+}
+function habitsTodayHTML() {
+  const t = todayStr(), hs = activeHabits().filter(h => h.freq === 'week' ? (!hWeekMet(h, t) || hVal(h, t)) : hDue(h, t));
+  if (!hs.length) return '';
+  const done = hs.filter(h => hDone(h, t) || hSkip(h, t)).length;
+  return `<div class="section"><div class="section-head"><button class="linkish sh-link" data-action="nav" data-view="habits">Habits</button><span class="n">${done}/${hs.length}</span></div>
+    <div class="hb-today">${hs.map(h => { const v = hVal(h, t), dn = v >= h.target;
+      return `<button type="button" class="hb-chip${dn ? ' done' : v === -1 ? ' skip' : ''}" style="--c:${esc(h.color)};--p:${Math.round(Math.max(0, v) / h.target * 100)}%" data-action="habit-tap" data-id="${h.id}" data-d="${t}" aria-label="${esc(h.name)}: ${dn ? 'done' : v === -1 ? 'skipped' : 'to do'}"><span class="hb-ck${v > 0 && !dn ? ' part' : ''}">${dn ? icon('check', 12) : v === -1 ? '–' : ''}</span><span>${esc(h.name)}</span>${h.target > 1 ? `<small>${Math.max(0, v)}/${h.target}</small>` : ''}</button>`; }).join('')}</div></div>`;
+}
+function habitsHTML() {
+  const t = todayStr(), all = [...(data.habits || [])].sort((a, b) => a.order - b.order), act = all.filter(h => !h.paused), paused = all.filter(h => h.paused);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(t, i - 6)), re = !!ui.hReorder, onToday = !todayHidden().includes('habits');
+  const due = act.filter(h => h.freq === 'week' ? !hWeekMet(h, t) || hVal(h, t) : hDue(h, t)), dn = due.filter(h => hDone(h, t) || hSkip(h, t)).length;
+  setHeader('Habits', act.length ? `${dn} of ${due.length} done today` : 'Small things, every day',
+    `<button class="btn small${ui.hSettings ? ' on' : ''}" data-action="habit-settings" aria-label="Habit settings" aria-expanded="${!!ui.hSettings}" title="Habit settings">${icon('gear', 15)}</button><button class="btn primary small" data-action="habit-new">${icon('plus', 14)}New habit</button>`);
+  let h = '';
+  if (ui.hSettings) h += `<div class="hb-settings">
+      <label class="hb-set"><input type="checkbox" data-hset="today" ${onToday ? 'checked' : ''}><span>Show habits on Today<small>A row of quick ticks under your tasks</small></span></label>
+      <label class="hb-set"><input type="checkbox" data-hset="paused" ${prefs.hShowPaused ? 'checked' : ''}><span>Show paused habits<small>Paused habits keep their history and never break a streak</small></span></label>
+      <div class="hb-set"><button class="btn small${re ? ' on' : ''}" data-action="habit-reorder">${icon('sort', 14)}${re ? 'Done reordering' : 'Reorder habits'}</button></div>
+      <p class="muted hb-help">Tap a day to tick it. Tap again to mark it skipped (travel, ill: the streak stays), and once more to clear it. Count habits (like 8 glasses) go up by one with each tap. Reminders show while Daybook is open.</p></div>`;
+  if (!all.length) return h + `<div class="hb-empty">${emptyState('No habits yet', 'Habits are things you want to keep doing, like a walk or reading. Tick them each day and watch the streak grow.')}
+      <div class="hb-ideas">${[['Walk 30 min', 'daily', 1, ''], ['Read 20 min', 'daily', 1, ''], ['Water', 'daily', 8, 'glasses'], ['Gym', 'week', 1, ''], ['Meditate', 'daily', 1, '']].map(([n, f, tg, u]) => `<button class="btn small" data-action="habit-new" data-name="${n}" data-freq="${f}" data-target="${tg}" data-unit="${u}">${icon('plus', 13)}${n}</button>`).join('')}</div></div>`;
+  const row = (x, i, list) => { const st = hStreak(x), pct = hMonthPct(x, new Date().getFullYear(), new Date().getMonth()), wk = x.freq === 'week' ? hWeek(x, weekOf(t)) : 0;
+    const meta = [st ? `<span class="hb-streak${st >= 7 ? ' hot' : ''}">${icon('flame', 12)}${st} ${x.freq === 'week' ? (st === 1 ? 'week' : 'weeks') : (st === 1 ? 'day' : 'days')}</span>` : '',
+      x.freq === 'week' ? `${Math.min(wk, x.times)} of ${x.times} this week` : x.freq === 'days' ? esc(hFreqText(x)) : '', pct != null ? `${pct}% this month` : '', x.target > 1 ? `${x.target}${x.unit ? ' ' + esc(x.unit) : ''} a day` : '', x.remind ? `${icon('bell', 11)}${fmtTime(x.remind)}` : ''].filter(Boolean);
+    return `<div class="hb-row${x.paused ? ' paused' : ''}" style="--c:${esc(x.color)}">
+      <div class="hb-info"><button class="hb-name" data-action="habit-open" data-id="${x.id}"><span class="dot" style="--c:${esc(x.color)}"></span>${esc(x.name)}</button><div class="hb-meta">${meta.join('<i>·</i>')}</div></div>
+      ${re ? `<div class="hb-move"><button class="icon-btn" data-action="habit-move" data-id="${x.id}" data-d="-1" aria-label="Move ${esc(x.name)} up" ${i ? '' : 'disabled'}>↑</button><button class="icon-btn" data-action="habit-move" data-id="${x.id}" data-d="1" aria-label="Move ${esc(x.name)} down" ${i < list.length - 1 ? '' : 'disabled'}>↓</button></div>`
+        : x.paused ? `<button class="btn small" data-action="habit-pause" data-id="${x.id}">Resume</button>` : `<div class="hb-dots">${days.map(d => hDot(x, d)).join('')}</div>`}</div>`; };
+  h += `<div class="hb-list">${act.length ? `<div class="hb-row hb-head" aria-hidden="true"><div></div><div class="hb-dots">${days.map(d => `<span>${DOW1[parseYmd(d).getDay()]}</span>`).join('')}</div></div>` : ''}${act.map((x, i, l) => row(x, i, l)).join('')}</div>`;
+  if (paused.length) h += prefs.hShowPaused ? `<div class="section-head hb-ph">Paused<span class="n">${paused.length}</span></div><div class="hb-list">${paused.map((x, i, l) => row(x, i, l)).join('')}</div>` : `<button class="linkish hb-pl" data-action="habit-showpaused">${paused.length} paused habit${paused.length === 1 ? '' : 's'}</button>`;
+  return h;
+}
+function habitDetailHTML(x) {
+  const t = todayStr(), off = ui.hMonth || 0, base = new Date(), y = new Date(base.getFullYear(), base.getMonth() + off, 1), Y = y.getFullYear(), M = y.getMonth();
+  const n = new Date(Y, M + 1, 0).getDate(), lead = (y.getDay() + 6) % 7, st = hStreak(x), pct = hMonthPct(x, Y, M);
+  setHeader(x.name, `${hFreqText(x)}${x.target > 1 ? ` · ${x.target}${x.unit ? ' ' + esc(x.unit) : ''} a day` : ''}${x.paused ? ' · paused' : ''}`, `<button class="btn small" data-action="habit-edit" data-id="${x.id}">${icon('edit', 14)}Edit</button>`, x.color);
+  const tile = (v, l) => `<div class="hb-tile"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  return `<button class="linkish hb-back" data-action="habit-close">‹ All habits</button>
+    <div class="hb-tiles" style="--c:${esc(x.color)}">${tile(st, `${x.freq === 'week' ? 'week' : 'day'} streak`)}${tile(hBest(x), 'best streak')}${tile(pct == null ? '–' : pct + '%', MONTH_NAMES[M] + ' done')}${tile(hTotal(x), 'times in all')}</div>
+    <div class="hb-cal" style="--c:${esc(x.color)}">
+      <div class="hb-cal-nav"><button class="icon-btn" data-action="habit-month" data-d="-1" aria-label="Previous month">${icon('back', 18)}</button><strong>${MONTHS_LONG[M]} ${Y}</strong><button class="icon-btn" data-action="habit-month" data-d="1" aria-label="Next month" ${off >= 0 ? 'disabled' : ''} style="transform:scaleX(-1)">${icon('back', 18)}</button></div>
+      <div class="hb-grid">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<span class="hb-dow">${d}</span>`).join('')}${'<span></span>'.repeat(lead)}${Array.from({ length: n }, (_, i) => hDot(x, ymd(new Date(Y, M, i + 1)), { big: 1 })).join('')}</div>
+      <p class="muted hb-help">Tap a day: done, then skipped, then clear.${x.target > 1 ? ' Each tap on a count habit adds one.' : ''}</p>
+    </div>
+    ${x.note ? `<div class="hb-note">${esc(x.note)}</div>` : ''}
+    <div class="hb-actions">${!x.paused && hTodo(x, t) ? `<button class="btn small" data-action="habit-skip" data-id="${x.id}">Skip today</button>` : ''}<button class="btn small" data-action="habit-pause" data-id="${x.id}">${x.paused ? 'Resume' : 'Pause'}</button></div>`;
+}
+function editHabit(id, preset = {}) {
+  const x = id ? data.habits.find(h => h.id === id) : null, v = { name: '', freq: 'daily', days: [1, 2, 3, 4, 5], times: 3, target: 1, unit: '', remind: '', note: '', color: COLORS[(data.habits || []).length % COLORS.length], ...preset, ...(x || {}) };
+  openModal(`<form class="modal-card" id="f-habit" data-id="${id || ''}" aria-label="${x ? 'Edit habit' : 'New habit'}">
+    <div class="modal-head"><h2>${x ? 'Edit habit' : 'New habit'}</h2><button type="button" class="icon-btn" data-action="close-modal" aria-label="Close">${icon('x', 18)}</button></div>
+    <label class="field"><span>Habit</span><input name="name" value="${esc(v.name)}" placeholder="e.g. Walk 30 min, Read, Water" required autofocus maxlength="80"></label>
+    <fieldset class="field"><legend>How often</legend><div class="seg">${[['daily', 'Every day'], ['days', 'Some days'], ['week', 'Times a week']].map(([k, l]) => `<label><input type="radio" name="freq" value="${k}" ${v.freq === k ? 'checked' : ''}>${l}</label>`).join('')}</div>
+      <div class="hb-days" id="hb-days" ${v.freq === 'days' ? '' : 'hidden'}>${[1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" name="days" value="${d}" ${(v.days || []).includes(d) ? 'checked' : ''}><span>${DAY_NAMES[d].slice(0, 3)}</span></label>`).join('')}</div>
+      <div class="hb-times" id="hb-times" ${v.freq === 'week' ? '' : 'hidden'}><select name="times" aria-label="Times a week">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${+v.times === n ? 'selected' : ''}>${n}</option>`).join('')}</select><span>times a week, any days</span></div></fieldset>
+    <div class="row2">
+      <label class="field"><span>Times a day (1 = just tick it)</span><input type="number" name="target" min="1" max="99" value="${v.target}" inputmode="numeric"></label>
+      <label class="field"><span>Counting what (optional)</span><input name="unit" value="${esc(v.unit)}" placeholder="e.g. glasses, pages" maxlength="20"></label>
+    </div>
+    <label class="field"><span>Reminder (optional)</span><input type="time" name="remind" value="${esc(v.remind)}"></label>
+    <fieldset class="field"><legend>Colour</legend><div class="swatches">${COLORS.map(c => `<label style="--c:${c}" aria-label="Colour ${c}"><input type="radio" name="color" value="${c}" ${c === v.color ? 'checked' : ''}></label>`).join('')}</div></fieldset>
+    <label class="field"><span>Why it matters (optional)</span><textarea name="note" rows="2" placeholder="A line to keep you going" maxlength="500">${esc(v.note)}</textarea></label>
+    <div class="modal-foot">${x ? `<button type="button" class="btn danger" data-action="habit-delete" data-id="${x.id}">Delete</button>` : ''}<span class="grow"></span>
+      <button type="button" class="btn" data-action="close-modal">Cancel</button><button type="submit" class="btn primary">${x ? 'Save' : 'Add habit'}</button></div>
+  </form>`, m => { const f = m.querySelector('#f-habit'); const sync2 = () => { const fr = f.querySelector('[name=freq]:checked')?.value; m.querySelector('#hb-days').hidden = fr !== 'days'; m.querySelector('#hb-times').hidden = fr !== 'week'; }; f.addEventListener('change', sync2); });
+}
+function saveHabitForm(f) {
+  const fd = new FormData(f), id = f.dataset.id, name = String(fd.get('name') || '').trim(); if (!name) return;
+  const freq = fd.get('freq') || 'daily', days = fd.getAll('days').map(Number);
+  const vals = { name, freq, target: +fd.get('target') || 1, unit: String(fd.get('unit') || '').trim(), remind: fd.get('remind') || '', note: String(fd.get('note') || '').trim(), color: fd.get('color') || COLORS[0] };
+  if (freq === 'days') vals.days = days.length ? days : [1, 2, 3, 4, 5]; if (freq === 'week') vals.times = +fd.get('times') || 3;
+  if (id) { const h = data.habits.find(x => x.id === id); if (!h) return; delete h.days; delete h.times; Object.assign(h, vals); touch(h); }
+  else data.habits.push({ id: uid(), ...vals, paused: false, order: Math.max(-1, ...data.habits.map(x => x.order)) + 1, createdAt: now(), updatedAt: now(), log: {} });
+  data.habits = normHabits(data.habits); closeModal(); commit();
+  if (!id && 'Notification' in window && vals.remind && Notification.permission === 'default') { try { Notification.requestPermission(); } catch {} }
+}
 function renderView() {
   const v = ui.view, t = todayStr(); let html = '';
   const open = data.items.filter(i => !i.done);
@@ -1576,6 +1805,7 @@ function renderView() {
       return h; },
       cards: todayCardsHTML,
       next: () => nextUpHTML(open),
+      habits: habitsTodayHTML,
       review: () => reviewHTML(open),
       lists: pinnedListsHTML,
       calendar: () => calendarHTML(open),
@@ -1660,6 +1890,7 @@ function renderView() {
     if (!its.length && !ns.length) html += emptyState('No matches', 'Try another word.');
   }
   else if (v === 'settings') { setHeader('Settings', esc(syncText())); html += settingsHTML(); }
+  else if (v === 'habits') { const x = ui.habitId && data.habits.find(h => h.id === ui.habitId); html += x ? habitDetailHTML(x) : habitsHTML(); }
   runViewCleanup(); mountedKey = null;
   $('#view').innerHTML = html;
 }
@@ -1764,8 +1995,8 @@ function openModal(html, onMount) {
 }
 function closeModal(fromPop) { const m = $('#modal'); if (m.hidden) return; modalCleanup?.(); modalCleanup = null; m.hidden = true; m.innerHTML = ''; if (fromPop !== true && history.state?.m) replaceNav(); }
 /* ---- screen history: the phone's back gesture steps back through screens instead of leaving the app ---- */
-const curNav = () => ({ v: ui.view, l: ui.listId || null, n: ui.noteId || null, e: !!ui.noteEdit, f: ui.view === 'notes' ? ui.noteFilter : null });
-const navKey = st => JSON.stringify([st?.v, st?.l || null, st?.n || null, !!st?.e, st?.v === 'notes' ? st?.f || null : null]);
+const curNav = () => ({ v: ui.view, l: ui.listId || null, n: ui.noteId || null, e: !!ui.noteEdit, f: ui.view === 'notes' ? ui.noteFilter : null, h: ui.view === 'habits' ? ui.habitId || null : null });
+const navKey = st => JSON.stringify([st?.v, st?.l || null, st?.n || null, !!st?.e, st?.v === 'notes' ? st?.f || null : null, st?.v === 'habits' ? st?.h || null : null]);
 function pushNav() { const h = history.state; if (h?.d && !drawerOpen()) { history.replaceState(curNav(), ''); return; } if (h && !h.m && !h.d && navKey(h) === navKey(curNav())) return; history.pushState(curNav(), ''); }
 function replaceNav() { history.replaceState(curNav(), ''); }
 const drawerOpen = () => document.body.classList.contains('drawer-open');
@@ -1780,7 +2011,7 @@ window.addEventListener('popstate', e => {
   if (!$('#modal').hidden && !st?.m) { closeModal(true); changed = true; }
   if (drawerOpen() && !st?.d) { closeDrawer(true); changed = true; }
   if (st && navKey(st) !== navKey(curNav())) {
-    ui.view = st.v === 'search' && !ui.query.trim() ? 'today' : st.v; ui.listId = st.l; ui.noteId = st.n; ui.noteEdit = !!st.e; if (st.f) ui.noteFilter = st.f;
+    ui.view = st.v === 'search' && !ui.query.trim() ? 'today' : st.v; ui.listId = st.l; ui.noteId = st.n; ui.noteEdit = !!st.e; ui.habitId = st.h || null; if (st.f) ui.noteFilter = st.f;
     if (ui.view !== 'search') { ui.query = ''; $('#search-input').value = ''; document.body.classList.remove('searching'); }
     render(); window.scrollTo({ top: 0 }); changed = true;
   }
@@ -2769,7 +3000,7 @@ function armed(el, label) {
   return false;
 }
 function nav(view, listId) {
-  ui.view = view; ui.noteId = null; ui.noteEdit = false;
+  ui.view = view; ui.noteId = null; ui.noteEdit = false; ui.habitId = null;
   if (view === 'lists') {
     ui.listId = listId || (data.lists.some(l => l.id === prefs.lastList) ? prefs.lastList : 'inbox');
     prefs.lastList = ui.listId; saveJSON(PREF_KEY, prefs);
@@ -2821,6 +3052,22 @@ const actions = {
     window.dispatchEvent(new Event('resize'));
   },
   'new-sublist': el => editList(null, { parentId: el.dataset.id }),
+  'habit-tap': el => habitTap(el.dataset.id, el.dataset.d),
+  'habit-new': el => editHabit(null, el.dataset.name ? { name: el.dataset.name, freq: el.dataset.freq, target: +el.dataset.target || 1, unit: el.dataset.unit || '', ...(el.dataset.freq === 'week' ? { times: 3 } : {}) } : {}),
+  'habit-edit': el => editHabit(el.dataset.id),
+  'habit-open': el => { ui.habitId = el.dataset.id; ui.hMonth = 0; pushNav(); render(); window.scrollTo({ top: 0 }); },
+  'habit-close': () => { ui.habitId = null; pushNav(); render(); },
+  'habit-month': el => { ui.hMonth = Math.min(0, (ui.hMonth || 0) + +el.dataset.d); renderView(); },
+  'habit-skip': el => habitSet(el.dataset.id, todayStr(), -1),
+  'habit-pause': el => { const h = data.habits.find(x => x.id === el.dataset.id); if (!h) return; h.paused = !h.paused; touch(h); commit(); toast(h.paused ? `Paused “${esc(h.name)}”. Its history is kept.` : `“${esc(h.name)}” is back.`); },
+  'habit-settings': () => { ui.hSettings = !ui.hSettings; renderView(); },
+  'habit-reorder': () => { ui.hReorder = !ui.hReorder; renderView(); },
+  'habit-showpaused': () => { prefs.hShowPaused = true; saveJSON(PREF_KEY, prefs); renderView(); },
+  'habit-move': el => { const l = [...data.habits].sort((a, b) => a.order - b.order).filter(h => !!h.paused === !!data.habits.find(x => x.id === el.dataset.id)?.paused), i = l.findIndex(h => h.id === el.dataset.id), j = i + +el.dataset.d; if (i < 0 || j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]];
+    const all = [...data.habits].sort((a, b) => a.order - b.order), slots = all.map((h, k) => l.includes(h) ? k : -1).filter(k => k >= 0); slots.forEach((k, n) => { all[k] = l[n]; }); all.forEach((h, k) => { if (h.order !== k) { h.order = k; touch(h); } }); commit(); },
+  'habit-delete': el => { const h = data.habits.find(x => x.id === el.dataset.id); if (!h || !confirm(`Delete “${h.name}” and its history?`)) return; const copy = JSON.parse(JSON.stringify(h));
+    removeEntities('habits', x => x.id === h.id); closeModal(); if (ui.habitId === h.id) ui.habitId = null; commit();
+    toast(`Deleted “${esc(h.name)}”`, [{ label: 'Undo', fn: () => { delete data.deleted[copy.id]; data.habits.push(touch(copy)); commit(); } }]); },
   'lp-fold': el => { const id = el.dataset.id, f = (prefs.lpFold ||= {}); f[id] = !(el.getAttribute('aria-expanded') !== 'true'); if (!f[id]) delete f[id]; saveJSON(PREF_KEY, prefs); renderListPane(); },
   'edit-list': el => editList(el.dataset.id),
   'delete-list': el => {
@@ -2930,9 +3177,16 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('focusin', e => { if (e.target.id === 'quick-input') renderPreview(e.target.value); });
 document.addEventListener('focusout', e => { if (e.target.id === 'quick-input' && !e.target.value) setTimeout(() => renderPreview(''), 150); });
+document.addEventListener('change', e => {
+  const k = e.target.dataset?.hset; if (!k) return;
+  if (k === 'today') { const hid = todayHidden().filter(x => x !== 'habits'); if (!e.target.checked) hid.push('habits'); prefs.todayHidden = hid; }
+  if (k === 'paused') prefs.hShowPaused = e.target.checked;
+  saveJSON(PREF_KEY, prefs); renderView();
+});
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target, fd = new FormData(f);
   if (f.id === 'f-pin') { submitPin(f); return; }
+  if (f.id === 'f-habit') { saveHabitForm(f); return; }
   if (f.id === 'cal-add') { const v = (fd.get('text') || '').trim(); if (!v) return; ui.forceDate = ui.calSel || todayStr(); try { quickAdd(v); } finally { ui.forceDate = null; } $('#cal-add input')?.focus({ preventScroll: true }); return; }
   if (f.id === 'f-quick') { const v = fd.get('text'); if (quickAdd(v)) { f.reset(); renderPreview(''); } }
   if (f.id === 'f-item') {
@@ -2995,6 +3249,15 @@ function checkReminders() {
       try { new Notification('Daybook reminder', { body: it.text, tag: it.id }); } catch {}
     }
   });
+  const td = todayStr();
+  (data.habits || []).forEach(h => { // habit reminders: once a day, only if it is still to do
+    if (h.paused || !h.remind || !hTodo(h, td)) return;
+    const [hh, mm] = h.remind.split(':').map(Number), at = parseYmd(td).setHours(hh, mm, 0, 0), key = 'h:' + h.id;
+    if (at > t || notified[key] === td) return;
+    notified[key] = td; if (t - at > 3 * 36e5) return;
+    toast(`⏰ ${esc(h.name)}`, [{ label: 'Done', fn: () => habitTap(h.id, td) }, { label: 'Skip today', fn: () => habitSet(h.id, td, -1) }], 0);
+    if ('Notification' in window && Notification.permission === 'granted' && document.hidden) { try { new Notification('Daybook habit', { body: h.name, tag: key }); } catch {} }
+  });
   saveJSON(NOTIFIED_KEY, notified);
 }
 
@@ -3020,16 +3283,18 @@ async function httpErr(r) {
   if (r.status === 404) return new Error('Repo or branch not found. Check the username, repo name and branch.');
   return new Error(`GitHub error ${r.status}${msg ? ': ' + msg : ''}`);
 }
-const sig = d => JSON.stringify(['lists', 'items', 'notes'].map(k => [...(d[k] || [])].sort((a, b) => a.id < b.id ? -1 : 1)).concat([Object.keys(d.deleted || {}).sort().map(k => [k, d.deleted[k]])]).concat([[d.settings?.tidyDays ?? 30, d.settings?.updatedAt || 0]]));
+const sig = d => JSON.stringify(['lists', 'items', 'notes', 'habits'].map(k => [...(d[k] || [])].sort((a, b) => a.id < b.id ? -1 : 1)).concat([Object.keys(d.deleted || {}).sort().map(k => [k, d.deleted[k]])]).concat([[d.settings?.tidyDays ?? 30, d.settings?.updatedAt || 0]]));
 function mergeData(a, b) {
   const deleted = { ...(a.deleted || {}) }, cutoff = now() - 365 * 864e5;
   for (const [k, v] of Object.entries(b.deleted || {})) deleted[k] = Math.max(deleted[k] || 0, v);
   for (const k of Object.keys(deleted)) if (deleted[k] < cutoff) delete deleted[k];
   const out = { version: 1, _about: ABOUT, deleted };
   out.settings = (a.settings?.updatedAt || 0) >= (b.settings?.updatedAt || 0) ? (a.settings || b.settings) : b.settings;
-  for (const key of ['lists', 'items', 'notes']) {
+  for (const key of ['lists', 'items', 'notes', 'habits']) {
     const m = new Map();
-    for (const x of [...(a[key] || []), ...(b[key] || [])]) { if (!x || !x.id) continue; const cur = m.get(x.id); if (!cur || (x.updatedAt || 0) > (cur.updatedAt || 0)) m.set(x.id, x); }
+    for (const x of [...(a[key] || []), ...(b[key] || [])]) { if (!x || !x.id) continue; const cur = m.get(x.id); let win = !cur || (x.updatedAt || 0) > (cur.updatedAt || 0) ? x : cur;
+      if (key === 'habits' && cur) win = { ...win, log: mergeHLog(cur.log, x.log) }; // ticks from two devices both count
+      m.set(x.id, win); }
     out[key] = [...m.values()].filter(x => !(deleted[x.id] && deleted[x.id] >= (x.updatedAt || 0))).sort((p, q) => p.id < q.id ? -1 : 1);
   }
   return normalize(out);
@@ -3234,9 +3499,9 @@ Object.assign(actions, {
 });
 
 /* ---------- Today layout, pinned lists, calendar ---------- */
-const TL_NAMES = { next: ['Next up', 'The next reminder that has a time'], review: ['Weekly review', 'A short summary card on Sundays'], tasks: ['Tasks', 'Overdue and due today'], cards: ['Cards', 'Word of the Day and other cards'], lists: ['Pinned lists', 'Pin any list from its page'], calendar: ['Calendar', 'Month view; tap a day to see its tasks'], notes: ['Pinned notes', 'Quick links to pinned notes'], inbox: ['Inbox · no date', 'Undated tasks in Inbox'] };
+const TL_NAMES = { habits: ['Habits', 'Tick off today’s habits'], next: ['Next up', 'The next reminder that has a time'], review: ['Weekly review', 'A short summary card on Sundays'], tasks: ['Tasks', 'Overdue and due today'], cards: ['Cards', 'Word of the Day and other cards'], lists: ['Pinned lists', 'Pin any list from its page'], calendar: ['Calendar', 'Month view; tap a day to see its tasks'], notes: ['Pinned notes', 'Quick links to pinned notes'], inbox: ['Inbox · no date', 'Undated tasks in Inbox'] };
 function todayLayout() {
-  const def = prefs.tcPos === 'top' ? ['next', 'cards', 'tasks', 'review', 'lists', 'calendar', 'notes', 'inbox'] : ['next', 'tasks', 'cards', 'review', 'lists', 'calendar', 'notes', 'inbox'];
+  const def = prefs.tcPos === 'top' ? ['next', 'cards', 'tasks', 'habits', 'review', 'lists', 'calendar', 'notes', 'inbox'] : ['next', 'tasks', 'habits', 'cards', 'review', 'lists', 'calendar', 'notes', 'inbox'];
   const cur = (Array.isArray(prefs.todayLayout) ? prefs.todayLayout : def).filter((k, i, a) => TL_NAMES[k] && a.indexOf(k) === i);
   def.forEach(k => { if (!cur.includes(k)) cur.splice(Math.min(def.indexOf(k), cur.length), 0, k); });
   return cur;
